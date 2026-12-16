@@ -13,3 +13,7 @@
 ## Client input
 - Every file received from the client (BRD, logo, wireframes, feedback, etc.) is stored **unchanged** in `docs/client-input/`. Add a Markdown conversion next to any .docx/.pdf so agents can read it, and list each file in `docs/client-input/README.md`.
 - BMAD planning documents in `_bmad-output/` cite these files instead of copying them.
+
+## Review and merge
+- Thành reviews the **content** only (what a change does or what a document says), not the GitHub mechanics.
+- Once Thành has approved the content of a change, Claude merges the pull request into `main` without asking a second time. Changes whose content Thành has not seen or approved still need their approval first.
