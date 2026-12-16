@@ -9,3 +9,7 @@
 - Dự án dùng BMAD Method v7 (đã cài trong `.claude/skills/` và `_bmad/`). Gõ `/bmad` hoặc nói "bmad, bước tiếp theo là gì?" để được hướng dẫn.
 - Tài liệu lập kế hoạch của BMAD được lưu trong thư mục `_bmad-output/`.
 - Cập nhật BMAD: nói "bmad update" hoặc chạy `npx bmad-method update`.
+
+## Client input
+- Every file received from the client (BRD, logo, wireframes, feedback, etc.) is stored **unchanged** in `docs/client-input/`. Add a Markdown conversion next to any .docx/.pdf so agents can read it, and list each file in `docs/client-input/README.md`.
+- BMAD planning documents in `_bmad-output/` cite these files instead of copying them.
