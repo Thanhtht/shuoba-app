@@ -38,6 +38,32 @@ Readers: builders, architects and coding agents who slice ShuoBa v1 into epics. 
 
 ## OKRs
 <!-- open -->
+Judge of the release: the client, Dũng Khuất Tuấn, accepts or rejects it. Usage key results are read after 1–2 months of real use. All bands below are John's proposals, not yet confirmed by Thành. [ASSUMPTION: all bands]
+
+**O1 — Client accepts v1.** The client signs off the release against the BRD acceptance criteria.
+
+| ID | Measure | Today | Passable | Good | Excellent | How measured, when | Epics |
+|---|---|---|---|---|---|---|---|
+| OKR-1 | **Client acceptance:** BRD "required" functions that pass their acceptance criteria in the client's review | 0 / 19 | 19 / 19 with listed minor issues | 19 / 19, no issues | 19 / 19 plus all "should have" functions | Acceptance checklist walked with the client, at handover | All |
+
+**O2 — Learners use the app between classes.**
+
+| ID | Measure | Today | Passable | Good | Excellent | How measured, when | Epics |
+|---|---|---|---|---|---|---|---|
+| OKR-2 | **Activation:** learners who log in and finish their first video within 7 days of getting an account | n/a | 60% | 80% | 95% | Analytics funnel, weekly | TBD |
+| OKR-3 | **Weekly use:** learners with an active account who study at least once in a week | n/a | 40% | 60% | 80% | Analytics, weekly average over month 1–2 | TBD |
+| OKR-4 | **Lesson completion:** learners who complete at least 3 lessons in their first month | n/a | 40% | 65% | 85% | Progress records, end of month 1 | TBD |
+
+**O3 — Learners do not get stuck.**
+
+| ID | Measure | Today | Passable | Good | Excellent | How measured, when | Epics |
+|---|---|---|---|---|---|---|---|
+| OKR-5 | **Funnel drop-off:** the largest drop between two steps of the main funnel (login → course → video → quiz → pass) | n/a | ≤ 40% | ≤ 25% | ≤ 10% | Analytics funnel, monthly | TBD |
+| OKR-6 | **Password help:** learners who need an admin password reset in a month | n/a | ≤ 15% | ≤ 5% | ≤ 2% | Admin reset log, monthly | TBD |
+
+**Counter-metrics.**
+- **Attempts to pass** keeps OKR-4 honest: median quiz attempts before a learner reaches 80% stays at 3 or fewer, so completion does not come from guessing (retakes are unlimited, HV-09).
+- **Video playback errors** keeps OKR-3 honest: share of video plays that fail to start stays under 5%.
 
 ## Scope and non-goals
 <!-- open -->
