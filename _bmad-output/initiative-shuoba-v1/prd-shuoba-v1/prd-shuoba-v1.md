@@ -3,9 +3,9 @@ title: "ShuoBa v1 — Initiative PRD"
 template: prd
 label: "Initiative PRD"
 version: 1.5.0
-status: draft
+status: final
 created: "2026-12-16"
-updated: "2026-12-16"
+updated: "2026-12-17"
 sources:
   - docs/client-input/shuoba-brd-v1.md
   - docs/client-input/shuoba-brd-v1-process-flow.png
