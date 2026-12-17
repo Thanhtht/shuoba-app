@@ -73,6 +73,7 @@ Judge of the release: the client, Dũng Khuất Tuấn, accepts or rejects it. U
 - **Pre-generated pronunciation audio:** when an admin saves vocabulary, the system creates one zh-TW audio file per word with a cloud text-to-speech service. Every phone plays the same file, so no phone needs a built-in Chinese voice. Cost is within the provider's free monthly allowance at v1 volumes.
 - **Cohorts:** a course is content, the same for every learner. A cohort is a group of learners who enrolled in the same intake and study one course. Admins follow progress by cohort. Courses are never duplicated per cohort.
 - **Login by username or phone number:** each learner has one permanent username and one phone number, linked one to one. Learners log in with either. The username never changes; the learner can change the phone number in the app (for example, after moving to Taiwan). v1 sends no SMS. This also prepares phone sign-up and recovery for the store version.
+- **Lesson notes:** each lesson has a "Notes" tab with text written by the teacher (sentence patterns, grammar, tips), optionally with images. Learners read it in the app.
 - **Progress export:** the admin website exports learner progress to Excel.
 - **Vocabulary review (should have):** learners review flip cards from lessons they have opened, shuffled across lessons. [ASSUMPTION: should-have priority, simple version without spaced repetition]
 
@@ -103,7 +104,7 @@ Judge of the release: the client, Dũng Khuất Tuấn, accepts or rejects it. U
 | Courses have no time limit (BR-06) | Access ends on an end date per enrollment, default = cohort end, admin can extend | No manual follow-up for admins; supports extensions and later paid plans |
 | Deleting a course deletes its data (BR-13) | Hide or close; no hard delete once learning records exist | A shared course holds every cohort's history |
 | Inserting a lesson locks later lessons (BR-14) | Locks only when the inserted lesson is the learner's next lesson | Learners keep access to lessons they finished |
-| — | Progress export to Excel; vocabulary review cards | Thành's additions |
+| — | Progress export to Excel; vocabulary review cards; lesson notes tab | Thành's additions |
 | Progress per learner (QT-09) | Plus an overview of all learners with last study date, and product analytics | The center must see who falls behind; the client cares most about the funnel |
 
 ## Invariants
@@ -197,13 +198,12 @@ Epics are assigned in the Epic map.
   Logs in on the new phone with the username or the old phone number (still valid) → the old device's session ends because only one device is active (INV-1) → changes the phone number in Account when ready → continues studying until the access end date. The system cannot detect a number change, so the old number stays a valid login until the learner changes it.
 
 ## Capabilities Matrix
-<!-- open -->
 | ID | Capability | Owning Epics | OKRs Moved |
 |---|---|---|---|
 | CAP-1 | **Sign-in and accounts:** login by username or phone, set password, one active device, account screen, install guide | E01 | OKR-1, OKR-2, OKR-6 |
 | CAP-2 | **Cohorts and access:** cohorts, enrollments, access end dates, admin account management | E01 | OKR-1 |
-| CAP-3 | **Content authoring:** courses, lessons, videos, vocabulary with generated audio, questions, preview, hide | E02 | OKR-1 |
-| CAP-4 | **Protected video:** signed links, watermark, in-app player | E03 | OKR-1, OKR-2, OKR-3 |
+| CAP-3 | **Content authoring:** courses, lessons, lesson notes, videos, vocabulary with generated audio, questions, preview, hide | E02 | OKR-1 |
+| CAP-4 | **Protected video and lesson view:** signed links, watermark, in-app player, lesson notes | E03 | OKR-1, OKR-2, OKR-3 |
 | CAP-5 | **Vocabulary study:** word cards with audio, flip-card review | E03 | OKR-3 |
 | CAP-6 | **Lessons in order:** course list, lesson list, unlock rules | E03, E04 | OKR-2, OKR-4 |
 | CAP-7 | **Quizzes and completion:** quiz, server grading, completion, progress | E04 | OKR-4, OKR-5 |
@@ -211,15 +211,14 @@ Epics are assigned in the Epic map.
 | CAP-9 | **Product analytics:** event tracking, funnel and error dashboards | E05 | OKR-5 |
 
 ## Epic map
-<!-- open -->
 ### E01: Sign-in, accounts and cohorts
 Owns CAP-1, CAP-2. Delivers the learner app shell (PWA, install guide) and the admin website shell, with login and account management. Admins create cohorts, accounts and enrollments; learners log in and set a password. Done when: an admin enrolls a learner, and the learner logs in on a phone and sees the enrolled course names. Moves OKR-1, OKR-2, OKR-6. Needs nothing from other epics.
 
 ### E02: Course content in the admin website
-Owns CAP-3. Admins build courses: lessons, videos, vocabulary with generated zh-TW audio, quiz questions, preview as learner, hide. Done when: an admin builds a full lesson and previews it. Moves OKR-1. Needs E01 (admin login).
+Owns CAP-3. Admins build courses: lessons, notes, videos, vocabulary with generated zh-TW audio, quiz questions, preview as learner, hide. Done when: an admin builds a full lesson and previews it. Moves OKR-1. Needs E01 (admin login).
 
 ### E03: Learning in the app
-Owns CAP-4, CAP-5, part of CAP-6. Learners open their courses, follow lessons in order, watch watermarked videos, study word cards with audio and review flip cards. Done when: a learner watches a video and hears a word on a low-cost Android phone. Moves OKR-2, OKR-3. Needs E01 (enrollments) and E02 (content).
+Owns CAP-4, CAP-5, part of CAP-6. Learners open their courses, follow lessons in order, watch watermarked videos, read lesson notes, study word cards with audio and review flip cards. Done when: a learner watches a video and hears a word on a low-cost Android phone. Moves OKR-2, OKR-3. Needs E01 (enrollments) and E02 (content).
 
 ### E04: Quizzes, progress and monitoring
 Owns CAP-7, CAP-8, part of CAP-6. Learners take quizzes; passing at 80% completes the lesson and opens the next. Admins follow cohorts, learner detail and export to Excel. Done when: a learner passes a quiz, lesson 2 opens, and the admin sees it in the cohort overview. Moves OKR-1, OKR-4. Needs E03 (lessons).
@@ -227,5 +226,28 @@ Owns CAP-7, CAP-8, part of CAP-6. Learners take quizzes; passing at 80% complete
 ### E05: Product analytics
 Owns CAP-9. Tracks learner events and shows the funnel, active users and errors in the admin website. Done when: the funnel login → course → video → quiz → pass shows real counts. Moves OKR-5. Needs E01–E04 screens to instrument; tracking hooks start in E01.
 
+**First epic: E01**, because every other epic needs login, accounts and enrollments. Split and order confirmed by Thành on 2026-12-17.
+
 ## Deferred decisions and risks
 <!-- open -->
+| ID | Decision or question | Owner | Needed by |
+|---|---|---|---|
+| OQ-1 | **Client sign-off on BRD changes:** the client confirms the "Changes from the client BRD" table | Thành with the client | Before E01 build starts |
+| OQ-2 | **Romanization:** pinyin only, or also zhuyin (ㄅㄆㄇ) as used in Taiwan | Client | Before E02 |
+| OQ-3 | **Providers:** text-to-speech and product analytics services | Architecture (Winston) | Before E02 and E05 |
+| OQ-4 | **Native app path:** how the PWA becomes App Store and Google Play apps | Architecture (Winston) | Before store work; v1 design must not block it |
+| OQ-5 | **Lesson notes format:** plain text, rich text, images | E02 | E02 inception |
+| OQ-6 | **Access expiry notice:** whether learners see a warning before their access end date | E04 | E04 inception |
+| OQ-7 | **Video volume:** hours of video in year one (BRD decision 6) | Client | Review after 1–2 months of real use |
+
+**Risks to the whole**
+
+| Risk | What is being done |
+|---|---|
+| **Free-plan limits:** Supabase free has 1 GB storage (about 25–50 videos at 20–40 MB) and 5 GB bandwidth a month (about 150 video plays). One real cohort can exceed it. | Use the free plan only for build and internal tests; move to Pro (about 25 USD/month, BRD section 7) before real learners. |
+| **Free project pauses** after 1 week without use. | Same as above; Pro does not pause. |
+| **iPhone full screen can hide the watermark:** Safari's own full-screen video player can cover page overlays (INV-2). | Saved for E03: the player keeps the watermark in full screen or uses its own full-screen mode. |
+| **Screen recording cannot be blocked** in a web app (BRD section 7). | Watermark (INV-2) and 3-hour signed links (BR-07) deter sharing. |
+| **Client may reject PRD changes** to the BRD. | OQ-1 before any build. |
+| **App store fees and ownership:** Apple and Google take 15–30% of in-app sales; moving apps between developer accounts is hard. | When store work starts, open the developer accounts in the center's name and price plans with the fees included. |
+| **Account ownership transfer:** Supabase and Netlify start on Thành's account. | Transfer both projects to the client's account at official launch (both services support project transfer). |
