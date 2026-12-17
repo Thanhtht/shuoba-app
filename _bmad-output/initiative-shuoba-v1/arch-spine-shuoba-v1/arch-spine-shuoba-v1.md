@@ -28,10 +28,14 @@ sources:
 - [Open questions](#open-questions)
 
 ## Context and inherited invariants
-<!-- open -->
 Readers: builders and coding agents who build epics E01–E05 of [ShuoBa v1](../initiative-shuoba-v1.md). This spine fixes only what two epics could build incompatibly. Per-epic schemas and payloads belong in each epic's `arch-epic`.
 
 Builds on the [Initiative PRD](../prd-shuoba-v1/prd-shuoba-v1.md) and the client [BRD v1](../../../docs/client-input/shuoba-brd-v1.md). No parent `arch-enterprise` exists. The repo is greenfield: no application code yet.
+
+**Planning facts** (Thành, 2026-12-17)
+- **Scale:** about 300 active learners in year one. Every sizing and cost figure below uses 300.
+- **Who builds and maintains:** Thành, with coding agents, in the first phase. Prefer the most common, well-documented technology, so another developer can take over later.
+- **Stakes:** an internal partnership, not a contract. Dũng owns the idea, business and content; Thành owns the software. "Client acceptance" (OKR-1) means Dũng and Thành sign off together.
 
 **OKR bounds the architecture must clear** (from [OKRs](../prd-shuoba-v1/prd-shuoba-v1.md#okrs)):
 
@@ -269,7 +273,7 @@ Both start on Thành's accounts and move to the client's accounts at official la
 
 **Operational envelope**
 - **Backups:** Pro daily backups, kept 7 days. Point-in-time recovery is not needed in v1.
-- **Scale:** v1 expects hundreds of learners, not thousands; no caching layer or queue is needed. [ASSUMPTION: learner count is open (PRD OQ-8)]
+- **Scale:** sized for about 300 active learners in year one; no caching layer or queue is needed. Re-check above 3,000.
 - **Video size:** 50 MB per file on the free plan (BR-08); on Pro the bucket limit is set to 200 MB. [ASSUMPTION: 200 MB]
 - **Pre-ship gates:** database tests prove, before each release, that a learner cannot read answers (BR-09), cannot read another course (BR-06), loses access after the end date (INV-4) and after a newer login (INV-1).
 
