@@ -264,7 +264,6 @@ Versions checked on npm on 2026-12-17. Builders pin the latest patch of these ma
 Test tools (Vitest, Playwright, pgTAP through `supabase test db`) are chosen by E01 when the first tests are written.
 
 ## Structural seed and operations
-<!-- open -->
 **Environments**
 
 | Environment | Supabase | Netlify | Who uses it |
@@ -290,6 +289,9 @@ Both start on Thành's accounts (Thành, 2026-12-17) and may move to Dũng's acc
 
 **Operational envelope**
 - **Backups:** Pro daily backups, kept 7 days. Point-in-time recovery is not needed in v1.
+- **Extra backups** (Thành, 2026-12-17; built in the last epic, before real learners): a weekly automatic copy of the database to storage outside Supabase. Supabase backups do not include files, so teachers keep the original videos in a shared Google Drive folder.
+- **Recovery target** (Thành, 2026-12-17): fix an outage within 1 day; lose at most 1 day of data. No 24/7 on-call and no standby system.
+- **Alerts:** error spikes, spend and usage alerts, and outage notices go to Thành's email.
 - **Scale:** sized for about 300 active learners in year one; no caching layer or queue is needed. Re-check above 3,000.
 - **Video size:** 50 MB per file on the free plan (BR-08); on Pro the bucket limit is set to 200 MB (about 25 minutes at 720p).
 - **Pre-ship gates:** database tests prove, before each release, that a learner cannot read answers (BR-09), cannot read another course (BR-06), loses access after the end date (INV-4) and after a newer login (INV-1).
