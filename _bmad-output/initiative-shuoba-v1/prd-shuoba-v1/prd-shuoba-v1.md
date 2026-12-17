@@ -17,7 +17,6 @@ sources:
 ## Table of Contents
 
 ## Problem and users
-<!-- open -->
 Readers: builders, architects and coding agents who slice ShuoBa v1 into epics. Builds on the client BRD v1 ([shuoba-brd-v1.md](../../../docs/client-input/shuoba-brd-v1.md)) and its process flow; BRD ids (HV-, QT-, BR-, S/A screens) are kept.
 
 **Problem.** A Chinese-language training center prepares Vietnamese workers for factory jobs in Taiwan under labor-export programs. Learners therefore study Taiwanese Mandarin written in Traditional Chinese characters. Classes run in person. Between classes, learners need to review lecture and workplace-situation videos and vocabulary. Today the center can only share videos in Zalo groups, which causes three problems:
@@ -37,8 +36,7 @@ Readers: builders, architects and coding agents who slice ShuoBa v1 into epics. 
 **Business model.** v1 is free for learners enrolled in a class. Later, the center plans to sell the learner app on its own as a native app on the App Store and Google Play, with self sign-up and payment. v1 does not build those features, but its design shall leave room for them (see Scope and non-goals).
 
 ## OKRs
-<!-- open -->
-Judge of the release: the client, Dũng Khuất Tuấn, accepts or rejects it. Usage key results are read after 1–2 months of real use. All bands below are John's proposals, not yet confirmed by Thành. [ASSUMPTION: all bands]
+Judge of the release: the client, Dũng Khuất Tuấn, accepts or rejects it. Usage key results are read after 1–2 months of real use. Bands proposed by John and confirmed by Thành on 2026-12-17. Thành expects the client to care most about the funnel (OKR-5).
 
 **O1 — Client accepts v1.** The client signs off the release against the BRD acceptance criteria.
 
@@ -67,6 +65,30 @@ Judge of the release: the client, Dũng Khuất Tuấn, accepts or rejects it. U
 
 ## Scope and non-goals
 <!-- open -->
+**In v1**
+- Everything the BRD marks in scope (HV-01..HV-11, QT-01..QT-11, BR-01..BR-14), except where this section changes it.
+- **Learner app** on phones as a PWA: learners only.
+- **Admin website (CMS)** for computers: all QT functions, a learning overview of all learners (progress and last study date), and product analytics (funnel, active users, drop-off points, errors).
+- **Video watermark:** the player overlays the viewer's username on every video.
+- **Taiwan content:** vocabulary in Traditional Chinese characters with pinyin; pronunciation in a Taiwanese Mandarin (zh-TW) voice.
+
+**Later** (what brings each in)
+- Native apps on the App Store and Google Play, with self sign-up and payment: the center decides to sell the app on its own. v1 design leaves room for these.
+- Push reminders to study: weekly use (OKR-3) stays below Passable.
+- Offline video download, pronunciation scoring, chat with teachers: as in the BRD.
+
+**Never** (in this initiative)
+- Any payment or money feature in v1.
+- Admin functions inside the learner app.
+
+**Changes from the client BRD** (for the client to confirm)
+
+| BRD says | PRD says | Why |
+|---|---|---|
+| Admin pages inside the same app, on phone or computer | Separate admin website for computers | Thành: the phone app is for learners only; monitoring and analytics live in the CMS |
+| "Chinese characters" | Traditional Chinese characters, zh-TW voice | Learners go to work in Taiwan |
+| No watermark | Username watermark on videos | Deters screen-recorded sharing, the main reason to leave Zalo |
+| Progress per learner (QT-09) | Plus an overview of all learners with last study date, and product analytics | The center must see who falls behind; the client cares most about the funnel |
 
 ## Invariants
 <!-- open -->
