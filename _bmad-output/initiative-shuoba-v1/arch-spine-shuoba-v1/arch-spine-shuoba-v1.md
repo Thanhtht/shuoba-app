@@ -3,7 +3,7 @@ title: "ShuoBa v1 — Architecture Spine"
 template: arch-spine
 label: "Architecture Spine"
 version: 1.0.0
-status: draft
+status: final
 created: "2026-12-17"
 updated: "2026-12-17"
 sources:
@@ -15,10 +15,10 @@ sources:
 # ShuoBa v1 — Architecture Spine
 
 ## Table of Contents
-- [Context and inherited invariants](#context-and-inherited-invariants) — PRD links, OKR bounds, invariants
+- [Context and inherited invariants](#context-and-inherited-invariants) — planning facts, changes to the PRD, OKR bounds, invariants
 - [Coupling radar](#coupling-radar) — cross-epic signals
 - [Design paradigm and boundaries](#design-paradigm-and-boundaries) — apps, backend, who owns what
-- [Invariants and decisions](#invariants-and-decisions) — AD-1..AD-16
+- [Invariants and decisions](#invariants-and-decisions) — AD-1..AD-18
 - [Consistency conventions](#consistency-conventions) — naming, ids, dates, errors
 - [Stack](#stack) — pinned versions
 - [Structural seed and operations](#structural-seed-and-operations) — environments, costs, backups, folders, ERD
@@ -36,6 +36,14 @@ Builds on the [Initiative PRD](../prd-shuoba-v1/prd-shuoba-v1.md) and the client
 - **Scale:** about 300 active learners in year one. Every sizing and cost figure below uses 300.
 - **Who builds and maintains:** Thành, with coding agents, in the first phase. Prefer the most common, well-documented technology, so another developer can take over later.
 - **Stakes:** an internal partnership, not a contract. Dũng owns the idea, business and content; Thành owns the software. "Client acceptance" (OKR-1) means Dũng and Thành sign off together.
+
+**Changes to the PRD** (decided by Thành, accepted by Dũng on 2026-12-17)
+
+| PRD says | This spine says | Where |
+|---|---|---|
+| One admin role (BR-01) | `admin` per teacher plus `super_admin` who manages admin accounts | Design paradigm, Roles |
+| One center implied | Data separated by center from day one; v1 runs one center | AD-17 |
+| No hard delete (BR-13) | Still true; a deletion request anonymizes the account and keeps learning records | AD-18 |
 
 **OKR bounds the architecture must clear** (from [OKRs](../prd-shuoba-v1/prd-shuoba-v1.md#okrs)):
 
@@ -102,13 +110,10 @@ flowchart LR
 
 **Backbones**
 - **Auth:** Supabase Auth with password login. Role sits in the account record and in the token's app metadata, set only by Edge Functions.
-- **Roles** (Thành, 2026-12-17; *changes* PRD BR-01 "one admin role"): `learner`; `admin`, one account per teacher, with all admin functions inside the admin's center; `super_admin`, who also creates, locks and unlocks admin accounts of that center. [ASSUMPTION: creating a new center is done by the ShuoBa team with a script in v1, with no screen] Admin roles use only the admin website (INV-3).
+- **Roles** (Thành, 2026-12-17; *changes* PRD BR-01 "one admin role"): `learner`; `admin`, one account per teacher, with all admin functions inside the admin's center; `super_admin`, who also creates, locks and unlocks admin accounts of that center. In v1 the ShuoBa team creates a new center with a script; there is no screen for it. Admin roles use only the admin website (INV-3).
 - **Tenancy:** multi-center ready (Thành, 2026-12-17). v1 runs one center, but the data model and policies already separate centers (AD-17).
 - **Audit:** each admin has an own account, so the audit log names the person. Admin actions that change accounts (create, reset password, change device limit, change access end date, hide, close) write one row to an audit log table. The password reset rows feed OKR-6.
 - **Telemetry:** see AD-12.
-
-## AI and probabilistic boundaries
-<!-- settled out: v1 has no LLM, agent or ML component; text-to-speech is a one-time generation step with a manual re-generate fallback -->
 
 ## Invariants and decisions
 
@@ -140,7 +145,8 @@ flowchart LR
 - **Binds:** E01, E03, E04
 - **Prevents:** an old phone that keeps working until its token expires; a device limit that only the app checks.
 - **Rule:** The device limit applies to learner accounts only; admin accounts have no limit (Thành, 2026-12-17). After a successful learner login, `auth-login` ends the oldest sessions above the account's `device_limit` (v1 value 1). Every learner row-level security policy calls one SQL helper, `is_session_active()`, that checks the token's session id still exists. An ended session therefore loses data access at once.
-- **Rule (session length):** A learner session has no time limit; it ends only at logout, a newer login above the device limit, or a password reset. An admin session ends after 7 days without use. (Thành, 2026-12-17)
+- **Rule (session length):** A learner session has no time limit; it ends only at logout, a newer login above the device limit, or a password reset. An admin session ends after 7 days without use: for admin roles, `is_session_active()` also requires that the session was refreshed within 7 days. (Thành, 2026-12-17)
+- **Rule (no project-wide timeout):** The Supabase project-wide "single session per user" and session timeout settings stay off, because they would apply to every role.
 - **Why:** Supabase Pro has "single session per user", but only as a project-wide on/off. The PRD needs a per-account limit for later paid plans, so the rule is built in the database.
 
 ### AD-6 — One SQL helper decides course access
@@ -181,7 +187,7 @@ flowchart LR
 ### AD-12 — PostHog for product analytics, through one wrapper
 - **Binds:** all
 - **Prevents:** event names that differ between epics; personal data sent to a third party.
-- **Rule:** Only `track()` in `packages/shared` sends events. Event names come from one list in that package. Events identify the learner by account id only; no name, username or phone is sent. The admin website shows the funnel and error dashboards from PostHog. [ASSUMPTION: a PostHog shared dashboard embedded in the admin website, or a link to it; E05 decides]
+- **Rule:** Only `track()` in `packages/shared` sends events. Event names come from one list in that package. Events identify the learner by account id only; no name, username or phone is sent. The admin website shows the funnel and error dashboards from PostHog. E05 decides whether the admin website embeds a PostHog shared dashboard or links to it.
 - **Why:** PostHog's free plan has 1 million events and 100,000 errors a month, with funnels built in.
 
 ### AD-13 — Native app later by wrapping the learner app (Capacitor)
@@ -349,7 +355,6 @@ erDiagram
 | E05 Product analytics | CAP-9 | `track()` wrapper, PostHog dashboards, admin analytics page | AD-11, AD-12; extra backups (operations) before real learners |
 
 ## Explicitly deferred decisions
-<!-- open -->
 | Deferred | Owner | Revisit when |
 |---|---|---|
 | Table columns, Edge Function payloads | Each epic's `arch-epic` | Epic inception |
@@ -363,9 +368,7 @@ erDiagram
 | Screen for creating centers; sharing courses between centers (OQ-C) | Later | A second center joins |
 
 ## Open questions
-<!-- open -->
 - **OQ-A — TTS voice:** Thành or a teacher listens to 20 sample words from Google and Azure and picks one. Needed by E02.
 - **OQ-B — Video length:** typical minutes per video is not known yet; it depends on the lesson. Re-check video traffic cost after the first month of real use (PRD OQ-7). Thành and Dũng.
 - **OQ-C — Shared courses between centers:** can one center's course be sold or shared to another center? Dũng. Needed before a second center joins.
-- **OQ-D — Dũng's sign-off on architecture changes to the PRD:** super admin role and per-teacher admins (changes BR-01), multi-center data (AD-17), anonymized deletion (AD-18). Adds to PRD OQ-1. Thành with Dũng, before E01 build.
 - PRD OQ-2 (pinyin or zhuyin) stays open with Dũng, needed by E02. PRD OQ-8 (launch date) stays open.
