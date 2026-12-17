@@ -129,7 +129,6 @@ Every epic inherits these rules. The server enforces each one, so a modified app
 - **INV-3 — Learners only in the learner app:** The learner app shall contain no admin functions. Admin work happens only in the admin website.
 
 ## Shared nouns and seams
-<!-- open -->
 | Noun | What it is | Major states | Record held by |
 |---|---|---|---|
 | **Account** | A learner or admin login: full name, permanent username, phone number (learners), role, device limit | New (must change password) → Active; Password reset → must change password | Backend database |
@@ -139,7 +138,7 @@ Every epic inherits these rules. The server enforces each one, so a modified app
 | **Vocabulary item** | Traditional character, pinyin, Vietnamese meaning, pronunciation audio file | Audio pending → Ready | Database + file storage |
 | **Question** | 2–4 answers, one correct (stored apart) | — | Backend database |
 | **Cohort** | Learners who enrolled in the same intake for one course; has an end date | Open → Ended | Backend database |
-| **Enrollment** | One learner in one cohort; gives access to the cohort's course until its access end date | Active → Expired / Removed | Backend database |
+| **Enrollment** | One learner in one cohort; gives access to the cohort's course until its access end date. A learner can hold several enrollments at once, in different courses | Active → Expired / Removed | Backend database |
 | **Quiz attempt** | One submission: correct count, total, time | — | Backend database |
 | **Lesson completion** | Learner finished a lesson, with date | — (cannot be undone) | Backend database |
 | **Device session** | A logged-in device of an account | Active → Ended by newer login or logout | Backend auth |
@@ -165,8 +164,8 @@ The BRD's "course assignment" (QT-07) becomes enrollment in a cohort.
 
 | System | What crosses | Owner of the other side |
 |---|---|---|
-| Supabase (database, auth, file storage) | All records, logins, videos, audio files | Supabase; account held by the center [ASSUMPTION] |
-| Netlify (hosting) | Learner app and admin website files | Netlify; free domain in v1 |
+| Supabase (database, auth, file storage) | All records, logins, videos, audio files | Supabase; Thành's account during build and pilot, transferred to the client's account at official launch |
+| Netlify (hosting) | Learner app and admin website files | Netlify; Thành's account until launch, then transferred to the client; free domain in v1 |
 | Cloud text-to-speech service | Vocabulary text out, zh-TW audio file back | Provider chosen in architecture |
 | Product analytics service | Analytics events from the learner app; funnels and dashboards shown to admins | Provider chosen in architecture |
 | Zalo (manual) | Admin sends login details to learners by hand | Outside the system |
@@ -183,6 +182,20 @@ flowchart LR
 
 ## Journeys
 <!-- open -->
+Epics are assigned in the Epic map.
+
+- **UJ-1 — First day of a new learner.** Starts: the learner has enrolled at the center. Gets: the first lesson done.
+  Admin creates the account in a cohort → admin sends login details by Zalo → learner opens the link and installs the app on the home screen → logs in with username or phone → changes the temporary password → sees the courses → watches lesson 1 videos → studies vocabulary with audio → takes the quiz → passes with 80% or more → lesson 2 opens.
+- **UJ-2 — Review between classes.** Starts: a learner with an active session opens the app at home. Gets: the next lesson unlocked and words reviewed.
+  Opens the course where it stopped → watches the next lesson → fails the quiz → reviews the video and words → retakes and passes → reviews flip cards shuffled across lessons.
+- **UJ-3 — Admin prepares a course.** Starts: an admin at a computer has videos and a word list. Gets: a course ready for cohorts.
+  Creates the course and its lessons → uploads lecture and situation videos → pastes the word list (audio files generate) → writes quiz questions → previews lessons as a learner.
+- **UJ-4 — Admin runs a cohort.** Starts: a new intake enrolls. Gets: the teacher knows who falls behind.
+  Creates the cohort with its end date → creates or enrolls learners → follows the cohort overview (progress, last study date) → reminds slow learners in class → exports progress to Excel → extends access for one learner when needed.
+- **UJ-5 — Admin finds where learners get stuck.** Starts: the client asks how the app performs. Gets: the funnel step with the largest drop.
+  Opens analytics in the admin website → reads the funnel (login → course → video → quiz → pass) → reads active users and errors → decides what to fix.
+- **UJ-6 — Learner moves to Taiwan.** Starts: the learner has a new phone and a Taiwanese number. Gets: study continues on the new phone.
+  Logs in on the new phone with the username → the old phone's session ends → changes the phone number in Account → continues studying until the access end date.
 
 ## Capabilities Matrix
 <!-- open -->
