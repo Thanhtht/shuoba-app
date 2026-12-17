@@ -212,6 +212,12 @@ flowchart LR
 - **Rule:** Every center-owned record (accounts, courses, cohorts, enrollments, learning records, audit log) carries a `center_id`. Every row-level security policy limits rows to the current account's center. Every storage path starts with the center id. v1 has one center.
 - **Why:** Thành, 2026-12-17: one center only is too limiting. Adding centers later to a live database is much harder than starting with them. Store buyers (individual learners) belong to ShuoBa's own center.
 
+### AD-18 — Account deletion means anonymization
+- **Binds:** E01; store work (later)
+- **Prevents:** a conflict between "no hard delete" (BR-13) and a learner's right to delete personal data, or Apple's rule that store apps offer in-app account deletion.
+- **Rule:** WHEN an account deletion is requested, the system erases the full name, phone number, login and password, and replaces the username with an anonymous label. The system keeps learning records linked to the anonymous account, so cohort statistics stay correct. In v1 an admin runs the deletion on request; the in-app delete button comes with the store apps.
+- **Why:** Thành, 2026-12-17. Vietnam's personal data protection law and Apple's App Store rules both expect deletion. Legal review happens before store launch.
+
 ## Consistency conventions
 <!-- open -->
 | Concern | Convention |
@@ -352,6 +358,7 @@ erDiagram
 | Offline cache of audio and app shell | E03 | E03 inception |
 | Adaptive video streaming (HLS) | Later | Playback errors above 5% or videos above 200 MB |
 | Push reminders, self sign-up, payment, store build | Later | PRD "Later" triggers |
+| In-app "Delete account" button and legal review of data deletion (AD-18) | Store work | Before store submission |
 | Custom domain | Later | Official launch |
 
 ## Open questions
