@@ -154,12 +154,14 @@ flowchart LR
 - **Prevents:** public video links; a full-screen mode that hides the watermark (INV-2).
 - **Rule:** Videos are MP4 (H.264 video, AAC audio) in a private bucket. The learner app requests a signed link valid 10,800 seconds; the storage policy allows it only when `can_access_course` is true. The player plays inline and has its own full-screen mode on its container, with the username overlay inside it. The app never uses the browser's native full-screen video player.
 - **Accepted limits** (Thành, 2026-12-17): on iPhone, full screen fills the page and the learner rotates the phone; picture-in-picture and casting (AirPlay, Chromecast) are turned off because they cannot show the watermark. The player uses a common open-source player library with custom controls; decoding stays native, so playback performance is unchanged.
+- **Rule (preparing videos):** Teachers compress videos before upload with the free tool HandBrake, using a preset kept in `docs/` (720p, H.264, about 1 Mbps). The admin website rejects files that are not MP4 or are above the size limit, and says why. (Thành, 2026-12-17)
 - **Why:** simple progressive MP4 plays on Android Chrome and iOS Safari without a streaming service. Adaptive streaming (HLS) is deferred.
 
 ### AD-8 — Pronunciation audio is generated once, on the server
 - **Binds:** E02, E03
 - **Prevents:** relying on the phone's Chinese voice; different apps calling different TTS providers.
-- **Rule:** WHEN an admin saves a vocabulary item, the `tts-generate` Edge Function creates one MP3 with a zh-TW voice and stores it. The item shows "Audio pending" until the file exists. The provider and voice name are configuration, not code. Default provider: Google Cloud Text-to-Speech, Mandarin (Taiwan) voice. [ASSUMPTION: Thành confirms the voice by listening to samples before E02]
+- **Rule:** WHEN an admin saves a vocabulary item, the `tts-generate` Edge Function creates one MP3 with a zh-TW voice and stores it. The item shows "Audio pending" until the file exists. The provider and voice name are configuration, not code. Default provider: Google Cloud Text-to-Speech, Mandarin (Taiwan) voice.
+- **Voice choice:** before E02, the team generates the same 20 words with Google and Microsoft Azure zh-TW voices; Thành or a teacher picks by ear (Thành, 2026-12-17).
 - **Why:** Google's Standard and WaveNet voices are free up to 4 million characters a month; ShuoBa needs a few thousand.
 
 ### AD-9 — Completion and unlock are written only by the database
@@ -271,19 +273,19 @@ Both start on Thành's accounts and move to the client's accounts at official la
 | Item | During build | With real learners | Notes |
 |---|---|---|---|
 | Supabase | 0 | 25 USD/month (Pro) | Pro includes 100 GB storage, 250 GB video traffic, daily backups kept 7 days |
-| Video traffic above 250 GB | — | 0.09 USD per GB | One 30 MB video play ≈ 0.03 GB, so 250 GB ≈ 8,000 plays a month |
+| Video traffic above 250 GB | — | 0.09 USD per GB (≈ 9 USD per 100 GB) | A 10-minute 720p video ≈ 80 MB; 300 learners × 10 such plays a month ≈ 240 GB. Video length is not known yet (OQ-B) |
 | Google TTS | 0 | 0 | Free up to 4 million characters a month; 10,000 words ≈ 40,000 characters |
 | PostHog | 0 | 0 | Free up to 1 million events a month; 300 learners × 30 events × 30 days ≈ 270,000 |
 | Netlify | 0 | 0 | Free plan; only app files, videos come from Supabase |
 | **Total** | **0** | **about 25 USD/month (≈ 650,000 VND)** | Rises only with heavy video use |
 | Later, store apps | — | Apple 99 USD/year, Google 25 USD once | Opened in the center's name |
 
-**Spend caps:** keep Supabase "spend cap" on until the client agrees to pay overage; set a Google Cloud budget alert at 5 USD/month; PostHog billing limit 0 USD.
+**Spend caps:** set a Supabase usage alert at 200 GB video traffic a month; keep Supabase "spend cap" on until the client agrees to pay overage; set a Google Cloud budget alert at 5 USD/month; PostHog billing limit 0 USD.
 
 **Operational envelope**
 - **Backups:** Pro daily backups, kept 7 days. Point-in-time recovery is not needed in v1.
 - **Scale:** sized for about 300 active learners in year one; no caching layer or queue is needed. Re-check above 3,000.
-- **Video size:** 50 MB per file on the free plan (BR-08); on Pro the bucket limit is set to 200 MB. [ASSUMPTION: 200 MB]
+- **Video size:** 50 MB per file on the free plan (BR-08); on Pro the bucket limit is set to 200 MB (about 25 minutes at 720p).
 - **Pre-ship gates:** database tests prove, before each release, that a learner cannot read answers (BR-09), cannot read another course (BR-06), loses access after the end date (INV-4) and after a newer login (INV-1).
 
 **Directory scaffold**
@@ -354,6 +356,7 @@ erDiagram
 
 ## Open questions
 <!-- open -->
-- **OQ-A — TTS voice:** Thành listens to Google and Azure zh-TW samples and picks one. Needed by E02.
+- **OQ-A — TTS voice:** Thành or a teacher listens to 20 sample words from Google and Azure and picks one. Needed by E02.
+- **OQ-B — Video length:** typical minutes per video is not known yet; it depends on the lesson. Re-check video traffic cost after the first month of real use (PRD OQ-7). Thành and Dũng.
 - **OQ-C — Shared courses between centers:** can one center's course be sold or shared to another center? Dũng. Needed before a second center joins.
 - PRD OQ-2 (pinyin or zhuyin) and OQ-8 (learner count) stay open with the client.
