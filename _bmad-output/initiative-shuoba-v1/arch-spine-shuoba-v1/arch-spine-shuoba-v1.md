@@ -240,7 +240,6 @@ flowchart LR
 | Config | Environment variables named `VITE_*` in apps (public only), secrets only in Edge Functions |
 
 ## Stack
-<!-- open -->
 Versions checked on npm on 2026-12-17. Builders pin the latest patch of these major versions.
 
 | Name | Version |
