@@ -21,8 +21,22 @@ sources:
 ## Table of Contents
 
 ## Design brief and foundation
-<!-- open -->
-<!-- Link `DESIGN.md` and `EXPERIENCE.md`, active ticket/PRD/`trigger-map`/`branding/` sources, form-factor, platform scope, and inherited UI system (if any). Confirm whether this system establishes a new brand layer or extends an existing system. -->
+Contracts: [DESIGN.md](DESIGN.md) (visual tokens) and [EXPERIENCE.md](EXPERIENCE.md) (navigation, behavior, states, flows). These two files win over any mockup or import.
+
+Sources: [PRD](../prd-shuoba-v1/prd-shuoba-v1.md), [architecture spine](../arch-spine-shuoba-v1/arch-spine-shuoba-v1.md), [client BRD](../../../docs/client-input/shuoba-brd-v1.md), [logo](../../../docs/client-input/shuoba-logo.png). No trigger map or brand kit exists; this system creates the first brand layer, built on the logo (deep red, yellow, white).
+
+| Surface | Form factor | Users | Design posture |
+|---|---|---|---|
+| **Learner app** (`apps/learner`) | PWA on phones, portrait 360–430 px; later wrapped for app stores (AD-13) | Learners: factory workers of many ages, often on low-cost Android phones | Own brand layer from the logo. Feel: **friendly** (Thành, 2026-12-17) |
+| **Admin website** (`apps/admin`) | Web app on computers | Teachers (admin), center owner (super_admin) | Follows the layout style of the "Web administrativa (CMS) 2024" Figma community file by Hector Corona (CC BY 4.0), [reference image](imports/admin-reference-rium-cms-2024.png): left sidebar with grouped navigation, light grey canvas, white content cards, data tables with status pills, one solid primary button (Thành, 2026-12-17) |
+
+Settled foundations (Thành, 2026-12-17):
+- **Light mode only** in v1. Dark mode is deferred.
+- **Legibility floor, no formal standard:** the BRD rules (text at least 16 px, touch targets at least 44 px, at most 3 taps from home to a video) plus large, clear Chinese characters and text contrast high enough to read outdoors. No formal WCAG conformance target.
+- **Styled mockups first:** visual options are shown as colored HTML mockups, not grey wireframes.
+- **Client wireframe not used:** the wireframe linked in the BRD is not available and is not an input. Screen ids S01–S11 and A01–A07 from the BRD stay as names.
+- **Vietnamese UI only,** with all screen text in one message file so later languages need no redesign (arch-spine consistency conventions).
+- **External tools:** no Figma work planned; mockups are self-contained HTML files.
 
 ## Visual identity and tokens
 <!-- open -->
