@@ -100,13 +100,13 @@ Judge of the release: the client, Dũng Khuất Tuấn, accepts or rejects it. U
 | Courses only | Courses (content) plus cohorts (learner groups) | Teachers follow learners by intake |
 | Login by username only, no email | Login by username or phone number (1:1, username permanent) | Easier to remember; prepares phone sign-up later |
 | Many devices at once (BR-02) | One device at a time, limit configurable per account | Stops account sharing; later paid plans can allow more |
+| Courses have no time limit (BR-06) | Access ends on an end date per enrollment, default = cohort end, admin can extend | No manual follow-up for admins; supports extensions and later paid plans |
 | Deleting a course deletes its data (BR-13) | Hide or close; no hard delete once learning records exist | A shared course holds every cohort's history |
 | Inserting a lesson locks later lessons (BR-14) | Locks only when the inserted lesson is the learner's next lesson | Learners keep access to lessons they finished |
 | — | Progress export to Excel; vocabulary review cards | Thành's additions |
 | Progress per learner (QT-09) | Plus an overview of all learners with last study date, and product analytics | The center must see who falls behind; the client cares most about the funnel |
 
 ## Invariants
-<!-- open -->
 Every epic inherits these rules. The server enforces each one, so a modified app cannot bypass it (BRD section 5). BRD rule ids are kept; rules this PRD changes say so.
 
 - **BR-01 — Admin-only accounts:** The system shall let only an admin create learner accounts. v1 has one admin role.
@@ -116,6 +116,7 @@ Every epic inherits these rules. The server enforces each one, so a modified app
 - **BR-04 — Forced password change:** WHILE an account has a new or reset password, the system shall block every screen except the password change screen. The new password shall differ from the old one.
 - **BR-05 — Hidden passwords:** The system shall never show a learner's password to an admin.
 - **BR-06 — Course access:** The system shall show a learner only the courses, lessons, videos, vocabulary and questions of the courses the learner can access. IF an admin removes that access, THEN the system shall block it at once.
+- **INV-4 — Access end date:** *Changed from "courses have no time limit":* each enrollment has an access end date. The default is the cohort's end date; an admin can change it for one learner (for example, an extension). IF the access end date has passed, THEN the system shall block the learner's access to that course. The system shall keep the learner's records.
 - **BR-07 — Private video:** The system shall store videos privately and give a viewer only a signed link that expires after 3 hours.
 - **INV-2 — Video watermark:** The learner app shall show the viewer's username over every video while it plays.
 - **BR-08 — Video types and size:** Each video belongs to one lesson and is either a lecture or a situation video. The system shall reject files over 50 MB on the free plan.
@@ -129,6 +130,56 @@ Every epic inherits these rules. The server enforces each one, so a modified app
 
 ## Shared nouns and seams
 <!-- open -->
+| Noun | What it is | Major states | Record held by |
+|---|---|---|---|
+| **Account** | A learner or admin login: full name, permanent username, phone number (learners), role, device limit | New (must change password) → Active; Password reset → must change password | Backend database |
+| **Course** | Reusable learning content: name, description, order | Draft → Published → Hidden | Backend database |
+| **Lesson** | Ordered unit inside a course | Published, Hidden | Backend database |
+| **Video** | Lecture or situation video of a lesson | Uploading → Ready | Private file storage |
+| **Vocabulary item** | Traditional character, pinyin, Vietnamese meaning, pronunciation audio file | Audio pending → Ready | Database + file storage |
+| **Question** | 2–4 answers, one correct (stored apart) | — | Backend database |
+| **Cohort** | Learners who enrolled in the same intake for one course; has an end date | Open → Ended | Backend database |
+| **Enrollment** | One learner in one cohort; gives access to the cohort's course until its access end date | Active → Expired / Removed | Backend database |
+| **Quiz attempt** | One submission: correct count, total, time | — | Backend database |
+| **Lesson completion** | Learner finished a lesson, with date | — (cannot be undone) | Backend database |
+| **Device session** | A logged-in device of an account | Active → Ended by newer login or logout | Backend auth |
+| **Analytics event** | A tracked learner action or error (screen view, video start, quiz submit, failure) | — | Analytics service |
+
+```mermaid
+erDiagram
+  COURSE ||--o{ LESSON : contains
+  LESSON ||--o{ VIDEO : has
+  LESSON ||--o{ VOCABULARY_ITEM : has
+  LESSON ||--o{ QUESTION : has
+  COURSE ||--o{ COHORT : "studied by"
+  COHORT ||--o{ ENROLLMENT : has
+  ACCOUNT ||--o{ ENROLLMENT : "enrolled in"
+  ACCOUNT ||--o{ QUIZ_ATTEMPT : makes
+  ACCOUNT ||--o{ LESSON_COMPLETION : earns
+  ACCOUNT ||--o{ DEVICE_SESSION : "logs in on"
+```
+
+The BRD's "course assignment" (QT-07) becomes enrollment in a cohort.
+
+**Seams** (systems outside this work)
+
+| System | What crosses | Owner of the other side |
+|---|---|---|
+| Supabase (database, auth, file storage) | All records, logins, videos, audio files | Supabase; account held by the center [ASSUMPTION] |
+| Netlify (hosting) | Learner app and admin website files | Netlify; free domain in v1 |
+| Cloud text-to-speech service | Vocabulary text out, zh-TW audio file back | Provider chosen in architecture |
+| Product analytics service | Analytics events from the learner app; funnels and dashboards shown to admins | Provider chosen in architecture |
+| Zalo (manual) | Admin sends login details to learners by hand | Outside the system |
+
+```mermaid
+flowchart LR
+  LA[Learner app] -->|login, progress, quiz| BE[(Supabase)]
+  AW[Admin website] -->|content, accounts, cohorts| BE
+  BE -->|signed video links, audio| LA
+  AW -->|vocabulary text| TTS[Text-to-speech] -->|audio files| BE
+  LA -->|events| AN[Analytics] -->|funnels, dashboards| AW
+  AW -.->|login details by hand| Z[Zalo]
+```
 
 ## Journeys
 <!-- open -->
