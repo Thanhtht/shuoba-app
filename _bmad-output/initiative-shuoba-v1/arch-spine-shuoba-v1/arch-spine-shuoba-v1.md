@@ -220,7 +220,6 @@ flowchart LR
 - **Why:** Thành, 2026-12-17. Vietnam's personal data protection law and Apple's App Store rules both expect deletion. Legal review happens before store launch.
 
 ## Consistency conventions
-<!-- open -->
 | Concern | Convention |
 |---|---|
 | Table and column names | `snake_case`, plural table names (`accounts`, `enrollments`, `quiz_attempts`); shared nouns from the PRD, no synonyms |
@@ -232,7 +231,8 @@ flowchart LR
 | SQL functions called by apps | verb first (`submit_quiz`, `mark_lesson_done`, `get_course_lessons`) |
 | Edge Functions | kebab case (`auth-login`, `admin-create-account`, `tts-generate`) |
 | Errors to the apps | `{ code, message }`; `code` is a stable string (`ACCESS_EXPIRED`, `SESSION_ENDED`); apps map codes to Vietnamese text |
-| UI text | Vietnamese, kept in one message file per app (ready for another language later) |
+| UI text | All screen text comes from one message file per language (`vi` in v1); no text is written inside screens. Ready for more languages (Thành, 2026-12-17) |
+| Vocabulary meanings | A vocabulary item stores meanings per language code (`vi` in v1), so later Indonesian, Thai or English meanings need no data rework |
 | Chinese text | Traditional characters (zh-TW); romanization field named `pinyin` [OQ-2 may add zhuyin] |
 | Files in storage | `{center_id}/videos/{course_id}/{lesson_id}/{video_id}.mp4`, `{center_id}/audio/{vocabulary_item_id}.mp3`, `{center_id}/notes/{lesson_id}/{file}` |
 | Mutations | Learner app changes data only through SQL functions; admin website writes tables directly under admin policies, or through Edge Functions for accounts |
