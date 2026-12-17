@@ -64,7 +64,6 @@ Judge of the release: the client, Dũng Khuất Tuấn, accepts or rejects it. U
 - **Video playback errors** keeps OKR-3 honest: share of video plays that fail to start stays under 5%.
 
 ## Scope and non-goals
-<!-- open -->
 **In v1**
 - Everything the BRD marks in scope (HV-01..HV-11, QT-01..QT-11, BR-01..BR-14), except where this section changes it.
 - **Learner app** on phones as a PWA: learners only.
@@ -100,11 +99,33 @@ Judge of the release: the client, Dũng Khuất Tuấn, accepts or rejects it. U
 | Device text-to-speech | Pre-generated zh-TW audio files | Many low-cost Android phones have no Chinese voice |
 | Courses only | Courses (content) plus cohorts (learner groups) | Teachers follow learners by intake |
 | Login by username only, no email | Login by username or phone number (1:1, username permanent) | Easier to remember; prepares phone sign-up later |
+| Many devices at once (BR-02) | One device at a time, limit configurable per account | Stops account sharing; later paid plans can allow more |
+| Deleting a course deletes its data (BR-13) | Hide or close; no hard delete once learning records exist | A shared course holds every cohort's history |
+| Inserting a lesson locks later lessons (BR-14) | Locks only when the inserted lesson is the learner's next lesson | Learners keep access to lessons they finished |
 | — | Progress export to Excel; vocabulary review cards | Thành's additions |
 | Progress per learner (QT-09) | Plus an overview of all learners with last study date, and product analytics | The center must see who falls behind; the client cares most about the funnel |
 
 ## Invariants
 <!-- open -->
+Every epic inherits these rules. The server enforces each one, so a modified app cannot bypass it (BRD section 5). BRD rule ids are kept; rules this PRD changes say so.
+
+- **BR-01 — Admin-only accounts:** The system shall let only an admin create learner accounts. v1 has one admin role.
+- **BR-02 — Unique login names:** The system shall keep each username and each phone number unique, case-insensitive. *Changed:* a username is 3–30 characters (unaccented letters, digits, `.` `_` `-`) and never changes; each username links to exactly one phone number.
+- **INV-1 — One active device:** IF a learner logs in on a new device, THEN the system shall end the learner's session on the previous device. *Replaces the BRD's "many devices at once".* The device limit is a per-account setting (v1 value: 1) so later paid plans can raise it.
+- **BR-03 — Password strength:** The system shall reject passwords shorter than 6 characters. Generated temporary passwords have 8 characters and exclude 0, O, 1 and l.
+- **BR-04 — Forced password change:** WHILE an account has a new or reset password, the system shall block every screen except the password change screen. The new password shall differ from the old one.
+- **BR-05 — Hidden passwords:** The system shall never show a learner's password to an admin.
+- **BR-06 — Course access:** The system shall show a learner only the courses, lessons, videos, vocabulary and questions of the courses the learner can access. IF an admin removes that access, THEN the system shall block it at once.
+- **BR-07 — Private video:** The system shall store videos privately and give a viewer only a signed link that expires after 3 hours.
+- **INV-2 — Video watermark:** The learner app shall show the viewer's username over every video while it plays.
+- **BR-08 — Video types and size:** Each video belongs to one lesson and is either a lecture or a situation video. The system shall reject files over 50 MB on the free plan.
+- **BR-09 — Server grading:** The system shall store correct answers apart from questions and grade quizzes on the server. The learner app shall show correct answers only after submission.
+- **BR-10 — Scoring:** The system shall score a quiz as correct answers divided by total questions and keep every attempt. Lists show the best score.
+- **BR-11 — Completion:** The system shall mark a lesson with a quiz complete WHEN the learner scores 80% or more. For a lesson without a quiz, the learner taps "Done". A learner cannot undo completion.
+- **BR-12 — Course progress:** Course progress shall equal completed lessons divided by all lessons in the course.
+- **BR-13 — No hard delete of learning data:** *Changed:* the system shall not delete a course, cohort or learner that has learning records. An admin hides or closes them instead, and the records stay. Every hide, close or delete needs confirmation.
+- **BR-14 — Lessons in order:** The system shall always open the first lesson of a course and open each later lesson when the learner completes the one before. Admins see every lesson. *Changed:* IF an admin inserts a lesson before a lesson the learner has completed, THEN the system shall leave the learner's lessons open. IF the inserted lesson is the learner's next lesson, THEN the system shall lock the lessons after it until the learner completes it.
+- **INV-3 — Learners only in the learner app:** The learner app shall contain no admin functions. Admin work happens only in the admin website.
 
 ## Shared nouns and seams
 <!-- open -->
