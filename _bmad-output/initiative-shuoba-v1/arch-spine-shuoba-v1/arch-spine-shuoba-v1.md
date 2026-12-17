@@ -1,0 +1,344 @@
+---
+title: "ShuoBa v1 — Architecture Spine"
+template: arch-spine
+label: "Architecture Spine"
+version: 1.0.0
+status: draft
+created: "2026-12-17"
+updated: "2026-12-17"
+sources:
+  - _bmad-output/initiative-shuoba-v1/initiative-shuoba-v1.md
+  - _bmad-output/initiative-shuoba-v1/prd-shuoba-v1/prd-shuoba-v1.md
+  - docs/client-input/shuoba-brd-v1.md
+---
+
+# ShuoBa v1 — Architecture Spine
+
+## Table of Contents
+- [Context and inherited invariants](#context-and-inherited-invariants) — PRD links, OKR bounds, invariants
+- [Coupling radar](#coupling-radar) — cross-epic signals
+- [Design paradigm and boundaries](#design-paradigm-and-boundaries) — apps, backend, who owns what
+- [Invariants and decisions](#invariants-and-decisions) — AD-1..AD-16
+- [Consistency conventions](#consistency-conventions) — naming, ids, dates, errors
+- [Stack](#stack) — pinned versions
+- [Structural seed and operations](#structural-seed-and-operations) — environments, costs, backups, folders, ERD
+- [Contract index](#contract-index) — where shared contracts will live
+- [Capability map](#capability-map) — epic → module → decisions
+- [Explicitly deferred decisions](#explicitly-deferred-decisions)
+- [Open questions](#open-questions)
+
+## Context and inherited invariants
+<!-- open -->
+Readers: builders and coding agents who build epics E01–E05 of [ShuoBa v1](../initiative-shuoba-v1.md). This spine fixes only what two epics could build incompatibly. Per-epic schemas and payloads belong in each epic's `arch-epic`.
+
+Builds on the [Initiative PRD](../prd-shuoba-v1/prd-shuoba-v1.md) and the client [BRD v1](../../../docs/client-input/shuoba-brd-v1.md). No parent `arch-enterprise` exists. The repo is greenfield: no application code yet.
+
+**OKR bounds the architecture must clear** (from [OKRs](../prd-shuoba-v1/prd-shuoba-v1.md#okrs)):
+
+| OKR | Passable / Good | What the architecture must provide |
+|---|---|---|
+| Activation (OKR-2) | 60% / 80% | Event "first video finished" per account, joined to account creation date |
+| Weekly use (OKR-3) | 40% / 60% | A "studied" event per learner per day |
+| Lesson completion (OKR-4) | 40% / 65% | Lesson completion records with date (database, not analytics) |
+| Funnel drop-off (OKR-5) | ≤ 40% / ≤ 25% | Funnel events login → course → video → quiz → pass, same names everywhere |
+| Password help (OKR-6) | ≤ 15% / ≤ 5% | Admin reset log |
+| Playback errors (counter-metric) | < 5% of plays | Event for a video play that fails to start |
+
+**Inherited invariants** (from [Invariants](../prd-shuoba-v1/prd-shuoba-v1.md#invariants)), all enforced on the server: admin-only accounts (BR-01), unique login names (BR-02, BR-02a), one active device (INV-1), password rules (BR-03, BR-04, BR-05), course access (BR-06), access end date (INV-4), private video with 3-hour links (BR-07), watermark (INV-2), video size (BR-08), server grading (BR-09, BR-10), completion (BR-11, BR-12), no hard delete (BR-13), lessons in order (BR-14, BR-14a), learners only in the learner app (INV-3).
+
+**Shared nouns** are used verbatim from [Shared nouns and seams](../prd-shuoba-v1/prd-shuoba-v1.md#shared-nouns-and-seams): Account, Course, Lesson, Video, Vocabulary item, Question, Cohort, Enrollment, Quiz attempt, Lesson completion, Device session, Analytics event.
+
+## Coupling radar
+<!-- open -->
+Cross-epic signals found in the PRD (no epic tickets exist yet):
+
+| Signal | Epics touched | Settled by |
+|---|---|---|
+| Course access check (enrollment active, end date not passed) is read by every learner-facing query | E01, E03, E04 | AD-6 |
+| Device session validity must be checked on every learner request, not only at login | E01, E03, E04 | AD-5 |
+| Analytics event names are emitted in E01–E04 and read in E05 | all | AD-12, conventions |
+| Lesson unlock state is shown in E03 and changed by E04 (quiz pass, "Done") | E03, E04 | AD-9 |
+| iPhone full screen can hide the watermark (PRD risk, saved for E03) | E03 | AD-7 |
+| Account model must later accept self sign-up and payment | E01, later | AD-14 |
+
+## Design paradigm and boundaries
+<!-- open -->
+**Paradigm:** two static single-page apps on one managed backend (Supabase). There is no custom application server. Business rules live in the database (row-level security policies and SQL functions). Code that needs a secret key runs in Supabase Edge Functions.
+
+| Part | What it is | Owns |
+|---|---|---|
+| **Learner app** (`apps/learner`) | PWA for phones, Vietnamese UI | Screens S01–S11; watermark player; analytics capture |
+| **Admin website** (`apps/admin`) | SPA for computers | Screens A01–A07, cohort overview, Excel export, analytics view |
+| **Shared package** (`packages/shared`) | TypeScript code used by both apps | Generated database types, Supabase client setup, event names, validation rules (username, password) |
+| **Database** (Supabase Postgres) | Tables, row-level security, SQL functions | All records; access, grading, unlock and completion rules |
+| **Edge Functions** (Supabase) | Small server functions with secrets | Login by username or phone, account creation and password reset, text-to-speech generation |
+| **File storage** (Supabase Storage) | Private buckets | Videos, pronunciation audio, lesson note images |
+| **Analytics** (PostHog Cloud) | Third-party service | Product events, funnels, error counts |
+
+**Dependency direction:** apps depend on `packages/shared` and on the backend; the backend never calls the apps. The learner app never imports admin code (INV-3).
+
+```mermaid
+flowchart LR
+  subgraph Netlify
+    LA[Learner app PWA]
+    AW[Admin website]
+  end
+  SH[packages/shared] --> LA
+  SH --> AW
+  LA -->|JWT, RLS-checked queries, RPC| DB[(Postgres + RLS + SQL functions)]
+  AW -->|admin JWT| DB
+  LA -->|login| EF[Edge Functions]
+  AW -->|create account, reset password, save vocabulary| EF
+  EF -->|service role| DB
+  EF -->|text| TTS[Google Cloud TTS]
+  EF -->|audio file| ST[(Private Storage)]
+  LA -->|signed links| ST
+  LA -->|events| PH[PostHog]
+  AW -->|reads dashboards| PH
+```
+
+**Backbones**
+- **Auth:** Supabase Auth with password login. Role (`learner` or `admin`) sits in the account record and in the token's app metadata, set only by Edge Functions.
+- **Tenancy:** single tenant (one training center). No tenant column in v1. [ASSUMPTION: the center will not resell the platform to other centers in this initiative]
+- **Audit:** admin actions that change accounts (create, reset password, change device limit, change access end date, hide, close) write one row to an audit log table. The password reset rows feed OKR-6.
+- **Telemetry:** see AD-12.
+
+## AI and probabilistic boundaries
+<!-- settled out: v1 has no LLM, agent or ML component; text-to-speech is a one-time generation step with a manual re-generate fallback -->
+
+## Invariants and decisions
+<!-- open -->
+
+### AD-1 — One repo, two apps, one shared package
+- **Binds:** all
+- **Prevents:** the learner app and admin website drifting apart on types, validation rules and event names.
+- **Rule:** The repo is a pnpm workspace with `apps/learner`, `apps/admin` and `packages/shared`. Both apps use React, TypeScript and Vite. Database types are generated from the schema into `packages/shared`.
+- **Why:** the most common, well-documented web stack; coding agents know it well; one person can maintain it.
+
+### AD-2 — Supabase is the whole backend [ADOPTED]
+- **Binds:** all
+- **Prevents:** a second server, a second database, or business rules in app code that a modified app could skip.
+- **Rule:** Every rule from the PRD Invariants is enforced in Postgres (row-level security or SQL function) or in an Edge Function. The apps only display results. Every table has row-level security turned on; a table without a policy is a build failure.
+- **Why:** PRD seam and BRD choice; also satisfies "server enforces each rule" (BRD section 5).
+
+### AD-3 — Secrets stay in Edge Functions
+- **Binds:** all
+- **Prevents:** the service key or the TTS key ending up in app code that anyone can read.
+- **Rule:** The apps hold only the public Supabase key. The service role key, the Google TTS key and any later payment key exist only in Edge Function secrets.
+
+### AD-4 — Login by username or phone through one Edge Function
+- **Binds:** E01
+- **Prevents:** two login paths with different rules; leaking whether a username or phone number exists.
+- **Rule:** The `auth-login` Edge Function takes an identifier (username or phone) and a password. It looks up the account and signs in against Supabase Auth. Each auth user has an internal email built from the account id, never shown to anyone. Phone numbers are stored normalized (E.164, e.g. `+84…`, `+886…`) in the account record, not as Supabase phone auth (no SMS in v1). Every failed login returns the same message.
+- **Why:** Supabase Auth has no "username" login. This keeps one door that later also serves phone sign-up.
+
+### AD-5 — Device limit enforced on every request
+- **Binds:** E01, E03, E04
+- **Prevents:** an old phone that keeps working until its token expires; a device limit that only the app checks.
+- **Rule:** After a successful login, `auth-login` ends the oldest sessions above the account's `device_limit` (v1 value 1). Every learner row-level security policy calls one SQL helper, `is_session_active()`, that checks the token's session id still exists. An ended session therefore loses data access at once.
+- **Why:** Supabase Pro has "single session per user", but only as a project-wide on/off. The PRD needs a per-account limit for later paid plans, so the rule is built in the database.
+
+### AD-6 — One SQL helper decides course access
+- **Binds:** E01, E03, E04
+- **Prevents:** screens that disagree on whether a learner can see a course.
+- **Rule:** One SQL function, `can_access_course(course_id)`, returns true only while the current account has an enrollment that is active and whose access end date has not passed. Every learner policy on course content, and the storage policy for videos and audio, calls this function. Access ends at the end of the access end date, Vietnam time (UTC+7). [ASSUMPTION: Vietnam time, because the center is in Vietnam]
+
+### AD-7 — Video: private MP4, 3-hour signed links, watermark in our own player
+- **Binds:** E02, E03
+- **Prevents:** public video links; a full-screen mode that hides the watermark (INV-2).
+- **Rule:** Videos are MP4 (H.264 video, AAC audio) in a private bucket. The learner app requests a signed link valid 10,800 seconds; the storage policy allows it only when `can_access_course` is true. The player plays inline and has its own full-screen mode on its container, with the username overlay inside it. The app never uses the browser's native full-screen video player.
+- **Why:** simple progressive MP4 plays on Android Chrome and iOS Safari without a streaming service. Adaptive streaming (HLS) is deferred.
+
+### AD-8 — Pronunciation audio is generated once, on the server
+- **Binds:** E02, E03
+- **Prevents:** relying on the phone's Chinese voice; different apps calling different TTS providers.
+- **Rule:** WHEN an admin saves a vocabulary item, the `tts-generate` Edge Function creates one MP3 with a zh-TW voice and stores it. The item shows "Audio pending" until the file exists. The provider and voice name are configuration, not code. Default provider: Google Cloud Text-to-Speech, Mandarin (Taiwan) voice. [ASSUMPTION: Thành confirms the voice by listening to samples before E02]
+- **Why:** Google's Standard and WaveNet voices are free up to 4 million characters a month; ShuoBa needs a few thousand.
+
+### AD-9 — Completion and unlock are written only by the database
+- **Binds:** E03, E04
+- **Prevents:** the app marking lessons complete itself; E03 and E04 computing lesson locks differently.
+- **Rule:** Lesson completions are written only by two SQL functions: `submit_quiz` (grades with answers stored apart, keeps every attempt, completes at 80% or more) and `mark_lesson_done` (lessons without a quiz). Lesson lock state is read only from one SQL function that applies BR-14 and BR-14a. Correct answers are in a table that learners cannot read; `submit_quiz` returns them after submission (BR-09).
+
+### AD-10 — No hard delete
+- **Binds:** all
+- **Prevents:** losing learning history of past cohorts (BR-13).
+- **Rule:** Courses, lessons, cohorts and accounts have a status (for example hidden, closed) instead of being deleted. Foreign keys to learning records use "restrict" on delete. The admin website offers hide or close, with a confirmation.
+
+### AD-11 — Learning data stays in the database; product events go to analytics
+- **Binds:** E04, E05
+- **Prevents:** progress numbers that differ between the cohort overview and analytics.
+- **Rule:** Progress, last study date, quiz scores and completions come only from the database (OKR-4, Excel export). PostHog holds behavior events (screens, video starts, errors) for funnels and activity (OKR-2, OKR-3, OKR-5).
+
+### AD-12 — PostHog for product analytics, through one wrapper
+- **Binds:** all
+- **Prevents:** event names that differ between epics; personal data sent to a third party.
+- **Rule:** Only `track()` in `packages/shared` sends events. Event names come from one list in that package. Events identify the learner by account id only; no name, username or phone is sent. The admin website shows the funnel and error dashboards from PostHog. [ASSUMPTION: a PostHog shared dashboard embedded in the admin website, or a link to it; E05 decides]
+- **Why:** PostHog's free plan has 1 million events and 100,000 errors a month, with funnels built in.
+
+### AD-13 — Native app later by wrapping the learner app (Capacitor)
+- **Binds:** E01, E03 (now); store work (later)
+- **Prevents:** a rewrite when the store version comes; browser-only code spread through screens.
+- **Rule:** The future App Store and Google Play apps wrap the same learner app with Capacitor. Code that touches the device (install prompt, storage, full screen, later push and payment) sits behind small adapters in `apps/learner/src/platform/`. Screens never call browser device APIs directly. (Resolves PRD OQ-4.)
+- **Why:** one code base for web and stores; Capacitor turns a web app into store apps without a rewrite.
+
+### AD-14 — Room for self sign-up and payment, without building it
+- **Binds:** E01
+- **Prevents:** an account model that only works for admin-created learners.
+- **Rule:** An Enrollment is the only thing that grants course access, whatever created it. An account records how it was created (`admin` in v1). A later payment creates an Enrollment with an access end date; no other access path is allowed. No payment tables are built in v1.
+
+### AD-15 — Everything needed to rebuild the backend lives in the repo
+- **Binds:** all
+- **Prevents:** setup that exists only in a dashboard on Thành's account and gets lost at transfer to the client.
+- **Rule:** Database changes are SQL migration files in `supabase/migrations`. Storage buckets, policies and Edge Functions are in the repo. Dashboard-only settings are listed in `docs/operations.md`. Secrets are not in the repo.
+
+### AD-16 — Separate development and production projects
+- **Binds:** all
+- **Prevents:** tests that touch real learners' data.
+- **Rule:** One free Supabase project for development and tests. One Pro project for real learners, created before the first real cohort. Each app has a test site and a production site on Netlify.
+
+## Consistency conventions
+<!-- open -->
+| Concern | Convention |
+|---|---|
+| Table and column names | `snake_case`, plural table names (`accounts`, `enrollments`, `quiz_attempts`); shared nouns from the PRD, no synonyms |
+| Ids | UUID primary keys generated by the database; never show ids to learners |
+| Usernames | Stored lower case; rules (3–30 chars, `a-z 0-9 . _ -`) live once in `packages/shared` and once in the database check |
+| Phone numbers | E.164 text (`+84…`, `+886…`) |
+| Dates and times | `timestamptz` in UTC in the database; access end date is a `date`; shown in the user's local time |
+| Event names | `object_action`, lower snake case, past tense (`video_started`, `quiz_submitted`, `lesson_completed`); list in `packages/shared/src/analytics/events.ts` |
+| SQL functions called by apps | verb first (`submit_quiz`, `mark_lesson_done`, `get_course_lessons`) |
+| Edge Functions | kebab case (`auth-login`, `admin-create-account`, `tts-generate`) |
+| Errors to the apps | `{ code, message }`; `code` is a stable string (`ACCESS_EXPIRED`, `SESSION_ENDED`); apps map codes to Vietnamese text |
+| UI text | Vietnamese, kept in one message file per app (ready for another language later) |
+| Chinese text | Traditional characters (zh-TW); romanization field named `pinyin` [OQ-2 may add zhuyin] |
+| Files in storage | `videos/{course_id}/{lesson_id}/{video_id}.mp4`, `audio/{vocabulary_item_id}.mp3`, `notes/{lesson_id}/{file}` |
+| Mutations | Learner app changes data only through SQL functions; admin website writes tables directly under admin policies, or through Edge Functions for accounts |
+| Logging | Edge Functions log JSON lines; never log passwords or tokens |
+| Config | Environment variables named `VITE_*` in apps (public only), secrets only in Edge Functions |
+
+## Stack
+<!-- open -->
+Versions checked on npm on 2026-12-17. Builders pin the latest patch of these major versions.
+
+| Name | Version |
+|---|---|
+| Node.js | 22 LTS (Vite needs ≥ 20.19) |
+| pnpm | 12.x |
+| TypeScript | 7.0 |
+| React | 19.3 |
+| Vite | 8.4 |
+| vite-plugin-pwa | 2.0 |
+| React Router | 8.5 |
+| TanStack Query | 5.108 |
+| Tailwind CSS | 4.3 |
+| @supabase/supabase-js | 2.120 |
+| Supabase CLI | 3.6 |
+| posthog-js | 1.465 |
+| ExcelJS (admin export) | 4.4 |
+| Capacitor (later, store apps) | 9.x |
+| Google Cloud Text-to-Speech | API v1, Mandarin (Taiwan) voice |
+| Hosting | Netlify (static sites) |
+
+Test tools (Vitest, Playwright, pgTAP through `supabase test db`) are chosen by E01 when the first tests are written.
+
+## Structural seed and operations
+<!-- open -->
+**Environments**
+
+| Environment | Supabase | Netlify | Who uses it |
+|---|---|---|---|
+| Development | Free project (pauses after 1 week idle) | Preview sites per pull request | Builders, Thành's tests |
+| Production | Pro project | `learner` site and `admin` site | Real learners and the center |
+
+Both start on Thành's accounts and move to the client's accounts at official launch (PRD risk "Account ownership transfer"); AD-15 keeps this a copy, not a rebuild.
+
+**Cost envelope** (prices checked 2026-12-17; 1 USD ≈ 26,000 VND, approximate)
+
+| Item | During build | With real learners | Notes |
+|---|---|---|---|
+| Supabase | 0 | 25 USD/month (Pro) | Pro includes 100 GB storage, 250 GB video traffic, daily backups kept 7 days |
+| Video traffic above 250 GB | — | 0.09 USD per GB | One 30 MB video play ≈ 0.03 GB, so 250 GB ≈ 8,000 plays a month |
+| Google TTS | 0 | 0 | Free up to 4 million characters a month; 10,000 words ≈ 40,000 characters |
+| PostHog | 0 | 0 | Free up to 1 million events a month; 300 learners × 30 events × 30 days ≈ 270,000 |
+| Netlify | 0 | 0 | Free plan; only app files, videos come from Supabase |
+| **Total** | **0** | **about 25 USD/month (≈ 650,000 VND)** | Rises only with heavy video use |
+| Later, store apps | — | Apple 99 USD/year, Google 25 USD once | Opened in the center's name |
+
+**Spend caps:** keep Supabase "spend cap" on until the client agrees to pay overage; set a Google Cloud budget alert at 5 USD/month; PostHog billing limit 0 USD.
+
+**Operational envelope**
+- **Backups:** Pro daily backups, kept 7 days. Point-in-time recovery is not needed in v1.
+- **Scale:** v1 expects hundreds of learners, not thousands; no caching layer or queue is needed. [ASSUMPTION: learner count is open (PRD OQ-8)]
+- **Video size:** 50 MB per file on the free plan (BR-08); on Pro the bucket limit is set to 200 MB. [ASSUMPTION: 200 MB]
+- **Pre-ship gates:** database tests prove, before each release, that a learner cannot read answers (BR-09), cannot read another course (BR-06), loses access after the end date (INV-4) and after a newer login (INV-1).
+
+**Directory scaffold**
+```
+apps/
+  learner/        PWA (src/platform/ holds device adapters, AD-13)
+  admin/          admin website
+packages/
+  shared/         types, Supabase client, validation, analytics events
+supabase/
+  migrations/     SQL schema, policies, functions
+  functions/      Edge Functions (auth-login, admin-create-account, tts-generate)
+  tests/          database tests
+docs/
+  operations.md   dashboard-only settings, transfer steps
+```
+
+**Core entities** (names and relationships only; columns belong to each epic)
+```mermaid
+erDiagram
+  ACCOUNT ||--o{ DEVICE_SESSION : "logs in on"
+  ACCOUNT ||--o{ ENROLLMENT : "enrolled in"
+  COHORT ||--o{ ENROLLMENT : has
+  COURSE ||--o{ COHORT : "studied by"
+  COURSE ||--o{ LESSON : contains
+  LESSON ||--o{ VIDEO : has
+  LESSON ||--o{ VOCABULARY_ITEM : has
+  LESSON ||--o{ QUESTION : has
+  QUESTION ||--|| ANSWER_KEY : "graded by (hidden)"
+  ACCOUNT ||--o{ QUIZ_ATTEMPT : makes
+  ACCOUNT ||--o{ LESSON_COMPLETION : earns
+  ACCOUNT ||--o{ AUDIT_LOG : "acted on"
+```
+
+## Contract index
+<!-- open -->
+| Contract | Status | Owning epic | Canonical path |
+|---|---|---|---|
+| Database schema, policies, SQL functions | Planned | E01 starts, each epic adds | `supabase/migrations/` |
+| Generated database types | Planned | E01 | `packages/shared/src/db/types.ts` |
+| Analytics event list | Planned | E01 starts, E05 completes | `packages/shared/src/analytics/events.ts` |
+| Error codes | Planned | E01 | `packages/shared/src/errors.ts` |
+| Edge Function inputs and outputs | Planned | E01 (auth, accounts), E02 (TTS) | each epic's `arch-epic` folder |
+
+## Capability map
+<!-- open -->
+| Epic | Capability | Lives in | Governed by |
+|---|---|---|---|
+| E01 Sign-in, accounts, cohorts | CAP-1, CAP-2 | learner app shell, admin shell, `auth-login`, `admin-create-account`, account and enrollment tables | AD-1–AD-6, AD-13–AD-16 |
+| E02 Course content | CAP-3 | admin website, storage, `tts-generate` | AD-7, AD-8, AD-10 |
+| E03 Learning in the app | CAP-4, CAP-5, CAP-6 | learner app player, word cards, lesson list | AD-5–AD-7, AD-9, AD-13 |
+| E04 Quizzes, progress, monitoring | CAP-6, CAP-7, CAP-8 | `submit_quiz`, `mark_lesson_done`, cohort overview, Excel export | AD-9–AD-11 |
+| E05 Product analytics | CAP-9 | `track()` wrapper, PostHog dashboards, admin analytics page | AD-11, AD-12 |
+
+## Explicitly deferred decisions
+<!-- open -->
+| Deferred | Owner | Revisit when |
+|---|---|---|
+| Table columns, Edge Function payloads | Each epic's `arch-epic` | Epic inception |
+| Lesson notes format (PRD OQ-5) | E02 | E02 inception |
+| How analytics shows inside the admin website (embed or link) | E05 | E05 inception |
+| Offline cache of audio and app shell | E03 | E03 inception |
+| Adaptive video streaming (HLS) | Later | Playback errors above 5% or videos above 200 MB |
+| Push reminders, self sign-up, payment, store build | Later | PRD "Later" triggers |
+| Custom domain | Later | Official launch |
+
+## Open questions
+<!-- open -->
+- **OQ-A — TTS voice:** Thành listens to Google and Azure zh-TW samples and picks one. Needed by E02.
+- **OQ-B — Access end time zone:** Vietnam time or Taiwan time for "end of day". Thành. Needed by E01.
+- PRD OQ-2 (pinyin or zhuyin) and OQ-8 (learner count) stay open with the client.
