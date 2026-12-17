@@ -73,6 +73,7 @@ Judge of the release: the client, Dũng Khuất Tuấn, accepts or rejects it. U
 - **Taiwan content:** vocabulary in Traditional Chinese characters with pinyin; pronunciation in a Taiwanese Mandarin (zh-TW) voice.
 - **Pre-generated pronunciation audio:** when an admin saves vocabulary, the system creates one zh-TW audio file per word with a cloud text-to-speech service. Every phone plays the same file, so no phone needs a built-in Chinese voice. Cost is within the provider's free monthly allowance at v1 volumes.
 - **Cohorts:** a course is content, the same for every learner. A cohort is a group of learners who enrolled in the same intake and study one course. Admins follow progress by cohort. Courses are never duplicated per cohort.
+- **Login by username or phone number:** each learner has one permanent username and one phone number, linked one to one. Learners log in with either. The username never changes; the learner can change the phone number in the app (for example, after moving to Taiwan). v1 sends no SMS. This also prepares phone sign-up and recovery for the store version.
 - **Progress export:** the admin website exports learner progress to Excel.
 - **Vocabulary review (should have):** learners review flip cards from lessons they have opened, shuffled across lessons. [ASSUMPTION: should-have priority, simple version without spaced repetition]
 
@@ -98,6 +99,7 @@ Judge of the release: the client, Dũng Khuất Tuấn, accepts or rejects it. U
 | No watermark | Username watermark on videos | Deters screen-recorded sharing, the main reason to leave Zalo |
 | Device text-to-speech | Pre-generated zh-TW audio files | Many low-cost Android phones have no Chinese voice |
 | Courses only | Courses (content) plus cohorts (learner groups) | Teachers follow learners by intake |
+| Login by username only, no email | Login by username or phone number (1:1, username permanent) | Easier to remember; prepares phone sign-up later |
 | — | Progress export to Excel; vocabulary review cards | Thành's additions |
 | Progress per learner (QT-09) | Plus an overview of all learners with last study date, and product analytics | The center must see who falls behind; the client cares most about the funnel |
 
