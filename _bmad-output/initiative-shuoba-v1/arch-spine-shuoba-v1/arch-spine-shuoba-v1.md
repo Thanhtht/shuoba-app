@@ -66,7 +66,6 @@ Cross-epic signals found in the PRD (no epic tickets exist yet):
 | Roles (learner, admin, super admin) are checked by policies in every epic | all | Design paradigm, Roles |
 
 ## Design paradigm and boundaries
-<!-- open -->
 **Paradigm:** two static single-page apps on one managed backend (Supabase). There is no custom application server. Business rules live in the database (row-level security policies and SQL functions). Code that needs a secret key runs in Supabase Edge Functions.
 
 | Part | What it is | Owns |
@@ -103,8 +102,8 @@ flowchart LR
 
 **Backbones**
 - **Auth:** Supabase Auth with password login. Role sits in the account record and in the token's app metadata, set only by Edge Functions.
-- **Roles** (Thành, 2026-12-17; *changes* PRD BR-01 "one admin role"): `learner`; `admin`, one account per teacher, with all admin functions; `super_admin`, who also creates, locks and unlocks admin accounts. Admin roles use only the admin website (INV-3).
-- **Tenancy:** single tenant (one training center). No tenant column in v1. [ASSUMPTION: the center will not resell the platform to other centers in this initiative]
+- **Roles** (Thành, 2026-12-17; *changes* PRD BR-01 "one admin role"): `learner`; `admin`, one account per teacher, with all admin functions inside the admin's center; `super_admin`, who also creates, locks and unlocks admin accounts of that center. [ASSUMPTION: creating a new center is done by the ShuoBa team with a script in v1, with no screen] Admin roles use only the admin website (INV-3).
+- **Tenancy:** multi-center ready (Thành, 2026-12-17). v1 runs one center, but the data model and policies already separate centers (AD-17).
 - **Audit:** each admin has an own account, so the audit log names the person. Admin actions that change accounts (create, reset password, change device limit, change access end date, hide, close) write one row to an audit log table. The password reset rows feed OKR-6.
 - **Telemetry:** see AD-12.
 
@@ -203,6 +202,12 @@ flowchart LR
 - **Prevents:** tests that touch real learners' data.
 - **Rule:** One free Supabase project for development and tests. One Pro project for real learners, created before the first real cohort. Each app has a test site and a production site on Netlify.
 
+### AD-17 — Multi-center ready from day one
+- **Binds:** all
+- **Prevents:** a costly rebuild if other training centers later use ShuoBa, each seeing only its own learners and content.
+- **Rule:** Every center-owned record (accounts, courses, cohorts, enrollments, learning records, audit log) carries a `center_id`. Every row-level security policy limits rows to the current account's center. Every storage path starts with the center id. v1 has one center.
+- **Why:** Thành, 2026-12-17: one center only is too limiting. Adding centers later to a live database is much harder than starting with them. Store buyers (individual learners) belong to ShuoBa's own center.
+
 ## Consistency conventions
 <!-- open -->
 | Concern | Convention |
@@ -218,7 +223,7 @@ flowchart LR
 | Errors to the apps | `{ code, message }`; `code` is a stable string (`ACCESS_EXPIRED`, `SESSION_ENDED`); apps map codes to Vietnamese text |
 | UI text | Vietnamese, kept in one message file per app (ready for another language later) |
 | Chinese text | Traditional characters (zh-TW); romanization field named `pinyin` [OQ-2 may add zhuyin] |
-| Files in storage | `videos/{course_id}/{lesson_id}/{video_id}.mp4`, `audio/{vocabulary_item_id}.mp3`, `notes/{lesson_id}/{file}` |
+| Files in storage | `{center_id}/videos/{course_id}/{lesson_id}/{video_id}.mp4`, `{center_id}/audio/{vocabulary_item_id}.mp3`, `{center_id}/notes/{lesson_id}/{file}` |
 | Mutations | Learner app changes data only through SQL functions; admin website writes tables directly under admin policies, or through Edge Functions for accounts |
 | Logging | Edge Functions log JSON lines; never log passwords or tokens |
 | Config | Environment variables named `VITE_*` in apps (public only), secrets only in Edge Functions |
@@ -297,6 +302,8 @@ docs/
 **Core entities** (names and relationships only; columns belong to each epic)
 ```mermaid
 erDiagram
+  CENTER ||--o{ ACCOUNT : has
+  CENTER ||--o{ COURSE : owns
   ACCOUNT ||--o{ DEVICE_SESSION : "logs in on"
   ACCOUNT ||--o{ ENROLLMENT : "enrolled in"
   COHORT ||--o{ ENROLLMENT : has
@@ -346,5 +353,6 @@ erDiagram
 ## Open questions
 <!-- open -->
 - **OQ-A — TTS voice:** Thành listens to Google and Azure zh-TW samples and picks one. Needed by E02.
+- **OQ-C — Shared courses between centers:** can one center's course be sold or shared to another center? Dũng. Needed before a second center joins.
 - **OQ-B — Access end time zone:** Vietnam time or Taiwan time for "end of day". Thành. Needed by E01.
 - PRD OQ-2 (pinyin or zhuyin) and OQ-8 (learner count) stay open with the client.
