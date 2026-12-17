@@ -188,8 +188,10 @@ flowchart LR
 ### AD-13 — Native app later by wrapping the learner app (Capacitor)
 - **Binds:** E01, E03 (now); store work (later)
 - **Prevents:** a rewrite when the store version comes; browser-only code spread through screens.
-- **Rule:** The future App Store and Google Play apps wrap the same learner app with Capacitor. Code that touches the device (install prompt, storage, full screen, later push and payment) sits behind small adapters in `apps/learner/src/platform/`. Screens never call browser device APIs directly. (Resolves PRD OQ-4.)
-- **Why:** one code base for web and stores; Capacitor turns a web app into store apps without a rewrite.
+- **Rule:** The future App Store and Google Play apps wrap the same learner app with Capacitor. Code that touches the device (install prompt, storage, full screen, later push and payment) sits behind small adapters in `apps/learner/src/platform/`. Screens never call browser device APIs directly. (Resolves PRD OQ-4; Thành chose this over React Native and Flutter on 2026-12-17, on condition that the store apps need no rewrite.)
+- **Rule (proof builds):** E01 ends with a test Android build and a test iOS build of the learner app shell made with Capacitor. E03 repeats the test builds with the video player and watermark. IF a test build fails, THEN the epic is not done.
+- **What the store work adds later** (not a rewrite): native screen-recording block on Android and recording detection on iPhone, push reminders, in-app purchase, store listings and review. Apple can reject a plain web wrapper, so the store apps ship with these native features.
+- **Why:** one code base for web and stores; v1 reaches learners by a Zalo link with no store review; the admin website and the learner app share one language. Trade-off accepted: the PWA cannot block screen recording, only deter it with the watermark (INV-2).
 
 ### AD-14 — Room for self sign-up and payment, without building it
 - **Binds:** E01
