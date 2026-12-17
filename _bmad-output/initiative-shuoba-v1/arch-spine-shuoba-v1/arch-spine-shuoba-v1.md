@@ -152,6 +152,7 @@ flowchart LR
 - **Binds:** E02, E03
 - **Prevents:** public video links; a full-screen mode that hides the watermark (INV-2).
 - **Rule:** Videos are MP4 (H.264 video, AAC audio) in a private bucket. The learner app requests a signed link valid 10,800 seconds; the storage policy allows it only when `can_access_course` is true. The player plays inline and has its own full-screen mode on its container, with the username overlay inside it. The app never uses the browser's native full-screen video player.
+- **Accepted limits** (Thành, 2026-12-17): on iPhone, full screen fills the page and the learner rotates the phone; picture-in-picture and casting (AirPlay, Chromecast) are turned off because they cannot show the watermark. The player uses a common open-source player library with custom controls; decoding stays native, so playback performance is unchanged.
 - **Why:** simple progressive MP4 plays on Android Chrome and iOS Safari without a streaming service. Adaptive streaming (HLS) is deferred.
 
 ### AD-8 — Pronunciation audio is generated once, on the server
