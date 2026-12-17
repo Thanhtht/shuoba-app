@@ -242,7 +242,7 @@ No launch date or learner count is set yet (Thành, 2026-12-17), so this PRD has
 
 | ID | Decision or question | Owner | Needed by |
 |---|---|---|---|
-| OQ-1 | **Client sign-off on BRD changes:** the client confirms the "Changes from the client BRD" table | Thành with the client | Before E01 build starts |
+| OQ-1 | **Client sign-off on BRD changes:** the client confirms the "Changes from the client BRD" table. **Resolved 2026-12-17:** Dũng accepted the table (reported by Thành) | Thành with the client | Before E01 build starts |
 | OQ-2 | **Romanization:** pinyin only, or also zhuyin (ㄅㄆㄇ) as used in Taiwan | Client | Before E02 |
 | OQ-3 | **Providers:** text-to-speech and product analytics services | Architecture (Winston) | Before E02 and E05 |
 | OQ-4 | **Native app path:** how the PWA becomes App Store and Google Play apps | Architecture (Winston) | Before store work; v1 design must not block it |
@@ -259,6 +259,6 @@ No launch date or learner count is set yet (Thành, 2026-12-17), so this PRD has
 | **Free project pauses** after 1 week without use. | Same as above; Pro does not pause. |
 | **iPhone full screen can hide the watermark:** Safari's own full-screen video player can cover page overlays (INV-2). | Saved for E03: the player keeps the watermark in full screen or uses its own full-screen mode. |
 | **Screen recording cannot be blocked** in a web app (BRD section 7). | Watermark (INV-2) and 3-hour signed links (BR-07) deter sharing. |
-| **Client may reject PRD changes** to the BRD. | OQ-1 before any build. |
+| **Client may reject PRD changes** to the BRD. | Closed: Dũng accepted the changes on 2026-12-17 (OQ-1). |
 | **App store fees and ownership:** Apple and Google take 15–30% of in-app sales; moving apps between developer accounts is hard. | When store work starts, open the developer accounts in the center's name and price plans with the fees included. |
 | **Account ownership transfer:** Supabase and Netlify start on Thành's account. | Transfer both projects to the client's account at official launch (both services support project transfer). |
