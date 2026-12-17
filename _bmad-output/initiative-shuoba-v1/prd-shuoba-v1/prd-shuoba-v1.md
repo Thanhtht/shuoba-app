@@ -15,6 +15,15 @@ sources:
 # ShuoBa v1 — Initiative PRD
 
 ## Table of Contents
+- [Problem and users](#problem-and-users)
+- [OKRs](#okrs)
+- [Scope and non-goals](#scope-and-non-goals)
+- [Invariants](#invariants)
+- [Shared nouns and seams](#shared-nouns-and-seams)
+- [Journeys](#journeys)
+- [Capabilities Matrix](#capabilities-matrix)
+- [Epic map](#epic-map)
+- [Deferred decisions and risks](#deferred-decisions-and-risks)
 
 ## Problem and users
 Readers: builders, architects and coding agents who slice ShuoBa v1 into epics. Builds on the client BRD v1 ([shuoba-brd-v1.md](../../../docs/client-input/shuoba-brd-v1.md)) and its process flow; BRD ids (HV-, QT-, BR-, S/A screens) are kept.
@@ -48,16 +57,16 @@ Judge of the release: the client, Dũng Khuất Tuấn, accepts or rejects it. U
 
 | ID | Measure | Today | Passable | Good | Excellent | How measured, when | Epics |
 |---|---|---|---|---|---|---|---|
-| OKR-2 | **Activation:** learners who log in and finish their first video within 7 days of getting an account | n/a | 60% | 80% | 95% | Analytics funnel, weekly | TBD |
-| OKR-3 | **Weekly use:** learners with an active account who study at least once in a week | n/a | 40% | 60% | 80% | Analytics, weekly average over month 1–2 | TBD |
-| OKR-4 | **Lesson completion:** learners who complete at least 3 lessons in their first month | n/a | 40% | 65% | 85% | Progress records, end of month 1 | TBD |
+| OKR-2 | **Activation:** learners who log in and finish their first video within 7 days of getting an account | n/a | 60% | 80% | 95% | Analytics funnel, weekly | E01, E03, E05 |
+| OKR-3 | **Weekly use:** learners with an active account who study at least once in a week | n/a | 40% | 60% | 80% | Analytics, weekly average over month 1–2 | E03, E05 |
+| OKR-4 | **Lesson completion:** learners who complete at least 3 lessons in their first month | n/a | 40% | 65% | 85% | Progress records, end of month 1 | E04 |
 
 **O3 — Learners do not get stuck.**
 
 | ID | Measure | Today | Passable | Good | Excellent | How measured, when | Epics |
 |---|---|---|---|---|---|---|---|
-| OKR-5 | **Funnel drop-off:** the largest drop between two steps of the main funnel (login → course → video → quiz → pass) | n/a | ≤ 40% | ≤ 25% | ≤ 10% | Analytics funnel, monthly | TBD |
-| OKR-6 | **Password help:** learners who need an admin password reset in a month | n/a | ≤ 15% | ≤ 5% | ≤ 2% | Admin reset log, monthly | TBD |
+| OKR-5 | **Funnel drop-off:** the largest drop between two steps of the main funnel (login → course → video → quiz → pass) | n/a | ≤ 40% | ≤ 25% | ≤ 10% | Analytics funnel, monthly | E04, E05 |
+| OKR-6 | **Password help:** learners who need an admin password reset in a month | n/a | ≤ 15% | ≤ 5% | ≤ 2% | Admin reset log, monthly | E01 |
 
 **Counter-metrics.**
 - **Attempts to pass** keeps OKR-4 honest: median quiz attempts before a learner reaches 80% stays at 3 or fewer, so completion does not come from guessing (retakes are unlimited, HV-09).
@@ -108,26 +117,28 @@ Judge of the release: the client, Dũng Khuất Tuấn, accepts or rejects it. U
 | Progress per learner (QT-09) | Plus an overview of all learners with last study date, and product analytics | The center must see who falls behind; the client cares most about the funnel |
 
 ## Invariants
-Every epic inherits these rules. The server enforces each one, so a modified app cannot bypass it (BRD section 5). BRD rule ids are kept; rules this PRD changes say so.
+Every epic inherits these rules. The server enforces each rule, so a modified app cannot bypass it (BRD section 5). BRD rule ids stay; a rule this PRD changes is marked *Changed*.
 
 - **BR-01 — Admin-only accounts:** The system shall let only an admin create learner accounts. v1 has one admin role.
-- **BR-02 — Unique login names:** The system shall keep each username and each phone number unique, case-insensitive. *Changed:* a username is 3–30 characters (unaccented letters, digits, `.` `_` `-`) and never changes; each username links to exactly one phone number.
-- **INV-1 — One active device:** IF a learner logs in on a new device, THEN the system shall end the learner's session on the previous device. *Replaces the BRD's "many devices at once".* The device limit is a per-account setting (v1 value: 1) so later paid plans can raise it.
-- **BR-03 — Password strength:** The system shall reject passwords shorter than 6 characters. Generated temporary passwords have 8 characters and exclude 0, O, 1 and l.
-- **BR-04 — Set a personal password:** WHILE an account has a new or reset password, the system shall block every screen except the set-password screen. The new password shall differ from the old one.
+- **BR-02 — Unique login names:** The system shall keep each username unique, case-insensitive. The system shall keep each phone number unique. *Changed:* each username links to exactly one phone number.
+- **BR-02a — Permanent username:** The system shall accept usernames of 3–30 unaccented letters, digits, `.`, `_` or `-`. The system shall not let anyone change a username after creation.
+- **INV-1 — One active device:** IF a learner logs in on a new device, THEN the system shall end the session on the oldest device above the account's device limit. *Changed from "many devices at once".* The device limit is a per-account setting; the v1 value is 1.
+- **BR-03 — Password strength:** The system shall reject passwords shorter than 6 characters. Generated one-time passwords have 8 characters without 0, O, 1 or l.
+- **BR-04 — Set a personal password:** WHILE an account has a new or reset password, the system shall block every screen except the set-password screen. The system shall reject a new password that equals the old one.
 - **BR-05 — Hidden passwords:** The system shall never show a learner's password to an admin.
-- **BR-06 — Course access:** The system shall show a learner only the courses, lessons, videos, vocabulary and questions of the courses the learner can access. IF an admin removes that access, THEN the system shall block it at once.
-- **INV-4 — Access end date:** *Changed from "courses have no time limit":* each enrollment has an access end date. The default is the cohort's end date; an admin can change it for one learner (for example, an extension). IF the access end date has passed, THEN the system shall block the learner's access to that course. The system shall keep the learner's records.
-- **BR-07 — Private video:** The system shall store videos privately and give a viewer only a signed link that expires after 3 hours.
-- **INV-2 — Video watermark:** The learner app shall show the viewer's username over every video while it plays.
-- **BR-08 — Video types and size:** Each video belongs to one lesson and is either a lecture or a situation video. The system shall reject files over 50 MB on the free plan.
-- **BR-09 — Server grading:** The system shall store correct answers apart from questions and grade quizzes on the server. The learner app shall show correct answers only after submission.
-- **BR-10 — Scoring:** The system shall score a quiz as correct answers divided by total questions and keep every attempt. Lists show the best score.
-- **BR-11 — Completion:** The system shall mark a lesson with a quiz complete WHEN the learner scores 80% or more. For a lesson without a quiz, the learner taps "Done". A learner cannot undo completion.
-- **BR-12 — Course progress:** Course progress shall equal completed lessons divided by all lessons in the course.
-- **BR-13 — No hard delete of learning data:** *Changed:* the system shall not delete a course, cohort or learner that has learning records. An admin hides or closes them instead, and the records stay. Every hide, close or delete needs confirmation.
-- **BR-14 — Lessons in order:** The system shall always open the first lesson of a course and open each later lesson when the learner completes the one before. Admins see every lesson. *Changed:* IF an admin inserts a lesson before a lesson the learner has completed, THEN the system shall leave the learner's lessons open. IF the inserted lesson is the learner's next lesson, THEN the system shall lock the lessons after it until the learner completes it.
-- **INV-3 — Learners only in the learner app:** The learner app shall contain no admin functions. Admin work happens only in the admin website.
+- **BR-06 — Course access:** The system shall show a learner only the content of courses the learner is enrolled in. IF an admin removes an enrollment, THEN the system shall block that course at once.
+- **INV-4 — Access end date:** *Changed from "no time limit":* each enrollment has an access end date, by default the cohort's end date. An admin can change the date for one learner. IF the access end date has passed, THEN the system shall block that course for the learner. The system shall keep the learner's records.
+- **BR-07 — Private video:** The system shall store videos privately. The system shall give a viewer only a signed link that expires after 3 hours.
+- **INV-2 — Video watermark:** The learner app shall show the viewer's username over every video while the video plays.
+- **BR-08 — Video types and size:** Each video belongs to one lesson and is a lecture or a situation video. The system shall reject video files over 50 MB on the free plan.
+- **BR-09 — Server grading:** The system shall store correct answers apart from questions. The server shall grade every quiz. The learner app shall show correct answers only after submission.
+- **BR-10 — Scoring:** The system shall score a quiz as correct answers divided by total questions. The system shall keep every attempt. Lists show the best score.
+- **BR-11 — Completion:** WHEN a learner scores 80% or more on a lesson's quiz, the system shall mark the lesson complete. For a lesson without a quiz, the learner taps "Done". The system shall not let a learner undo completion.
+- **BR-12 — Course progress:** The system shall show course progress as completed lessons divided by all lessons in the course.
+- **BR-13 — No hard delete of learning data:** *Changed:* IF a course, cohort or learner has learning records, THEN the system shall refuse to delete it. An admin hides or closes it instead. Every hide, close or delete needs confirmation.
+- **BR-14 — Lessons in order:** The system shall always open the first lesson of a course. WHEN a learner completes a lesson, the system shall open the next lesson. Admins see every lesson.
+- **BR-14a — Inserted lessons:** *Changed:* IF an admin inserts a lesson before a lesson the learner completed, THEN the system shall keep the learner's lessons open. IF the inserted lesson is the learner's next lesson, THEN the system shall lock later lessons until the learner completes it.
+- **INV-3 — Learners only in the learner app:** The learner app shall contain no admin functions.
 
 ## Shared nouns and seams
 | Noun | What it is | Major states | Record held by |
@@ -182,8 +193,6 @@ flowchart LR
 ```
 
 ## Journeys
-Epics are assigned in the Epic map.
-
 - **UJ-1 — First day of a new learner.** Starts: the learner has enrolled at the center. Gets: the first lesson done.
   Admin creates the account in a cohort → admin sends login details by Zalo → learner opens the link and installs the app on the home screen → logs in with username or phone and the one-time password from the admin → sets a personal password → sees the courses → watches lesson 1 videos → studies vocabulary with audio → takes the quiz → passes with 80% or more → lesson 2 opens.
 - **UJ-2 — Review between classes.** Starts: a learner with an active session opens the app at home. Gets: the next lesson unlocked and words reviewed.
@@ -229,7 +238,8 @@ Owns CAP-9. Tracks learner events and shows the funnel, active users and errors 
 **First epic: E01**, because every other epic needs login, accounts and enrollments. Split and order confirmed by Thành on 2026-12-17.
 
 ## Deferred decisions and risks
-<!-- open -->
+No launch date or learner count is set yet (Thành, 2026-12-17), so this PRD has no dated gates.
+
 | ID | Decision or question | Owner | Needed by |
 |---|---|---|---|
 | OQ-1 | **Client sign-off on BRD changes:** the client confirms the "Changes from the client BRD" table | Thành with the client | Before E01 build starts |
@@ -239,6 +249,7 @@ Owns CAP-9. Tracks learner events and shows the funnel, active users and errors 
 | OQ-5 | **Lesson notes format:** plain text, rich text, images | E02 | E02 inception |
 | OQ-6 | **Access expiry notice:** whether learners see a warning before their access end date | E04 | E04 inception |
 | OQ-7 | **Video volume:** hours of video in year one (BRD decision 6) | Client | Review after 1–2 months of real use |
+| OQ-8 | **Launch date and starting learner count** | Thành with the client | Before planning E01 delivery |
 
 **Risks to the whole**
 
