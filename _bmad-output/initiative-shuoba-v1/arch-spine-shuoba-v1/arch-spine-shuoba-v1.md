@@ -111,7 +111,6 @@ flowchart LR
 <!-- settled out: v1 has no LLM, agent or ML component; text-to-speech is a one-time generation step with a manual re-generate fallback -->
 
 ## Invariants and decisions
-<!-- open -->
 
 ### AD-1 — One repo, two apps, one shared package
 - **Binds:** all
@@ -274,7 +273,7 @@ Test tools (Vitest, Playwright, pgTAP through `supabase test db`) are chosen by 
 | Development | Free project (pauses after 1 week idle) | Preview sites per pull request | Builders, Thành's tests |
 | Production | Pro project | `learner` site and `admin` site | Real learners and the center |
 
-Both start on Thành's accounts and move to the client's accounts at official launch (PRD risk "Account ownership transfer"); AD-15 keeps this a copy, not a rebuild.
+Both start on Thành's accounts (Thành, 2026-12-17) and may move to Dũng's accounts later (PRD risk "Account ownership transfer"). Each service is opened as an organization or team named ShuoBa, not as a personal space, so a later change of owner means adding the new owner as a member. AD-15 keeps any move a copy, not a rebuild. Store developer accounts (Apple, Google Play) are opened later in the business's name, because moving published apps between accounts is hard.
 
 **Cost envelope** (prices checked 2026-12-17; 1 USD ≈ 26,000 VND, approximate)
 
