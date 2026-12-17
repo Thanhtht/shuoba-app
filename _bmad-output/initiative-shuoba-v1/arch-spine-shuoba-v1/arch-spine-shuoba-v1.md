@@ -53,7 +53,6 @@ Builds on the [Initiative PRD](../prd-shuoba-v1/prd-shuoba-v1.md) and the client
 **Shared nouns** are used verbatim from [Shared nouns and seams](../prd-shuoba-v1/prd-shuoba-v1.md#shared-nouns-and-seams): Account, Course, Lesson, Video, Vocabulary item, Question, Cohort, Enrollment, Quiz attempt, Lesson completion, Device session, Analytics event.
 
 ## Coupling radar
-<!-- open -->
 Cross-epic signals found in the PRD (no epic tickets exist yet):
 
 | Signal | Epics touched | Settled by |
@@ -64,6 +63,7 @@ Cross-epic signals found in the PRD (no epic tickets exist yet):
 | Lesson unlock state is shown in E03 and changed by E04 (quiz pass, "Done") | E03, E04 | AD-9 |
 | iPhone full screen can hide the watermark (PRD risk, saved for E03) | E03 | AD-7 |
 | Account model must later accept self sign-up and payment | E01, later | AD-14 |
+| Roles (learner, admin, super admin) are checked by policies in every epic | all | Design paradigm, Roles |
 
 ## Design paradigm and boundaries
 <!-- open -->
@@ -102,9 +102,10 @@ flowchart LR
 ```
 
 **Backbones**
-- **Auth:** Supabase Auth with password login. Role (`learner` or `admin`) sits in the account record and in the token's app metadata, set only by Edge Functions.
+- **Auth:** Supabase Auth with password login. Role sits in the account record and in the token's app metadata, set only by Edge Functions.
+- **Roles** (Thành, 2026-12-17; *changes* PRD BR-01 "one admin role"): `learner`; `admin`, one account per teacher, with all admin functions; `super_admin`, who also creates, locks and unlocks admin accounts. Admin roles use only the admin website (INV-3).
 - **Tenancy:** single tenant (one training center). No tenant column in v1. [ASSUMPTION: the center will not resell the platform to other centers in this initiative]
-- **Audit:** admin actions that change accounts (create, reset password, change device limit, change access end date, hide, close) write one row to an audit log table. The password reset rows feed OKR-6.
+- **Audit:** each admin has an own account, so the audit log names the person. Admin actions that change accounts (create, reset password, change device limit, change access end date, hide, close) write one row to an audit log table. The password reset rows feed OKR-6.
 - **Telemetry:** see AD-12.
 
 ## AI and probabilistic boundaries
@@ -139,7 +140,7 @@ flowchart LR
 ### AD-5 — Device limit enforced on every request
 - **Binds:** E01, E03, E04
 - **Prevents:** an old phone that keeps working until its token expires; a device limit that only the app checks.
-- **Rule:** After a successful login, `auth-login` ends the oldest sessions above the account's `device_limit` (v1 value 1). Every learner row-level security policy calls one SQL helper, `is_session_active()`, that checks the token's session id still exists. An ended session therefore loses data access at once.
+- **Rule:** The device limit applies to learner accounts only; admin accounts have no limit (Thành, 2026-12-17). After a successful learner login, `auth-login` ends the oldest sessions above the account's `device_limit` (v1 value 1). Every learner row-level security policy calls one SQL helper, `is_session_active()`, that checks the token's session id still exists. An ended session therefore loses data access at once.
 - **Why:** Supabase Pro has "single session per user", but only as a project-wide on/off. The PRD needs a per-account limit for later paid plans, so the rule is built in the database.
 
 ### AD-6 — One SQL helper decides course access
