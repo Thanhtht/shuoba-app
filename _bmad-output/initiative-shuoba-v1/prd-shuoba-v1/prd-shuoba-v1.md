@@ -113,7 +113,7 @@ Every epic inherits these rules. The server enforces each one, so a modified app
 - **BR-02 — Unique login names:** The system shall keep each username and each phone number unique, case-insensitive. *Changed:* a username is 3–30 characters (unaccented letters, digits, `.` `_` `-`) and never changes; each username links to exactly one phone number.
 - **INV-1 — One active device:** IF a learner logs in on a new device, THEN the system shall end the learner's session on the previous device. *Replaces the BRD's "many devices at once".* The device limit is a per-account setting (v1 value: 1) so later paid plans can raise it.
 - **BR-03 — Password strength:** The system shall reject passwords shorter than 6 characters. Generated temporary passwords have 8 characters and exclude 0, O, 1 and l.
-- **BR-04 — Forced password change:** WHILE an account has a new or reset password, the system shall block every screen except the password change screen. The new password shall differ from the old one.
+- **BR-04 — Set a personal password:** WHILE an account has a new or reset password, the system shall block every screen except the set-password screen. The new password shall differ from the old one.
 - **BR-05 — Hidden passwords:** The system shall never show a learner's password to an admin.
 - **BR-06 — Course access:** The system shall show a learner only the courses, lessons, videos, vocabulary and questions of the courses the learner can access. IF an admin removes that access, THEN the system shall block it at once.
 - **INV-4 — Access end date:** *Changed from "courses have no time limit":* each enrollment has an access end date. The default is the cohort's end date; an admin can change it for one learner (for example, an extension). IF the access end date has passed, THEN the system shall block the learner's access to that course. The system shall keep the learner's records.
@@ -181,27 +181,51 @@ flowchart LR
 ```
 
 ## Journeys
-<!-- open -->
 Epics are assigned in the Epic map.
 
 - **UJ-1 — First day of a new learner.** Starts: the learner has enrolled at the center. Gets: the first lesson done.
-  Admin creates the account in a cohort → admin sends login details by Zalo → learner opens the link and installs the app on the home screen → logs in with username or phone → changes the temporary password → sees the courses → watches lesson 1 videos → studies vocabulary with audio → takes the quiz → passes with 80% or more → lesson 2 opens.
+  Admin creates the account in a cohort → admin sends login details by Zalo → learner opens the link and installs the app on the home screen → logs in with username or phone and the one-time password from the admin → sets a personal password → sees the courses → watches lesson 1 videos → studies vocabulary with audio → takes the quiz → passes with 80% or more → lesson 2 opens.
 - **UJ-2 — Review between classes.** Starts: a learner with an active session opens the app at home. Gets: the next lesson unlocked and words reviewed.
   Opens the course where it stopped → watches the next lesson → fails the quiz → reviews the video and words → retakes and passes → reviews flip cards shuffled across lessons.
 - **UJ-3 — Admin prepares a course.** Starts: an admin at a computer has videos and a word list. Gets: a course ready for cohorts.
-  Creates the course and its lessons → uploads lecture and situation videos → pastes the word list (audio files generate) → writes quiz questions → previews lessons as a learner.
+  In the admin website, creates the course and its lessons → uploads lecture and situation videos → pastes the word list (audio files generate) → writes quiz questions → previews lessons as a learner.
 - **UJ-4 — Admin runs a cohort.** Starts: a new intake enrolls. Gets: the teacher knows who falls behind.
   Creates the cohort with its end date → creates or enrolls learners → follows the cohort overview (progress, last study date) → reminds slow learners in class → exports progress to Excel → extends access for one learner when needed.
 - **UJ-5 — Admin finds where learners get stuck.** Starts: the client asks how the app performs. Gets: the funnel step with the largest drop.
   Opens analytics in the admin website → reads the funnel (login → course → video → quiz → pass) → reads active users and errors → decides what to fix.
 - **UJ-6 — Learner moves to Taiwan.** Starts: the learner has a new phone and a Taiwanese number. Gets: study continues on the new phone.
-  Logs in on the new phone with the username → the old phone's session ends → changes the phone number in Account → continues studying until the access end date.
+  Logs in on the new phone with the username or the old phone number (still valid) → the old device's session ends because only one device is active (INV-1) → changes the phone number in Account when ready → continues studying until the access end date. The system cannot detect a number change, so the old number stays a valid login until the learner changes it.
 
 ## Capabilities Matrix
 <!-- open -->
+| ID | Capability | Owning Epics | OKRs Moved |
+|---|---|---|---|
+| CAP-1 | **Sign-in and accounts:** login by username or phone, set password, one active device, account screen, install guide | E01 | OKR-1, OKR-2, OKR-6 |
+| CAP-2 | **Cohorts and access:** cohorts, enrollments, access end dates, admin account management | E01 | OKR-1 |
+| CAP-3 | **Content authoring:** courses, lessons, videos, vocabulary with generated audio, questions, preview, hide | E02 | OKR-1 |
+| CAP-4 | **Protected video:** signed links, watermark, in-app player | E03 | OKR-1, OKR-2, OKR-3 |
+| CAP-5 | **Vocabulary study:** word cards with audio, flip-card review | E03 | OKR-3 |
+| CAP-6 | **Lessons in order:** course list, lesson list, unlock rules | E03, E04 | OKR-2, OKR-4 |
+| CAP-7 | **Quizzes and completion:** quiz, server grading, completion, progress | E04 | OKR-4, OKR-5 |
+| CAP-8 | **Learning monitoring:** cohort overview, learner detail, last study date, Excel export | E04 | OKR-1 |
+| CAP-9 | **Product analytics:** event tracking, funnel and error dashboards | E05 | OKR-5 |
 
 ## Epic map
 <!-- open -->
+### E01: Sign-in, accounts and cohorts
+Owns CAP-1, CAP-2. Delivers the learner app shell (PWA, install guide) and the admin website shell, with login and account management. Admins create cohorts, accounts and enrollments; learners log in and set a password. Done when: an admin enrolls a learner, and the learner logs in on a phone and sees the enrolled course names. Moves OKR-1, OKR-2, OKR-6. Needs nothing from other epics.
+
+### E02: Course content in the admin website
+Owns CAP-3. Admins build courses: lessons, videos, vocabulary with generated zh-TW audio, quiz questions, preview as learner, hide. Done when: an admin builds a full lesson and previews it. Moves OKR-1. Needs E01 (admin login).
+
+### E03: Learning in the app
+Owns CAP-4, CAP-5, part of CAP-6. Learners open their courses, follow lessons in order, watch watermarked videos, study word cards with audio and review flip cards. Done when: a learner watches a video and hears a word on a low-cost Android phone. Moves OKR-2, OKR-3. Needs E01 (enrollments) and E02 (content).
+
+### E04: Quizzes, progress and monitoring
+Owns CAP-7, CAP-8, part of CAP-6. Learners take quizzes; passing at 80% completes the lesson and opens the next. Admins follow cohorts, learner detail and export to Excel. Done when: a learner passes a quiz, lesson 2 opens, and the admin sees it in the cohort overview. Moves OKR-1, OKR-4. Needs E03 (lessons).
+
+### E05: Product analytics
+Owns CAP-9. Tracks learner events and shows the funnel, active users and errors in the admin website. Done when: the funnel login → course → video → quiz → pass shows real counts. Moves OKR-5. Needs E01–E04 screens to instrument; tracking hooks start in E01.
 
 ## Deferred decisions and risks
 <!-- open -->
