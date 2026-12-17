@@ -331,7 +331,6 @@ erDiagram
 ```
 
 ## Contract index
-<!-- open -->
 | Contract | Status | Owning epic | Canonical path |
 |---|---|---|---|
 | Database schema, policies, SQL functions | Planned | E01 starts, each epic adds | `supabase/migrations/` |
@@ -341,14 +340,13 @@ erDiagram
 | Edge Function inputs and outputs | Planned | E01 (auth, accounts), E02 (TTS) | each epic's `arch-epic` folder |
 
 ## Capability map
-<!-- open -->
 | Epic | Capability | Lives in | Governed by |
 |---|---|---|---|
-| E01 Sign-in, accounts, cohorts | CAP-1, CAP-2 | learner app shell, admin shell, `auth-login`, `admin-create-account`, account and enrollment tables | AD-1–AD-6, AD-13–AD-16 |
+| E01 Sign-in, accounts, cohorts | CAP-1, CAP-2 | learner app shell, admin shell, `auth-login`, `admin-create-account`, account and enrollment tables | AD-1–AD-6, AD-13–AD-18 (proof store builds, AD-13) |
 | E02 Course content | CAP-3 | admin website, storage, `tts-generate` | AD-7, AD-8, AD-10 |
-| E03 Learning in the app | CAP-4, CAP-5, CAP-6 | learner app player, word cards, lesson list | AD-5–AD-7, AD-9, AD-13 |
+| E03 Learning in the app | CAP-4, CAP-5, CAP-6 | learner app player, word cards, lesson list | AD-5–AD-7, AD-9, AD-13 (second proof store build) |
 | E04 Quizzes, progress, monitoring | CAP-6, CAP-7, CAP-8 | `submit_quiz`, `mark_lesson_done`, cohort overview, Excel export | AD-9–AD-11 |
-| E05 Product analytics | CAP-9 | `track()` wrapper, PostHog dashboards, admin analytics page | AD-11, AD-12 |
+| E05 Product analytics | CAP-9 | `track()` wrapper, PostHog dashboards, admin analytics page | AD-11, AD-12; extra backups (operations) before real learners |
 
 ## Explicitly deferred decisions
 <!-- open -->
@@ -362,10 +360,12 @@ erDiagram
 | Push reminders, self sign-up, payment, store build | Later | PRD "Later" triggers |
 | In-app "Delete account" button and legal review of data deletion (AD-18) | Store work | Before store submission |
 | Custom domain | Later | Official launch |
+| Screen for creating centers; sharing courses between centers (OQ-C) | Later | A second center joins |
 
 ## Open questions
 <!-- open -->
 - **OQ-A — TTS voice:** Thành or a teacher listens to 20 sample words from Google and Azure and picks one. Needed by E02.
 - **OQ-B — Video length:** typical minutes per video is not known yet; it depends on the lesson. Re-check video traffic cost after the first month of real use (PRD OQ-7). Thành and Dũng.
 - **OQ-C — Shared courses between centers:** can one center's course be sold or shared to another center? Dũng. Needed before a second center joins.
-- PRD OQ-2 (pinyin or zhuyin) and OQ-8 (learner count) stay open with the client.
+- **OQ-D — Dũng's sign-off on architecture changes to the PRD:** super admin role and per-teacher admins (changes BR-01), multi-center data (AD-17), anonymized deletion (AD-18). Adds to PRD OQ-1. Thành with Dũng, before E01 build.
+- PRD OQ-2 (pinyin or zhuyin) stays open with Dũng, needed by E02. PRD OQ-8 (launch date) stays open.
