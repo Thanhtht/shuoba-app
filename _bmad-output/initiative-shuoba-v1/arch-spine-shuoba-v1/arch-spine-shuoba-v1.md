@@ -134,18 +134,20 @@ flowchart LR
 - **Binds:** E01
 - **Prevents:** two login paths with different rules; leaking whether a username or phone number exists.
 - **Rule:** The `auth-login` Edge Function takes an identifier (username or phone) and a password. It looks up the account and signs in against Supabase Auth. Each auth user has an internal email built from the account id, never shown to anyone. Phone numbers are stored normalized (E.164, e.g. `+84…`, `+886…`) in the account record, not as Supabase phone auth (no SMS in v1). Every failed login returns the same message.
+- **Rule (lockout):** IF an identifier has 10 failed logins within 15 minutes, THEN `auth-login` refuses that identifier for 15 minutes. There is no permanent lockout (keeps OKR-6 low). (Thành, 2026-12-17)
 - **Why:** Supabase Auth has no "username" login. This keeps one door that later also serves phone sign-up.
 
 ### AD-5 — Device limit enforced on every request
 - **Binds:** E01, E03, E04
 - **Prevents:** an old phone that keeps working until its token expires; a device limit that only the app checks.
 - **Rule:** The device limit applies to learner accounts only; admin accounts have no limit (Thành, 2026-12-17). After a successful learner login, `auth-login` ends the oldest sessions above the account's `device_limit` (v1 value 1). Every learner row-level security policy calls one SQL helper, `is_session_active()`, that checks the token's session id still exists. An ended session therefore loses data access at once.
+- **Rule (session length):** A learner session has no time limit; it ends only at logout, a newer login above the device limit, or a password reset. An admin session ends after 7 days without use. (Thành, 2026-12-17)
 - **Why:** Supabase Pro has "single session per user", but only as a project-wide on/off. The PRD needs a per-account limit for later paid plans, so the rule is built in the database.
 
 ### AD-6 — One SQL helper decides course access
 - **Binds:** E01, E03, E04
 - **Prevents:** screens that disagree on whether a learner can see a course.
-- **Rule:** One SQL function, `can_access_course(course_id)`, returns true only while the current account has an enrollment that is active and whose access end date has not passed. Every learner policy on course content, and the storage policy for videos and audio, calls this function. Access ends at the end of the access end date, Vietnam time (UTC+7). [ASSUMPTION: Vietnam time, because the center is in Vietnam]
+- **Rule:** One SQL function, `can_access_course(course_id)`, returns true only while the current account has an enrollment that is active and whose access end date has not passed. Every learner policy on course content, and the storage policy for videos and audio, calls this function. Access ends at the end of the access end date, Vietnam time (UTC+7) (Thành, 2026-12-17).
 
 ### AD-7 — Video: private MP4, 3-hour signed links, watermark in our own player
 - **Binds:** E02, E03
@@ -354,5 +356,4 @@ erDiagram
 <!-- open -->
 - **OQ-A — TTS voice:** Thành listens to Google and Azure zh-TW samples and picks one. Needed by E02.
 - **OQ-C — Shared courses between centers:** can one center's course be sold or shared to another center? Dũng. Needed before a second center joins.
-- **OQ-B — Access end time zone:** Vietnam time or Taiwan time for "end of day". Thành. Needed by E01.
 - PRD OQ-2 (pinyin or zhuyin) and OQ-8 (learner count) stay open with the client.
