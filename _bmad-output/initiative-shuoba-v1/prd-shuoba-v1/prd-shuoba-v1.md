@@ -71,15 +71,23 @@ Judge of the release: the client, Dũng Khuất Tuấn, accepts or rejects it. U
 - **Admin website (CMS)** for computers: all QT functions, a learning overview of all learners (progress and last study date), and product analytics (funnel, active users, drop-off points, errors).
 - **Video watermark:** the player overlays the viewer's username on every video.
 - **Taiwan content:** vocabulary in Traditional Chinese characters with pinyin; pronunciation in a Taiwanese Mandarin (zh-TW) voice.
+- **Pre-generated pronunciation audio:** when an admin saves vocabulary, the system creates one zh-TW audio file per word with a cloud text-to-speech service. Every phone plays the same file, so no phone needs a built-in Chinese voice. Cost is within the provider's free monthly allowance at v1 volumes.
+- **Cohorts:** a course is content, the same for every learner. A cohort is a group of learners who enrolled in the same intake and study one course. Admins follow progress by cohort. Courses are never duplicated per cohort.
+- **Progress export:** the admin website exports learner progress to Excel.
+- **Vocabulary review (should have):** learners review flip cards from lessons they have opened, shuffled across lessons. [ASSUMPTION: should-have priority, simple version without spaced repetition]
 
 **Later** (what brings each in)
 - Native apps on the App Store and Google Play, with self sign-up and payment: the center decides to sell the app on its own. v1 design leaves room for these.
 - Push reminders to study: weekly use (OKR-3) stays below Passable.
+- Learner self-service password recovery: learners get a verified contact channel (see open questions).
+- Leaderboard: the center wants competition between learners; deferred because it can discourage slow learners.
+- Course completion certificate: the app is sold on its own.
 - Offline video download, pronunciation scoring, chat with teachers: as in the BRD.
 
 **Never** (in this initiative)
 - Any payment or money feature in v1.
 - Admin functions inside the learner app.
+- Attendance tracking for in-person classes.
 
 **Changes from the client BRD** (for the client to confirm)
 
@@ -88,6 +96,9 @@ Judge of the release: the client, Dũng Khuất Tuấn, accepts or rejects it. U
 | Admin pages inside the same app, on phone or computer | Separate admin website for computers | Thành: the phone app is for learners only; monitoring and analytics live in the CMS |
 | "Chinese characters" | Traditional Chinese characters, zh-TW voice | Learners go to work in Taiwan |
 | No watermark | Username watermark on videos | Deters screen-recorded sharing, the main reason to leave Zalo |
+| Device text-to-speech | Pre-generated zh-TW audio files | Many low-cost Android phones have no Chinese voice |
+| Courses only | Courses (content) plus cohorts (learner groups) | Teachers follow learners by intake |
+| — | Progress export to Excel; vocabulary review cards | Thành's additions |
 | Progress per learner (QT-09) | Plus an overview of all learners with last study date, and product analytics | The center must see who falls behind; the client cares most about the funnel |
 
 ## Invariants
