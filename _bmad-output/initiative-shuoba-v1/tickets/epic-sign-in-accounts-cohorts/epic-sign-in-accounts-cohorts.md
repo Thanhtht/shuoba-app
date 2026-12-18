@@ -13,7 +13,7 @@ companions:
   - _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/DESIGN.md
   - _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/EXPERIENCE.md
 after: []
-refined: false
+refined: true
 risk: high
 ---
 
@@ -57,7 +57,7 @@ Derived from the [PRD](../../prd-shuoba-v1/prd-shuoba-v1.md) (CAP-1, CAP-2, UJ-1
 - **E01-REQ-09 — Set personal password:** WHILE an account has a new or reset password, the learner app shall show only S02 (BR-03, BR-04).
 - **E01-REQ-10 — One active device:** WHEN a learner logs in, the system shall end the account's oldest sessions above its device limit (INV-1).
 - **E01-REQ-11 — Session ended:** IF a learner's session has ended, THEN the system shall refuse its data requests at once.
-- **E01-REQ-11a — Session ended message:** IF the system refuses an ended session, THEN the learner app shall return to S01 with the "điện thoại khác" message.
+- **E01-REQ-42 — Session ended message:** IF the system refuses an ended session, THEN the learner app shall return to S01 with the "điện thoại khác" message.
 - **E01-REQ-12 — Learner session length:** The system shall keep a learner session until logout, a newer login above the device limit, or a password reset.
 
 **Learner sees courses and account**
@@ -73,6 +73,7 @@ Derived from the [PRD](../../prd-shuoba-v1/prd-shuoba-v1.md) (CAP-1, CAP-2, UJ-1
 - **E01-REQ-20 — Admin login:** WHEN an admin or super_admin submits username and password, the admin website shall sign them in and open the Lớp list (A08).
 - **E01-REQ-21 — Learners stay out:** IF a learner account signs in to the admin website, THEN the system shall refuse access (INV-3).
 - **E01-REQ-22 — Admin idle limit:** IF an admin session has not been refreshed for 7 days, THEN the system shall end it and show "Phiên đăng nhập đã hết hạn."
+- **E01-REQ-41 — Course shell:** WHEN an admin saves a course name, the system shall create an empty course that cohorts can use.
 - **E01-REQ-23 — Create cohort:** WHEN an admin saves a cohort with name, course and end date, the system shall create the cohort in the admin's center.
 - **E01-REQ-24 — Create learner account:** WHEN an admin saves full name, username, phone number and cohort, the system shall create the account with an enrollment ending on the cohort end date.
 - **E01-REQ-25 — One-time password shown once:** WHEN the system creates or resets a learner account, the admin website shall show the one-time password and login details once for copying.
@@ -92,7 +93,18 @@ Derived from the [PRD](../../prd-shuoba-v1/prd-shuoba-v1.md) (CAP-1, CAP-2, UJ-1
 
 **Measurement**
 - **E01-REQ-39 (OKR-2) — Login event:** WHEN a learner signs in, the learner app shall send `login_succeeded` through `track()` with the account id only (AD-12).
+- **E01-REQ-43 (OKR-1) — Acceptance checklist:** WHEN this epic ends, the acceptance checklist shall mark each BRD required function it delivers as passed or failed.
 - **E01-REQ-40 (OKR-6) — Reset count:** The admin reset audit rows shall let anyone count learners reset per month.
+
+## Story Coverage Matrix
+
+| Story | Chunky Vertical Slice | Requirements Covered | Binding Invariants | OKRs Moved |
+| --- | --- | --- | --- | --- |
+| **1** | Teacher creates course, Lớp and learner; learner logs in, sets password, sees course name | E01-REQ-05, 06, 09, 13, 14, 20, 21, 23, 24, 25, 26, 38, 39, 41 | BR-01, BR-02, BR-02a, BR-03, BR-04, BR-05, BR-06, INV-3 | OKR-2 |
+| **2** | Learner installs the app from a Zalo link; Capacitor test builds | E01-REQ-01, 02, 03, 04 | INV-3 | OKR-2 |
+| **3** | One phone at a time, lockout, learner account screen and phone change | E01-REQ-07, 08, 10, 11, 42, 12, 17, 18, 19, 22 | INV-1, BR-02, BR-03 | OKR-6 |
+| **4** | Teacher manages learners, access dates, resets, locks, anonymization, audit log | E01-REQ-15, 16, 27–35, 37, 40, 43 | BR-05, BR-06, INV-4, BR-13 | OKR-1, OKR-6 |
+| **5** | Super admin manages teacher accounts | E01-REQ-36 | BR-01, INV-3 | OKR-1 |
 
 ## Done when
 
@@ -104,7 +116,7 @@ Derived from the [PRD](../../prd-shuoba-v1/prd-shuoba-v1.md) (CAP-1, CAP-2, UJ-1
 
 ## Boundaries
 
-- Non-goal: course content, videos and lessons (epic-course-content).
+- Non-goal: course content, videos and lessons beyond a named empty course (epic-course-content).
 - Non-goal: self sign-up, SMS and self-service password recovery.
 - Touch point: Supabase project, Netlify sites and the analytics event list start here; owner: epic-sign-in-accounts-cohorts.
 
@@ -117,6 +129,7 @@ Derived from the [PRD](../../prd-shuoba-v1/prd-shuoba-v1.md) (CAP-1, CAP-2, UJ-1
 
 ## Notes
 
+- Decision: 2026-12-18 — This epic lets admins create a course with a name only so cohorts can exist; epic-course-content adds lessons and content (Thành).
 - Decision: 2026-12-18 — Thành chose an `arch-epic` for this epic with Winston in a separate thread before build (tables, `auth-login` and account Edge Function payloads); no `ux-epic` needed because the ux-system covers these screens.
 - Open question: Client review of the mockups (UX-OQ-5) — owner Thành with Dũng; needed before build starts.
 - Open question: Real web address for Zalo links and the install guide (UX-OQ-4) — owner Thành; needed before the first deploy.
