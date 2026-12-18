@@ -15,7 +15,7 @@ context:
   - _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/mockups/Admin-form.png
   - _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/mockups/S1-switch.png
 after: [1]
-refined: false
+refined: true
 hitl: false
 risk: medium
 ---
