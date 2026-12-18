@@ -87,8 +87,10 @@ Rules: [EXPERIENCE.md#interaction-rules](EXPERIENCE.md#interaction-rules), [EXPE
 Proposed by Sally and kept: no autoplay sound, no gesture-only actions, resume where the learner stopped, 44 px touch targets, confirmation before lasting admin actions, color never the only signal, reduced motion respected. No formal WCAG target.
 
 ## Key system flows
-<!-- open -->
-<!-- Named-protagonist journeys (`EXPERIENCE.md#key-flows`) covering cross-epic navigation and primary end-to-end loops with numbered steps, climax beat, and failure paths, citing each ticket/PRD journey by its name and verbatim id. -->
+Flows: [EXPERIENCE.md#key-flows](EXPERIENCE.md#key-flows), covering PRD UJ-1 to UJ-6 plus the forgotten-password path. Thành's decisions on 2026-12-18:
+
+- The first time a learner opens the Zalo link in a phone browser, the **install guide shows before login**, with a "Bỏ qua, dùng trên trình duyệt" option.
+- **Quiz retakes are unlimited**, with no waiting time.
 
 ## Artifacts and handoffs
 <!-- open -->

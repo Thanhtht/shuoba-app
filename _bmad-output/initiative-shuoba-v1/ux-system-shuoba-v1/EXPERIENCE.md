@@ -104,3 +104,53 @@ No formal WCAG target (Thành, 2026-12-17). The floor every screen meets:
 - Icons in the tab bar carry text labels.
 - WHILE the phone's reduce-motion setting is on, the app skips the confetti and other animations.
 - Real buttons and links in markup, so screen readers and keyboards work on the admin website.
+
+## Key flows
+
+Protagonists: **Lan**, a learner on a cheap Android phone who is going to work in Taiwan; **Cô Hà**, a teacher with an admin account on a laptop.
+
+### Lan's first day (PRD UJ-1 — First day of a new learner)
+1. Cô Hà creates Lan's account in a Lớp and sends the link, username and one-time password by Zalo.
+2. Lan taps the link in her phone browser. Because the app is not installed, the **install guide shows first**, with steps for her phone (Android or iPhone) and a secondary "Bỏ qua, dùng trên trình duyệt" link. Reason: on iPhone the installed app keeps separate storage, so logging in before installing would force a second login.
+3. Lan opens the app from her home screen and logs in with her username or phone and the one-time password.
+4. The app requires a new personal password before anything else.
+5. Lan lands straight on the course path of her only course, with "Học tiếp" on Bài 1.
+6. She watches the lecture and situation videos, studies vocabulary with audio, reads the notes, then takes the quiz.
+7. **Climax:** she scores 80% or more; the pass celebration shows "Chúc mừng bạn đã vượt qua bài kiểm tra! Bài học tiếp theo đã sẵn sàng" with confetti, and Bài 2 unlocks on the path.
+
+Failure paths: wrong password shows "Sai tên đăng nhập hoặc mật khẩu" and, after 10 failures in 15 minutes, a lockout message with the wait time; an expired one-time password tells her to contact the teacher; no enrollment shows the "chưa có khoá học" empty state.
+
+### Lan reviews at home (PRD UJ-2 — Review between classes)
+1. Lan opens the app; it opens the course she used last, at the lesson and video position where she stopped.
+2. She finishes the next lesson and fails the quiz (below 80%).
+3. The result screen marks each answer ✓ Đúng / ✗ Sai and offers "Xem lại bài" and "Làm lại".
+4. She reviews the video and words, retakes the quiz (**no limit on retakes, no waiting time**) and passes.
+5. She opens "Ôn từ vựng" and reviews flip cards shuffled across all unlocked lessons.
+
+Failure paths: lost network mid-video shows the offline banner and a "Thử lại" button; lost network at quiz submit keeps her answers on the phone and retries when she taps "Nộp bài" again.
+
+### Lan forgets her password (BRD rule: accounts are created and reset by admins only)
+1. On the login screen Lan taps "Quên mật khẩu?".
+2. The app shows "Hãy liên hệ giáo viên để được cấp lại mật khẩu." No self-service reset in v1.
+3. Cô Hà opens Lan in the admin website and taps "Cấp lại mật khẩu" (with confirmation); a new one-time password shows once for copying to Zalo.
+4. Lan logs in with it and must set a new personal password.
+
+### Lan moves to Taiwan (PRD UJ-6 — Learner moves to Taiwan)
+1. Lan logs in on her new phone with her username or old phone number.
+2. Her old phone's session ends; if she opens it, it shows "Tài khoản vừa đăng nhập trên điện thoại khác".
+3. In Tài khoản she changes her phone number; the old number stops working as a login.
+4. She continues the course; from 7 days before her access end date, the home screen shows the expiry reminder.
+
+### Cô Hà prepares a course (PRD UJ-3 — Admin prepares a course)
+1. In Khoá học, she creates a course and its lessons.
+2. She uploads the lecture and situation videos; each upload shows progress and a clear error (too large, wrong format, network) with a retry.
+3. She pastes the word list; rows show "Đang tạo âm thanh" until audio is ready, and a failed row offers "Tạo lại".
+4. She writes the quiz questions and lesson notes.
+5. **Climax:** she taps "Xem như học viên" and walks the lesson exactly as Lan will see it.
+
+### Cô Hà runs a Lớp (PRD UJ-4 — Admin runs a cohort; UJ-5 — Admin finds where learners get stuck)
+1. After login she lands on Lớp and opens her current Lớp.
+2. The overview shows each learner's progress and last study date; learners who have not studied for a while stand out with a status pill.
+3. She reminds slow learners in class, then exports the Lớp to Excel.
+4. When a learner needs more time, she opens that learner and extends the access end date (with confirmation).
+5. For the bigger picture she opens Phân tích and reads the funnel (login → course → video → quiz → pass) to see the largest drop.
