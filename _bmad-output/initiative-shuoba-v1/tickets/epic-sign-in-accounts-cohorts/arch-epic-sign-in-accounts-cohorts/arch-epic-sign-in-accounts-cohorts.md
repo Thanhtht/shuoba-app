@@ -222,7 +222,6 @@ Local decisions continue above the arch spine's highest id (AD-18). All were con
 **Check against OKRs and invariants:** `login_succeeded` and `accounts.created_at` feed first-video activation (OKR-2); `password_reset` audit rows feed password help (OKR-6); one active device (INV-1) holds through AD-24 and AD-5; course access (BR-06) and end date (INV-4) hold through AD-21 and AD-6; no hard delete (BR-13) holds because no table offers delete to any role; hidden passwords (BR-05) hold through AD-20. No conflict with a spine decision.
 
 ## Stack
-<!-- open -->
 The arch spine [Stack](../../../arch-spine-shuoba-v1/arch-spine-shuoba-v1.md#stack) applies unchanged. This epic adds the test tools the spine left to E01 and pins Capacitor for the proof builds (AD-13). Versions checked on npm on 2026-12-18; builders pin the latest patch.
 
 | Name | Version | Use |
@@ -232,9 +231,21 @@ The arch spine [Stack](../../../arch-spine-shuoba-v1/arch-spine-shuoba-v1.md#sta
 | pgTAP through `supabase test db` | Supabase CLI 3.6 | Database tests: row-level security, `can_access_course()`, `is_session_active()` |
 | Capacitor (`@capacitor/core`, `cli`, `android`, `ios`) | 9.2 | Proof builds of the learner app shell |
 | Postgres `citext` extension | built in | Case-insensitive `username` |
+| GitHub Actions macOS runner | GitHub-hosted | Builds the iOS proof build; no own Mac and no Apple Developer account needed for an unsigned simulator build (Thành, 2026-12-18) |
 
 ## Spine impact and deferred
 <!-- open -->
+**Spine impact:** none to the arch spine decisions. The spine [Contract index](../../../arch-spine-shuoba-v1/arch-spine-shuoba-v1.md#contract-index) row "Edge Function inputs and outputs" already points to each epic's `arch-epic` folder; this document fills it for E01. Error codes in this document start `packages/shared/src/errors.ts`.
+
+**Epic ticket impact:** E01-REQ-36 gains reset of admin passwords by `super_admin` (AD-19). E01-REQ-10 and E01-REQ-12 gain "account lock" as a session-ending trigger. Sofia updates the epic ticket.
+
+**Deferred to `bmad-build`** (decided at build time against the code):
+- Exact SQL of tables, policies, functions and the trigger
+- Policy names and test file layout
+- The random character source for one-time passwords and anonymous labels
+- How `auth-login` purges `login_attempts` older than 1 day (inside the function or a scheduled job)
+- Vietnamese text for each error code in the `vi` message file, except texts fixed by the epic and this document
+- The GitHub Actions workflow file for the proof builds
 
 ## Open questions
 <!-- open -->
