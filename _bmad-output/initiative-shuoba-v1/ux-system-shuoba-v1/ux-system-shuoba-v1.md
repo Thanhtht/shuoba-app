@@ -91,16 +91,19 @@ Flows: [EXPERIENCE.md#key-flows](EXPERIENCE.md#key-flows), covering PRD UJ-1 to 
 
 - The first time a learner opens the Zalo link in a phone browser, the **install guide shows before login**, with a "Bỏ qua, dùng trên trình duyệt" option.
 - **Quiz retakes are unlimited**, with no waiting time.
+- **Install:** Android installs with one button (the phone's own install dialog); iPhone keeps manual steps because Safari offers no install prompt; a link opened inside Zalo first asks the learner to open it in Chrome or Safari (S14).
 
 ## Artifacts and handoffs
 **Rule:** [DESIGN.md](DESIGN.md) and [EXPERIENCE.md](EXPERIENCE.md) are the contract. Where a mockup disagrees with them, the two files win.
 
-- **Design canvas (live, private to Thành):** [ShuoBa – mẫu giao diện](https://claude.ai/artifact/DCGsKhUYmHLzPQ5TA346Zt). Twelve settled screens; the rejected directions (A/B/C, navy admin, yellow-primary option 2) were removed.
+- **Design canvas (live, private to Thành):** [ShuoBa – mẫu giao diện](https://claude.ai/artifact/DCGsKhUYmHLzPQ5TA346Zt). Fourteen settled screens; the rejected directions (A/B/C, navy admin, yellow-primary option 2) were removed.
 - **Mockups in the repo:** [mockups/](mockups/) holds a PNG of each canvas artboard plus its `.dc.html` source.
 
 | Screen | Mockup | Contract |
 |---|---|---|
-| S11 Install guide | [S1-install.png](mockups/S1-install.png) | [Key flows](EXPERIENCE.md#key-flows) |
+| S14 Open in browser (link opened inside Zalo) | [S1-zalo.png](mockups/S1-zalo.png) | [Key flows](EXPERIENCE.md#key-flows) |
+| S11 Install guide, Android (one button) | [S1-install.png](mockups/S1-install.png) | [Key flows](EXPERIENCE.md#key-flows) |
+| S11 Install guide, iPhone (manual steps) | [S1-install-ios.png](mockups/S1-install-ios.png) | [Key flows](EXPERIENCE.md#key-flows) |
 | S01 Login | [S1-login.png](mockups/S1-login.png) | [Key flows](EXPERIENCE.md#key-flows) |
 | S04 Course path | [Main.png](mockups/Main.png) | [Information architecture](EXPERIENCE.md#information-architecture) |
 | S03 Course switcher sheet | [S1-switch.png](mockups/S1-switch.png) | [Information architecture](EXPERIENCE.md#information-architecture) |

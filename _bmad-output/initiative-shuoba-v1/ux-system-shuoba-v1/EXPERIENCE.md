@@ -111,7 +111,10 @@ Protagonists: **Lan**, a learner on a cheap Android phone who is going to work i
 
 ### Lan's first day (PRD UJ-1 — First day of a new learner)
 1. Cô Hà creates Lan's account in a Lớp and sends the link, username and one-time password by Zalo.
-2. Lan taps the link in her phone browser. Because the app is not installed, the **install guide shows first**, with steps for her phone (Android or iPhone) and a secondary "Bỏ qua, dùng trên trình duyệt" link. Reason: on iPhone the installed app keeps separate storage, so logging in before installing would force a second login.
+2. Lan taps the link in Zalo. IF it opens in Zalo's in-app browser (which cannot install apps), THEN the app shows **S14 Open in browser** first: steps to tap ⋯ → "Mở bằng trình duyệt", a "Sao chép link" button as fallback, and "Bỏ qua, học luôn ở đây".
+   In Chrome or Safari, because the app is not installed, the **install guide (S11) shows before login**, with a secondary "Bỏ qua, dùng trên trình duyệt" link. Reason: on iPhone the installed app keeps separate storage, so logging in before installing would force a second login.
+   - **Android:** one primary button "Cài ứng dụng" opens the phone's own install dialog (the browser's install prompt); Lan taps "Cài đặt". Manual steps show only behind "Nút không hoạt động? Xem cách cài thủ công", or when the browser offers no prompt.
+   - **iPhone:** Safari has no install prompt for web apps, so the guide shows three illustrated steps (Chia sẻ → Thêm vào MH chính → Thêm) with an arrow toward Safari's share button.
 3. Lan opens the app from her home screen and logs in with her username or phone and the one-time password.
 4. The app requires a new personal password before anything else.
 5. Lan lands straight on the course path of her only course, with "Học tiếp" on Bài 1.
