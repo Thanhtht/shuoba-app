@@ -62,8 +62,11 @@ Tokens live in [DESIGN.md](DESIGN.md). Settled with Thành on 2026-12-18 after c
 - Light mode only.
 
 ## Information architecture
-<!-- open -->
-<!-- Record top-level surfaces, navigation chrome, route hierarchy, modal stacking limits, and responsive breakpoints in `EXPERIENCE.md#information-architecture`. Every stated system need must map to a surface. -->
+Full map in [EXPERIENCE.md#information-architecture](EXPERIENCE.md#information-architecture). Settled with Thành on 2026-12-18:
+
+- **Learner app:** three tabs (Khoá học, Ôn từ vựng, Tài khoản). Home opens straight on the current course's lesson path; the separate course list becomes a **course switcher sheet** opened from the course name, which lists every enrollment with progress and expiry, and the app remembers the last course (Thành asked how multi-course learners switch; this answer was accepted). Lesson parts (lecture, situation, vocabulary, notes, quiz) are step chips on one lesson screen, freely tappable, with "Tiếp tục" to move on. Two taps from home to a video.
+- **Admin website:** sidebar groups Học viên (Lớp, Danh sách học viên), Nội dung (Khoá học), Tổng quan (Phân tích), Hệ thống (Tài khoản quản trị, super_admin only). Every admin lands on **Lớp** after login (Thành). Forms open as modals, one level deep plus a confirmation.
+- New screen ids continue the BRD numbering: S12 word review, S13 lesson notes, A08 cohort list, A09 cohort overview, A10 analytics, A11 admin accounts.
 
 ## Component and state patterns
 <!-- open -->
