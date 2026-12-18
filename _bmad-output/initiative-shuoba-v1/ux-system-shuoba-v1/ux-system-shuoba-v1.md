@@ -51,8 +51,15 @@ Settled foundations (Thành, 2026-12-17):
 - **External tools:** no Figma work planned; mockups are self-contained HTML files.
 
 ## Visual identity and tokens
-<!-- open -->
-<!-- Summarize settled brand posture, color roles (light/dark if needed), typography ramp, radius, elevation, and spacing choices captured in `DESIGN.md`. Confirm color theme or design direction picks made with creative tools, `design-direction`, or imports. -->
+Tokens live in [DESIGN.md](DESIGN.md). Settled with Thành on 2026-12-18 after comparing colored mockups ([design canvas](https://claude.ai/artifact/DCGsKhUYmHLzPQ5TA346Zt)):
+
+- **Learner app color option 1, "red as primary"** (Thành chose it over "yellow as primary"): brand red `#C8161D` for primary buttons, progress, the current lesson and active tab; warm yellow tint `#FFF4C7` for "you are here" highlights so red stays small; white and light grey surfaces from the Speaker kit.
+- **Admin website:** template neutrals and layout, brand red only on the primary button, active menu item, links and the modal top line.
+- **Type:** Be Vietnam Pro for both surfaces (Vietnamese diacritics), Noto Sans TC for Traditional Chinese; learner body text at least 16 px, Chinese on word cards at least 38 px.
+- **Shapes:** learner app 12/16 px corners, admin 4/6/8 px corners from the template.
+- **Right and wrong answers:** green and red tints always carry ✓ Đúng or ✗ Sai, because error red sits close to brand red.
+- Every text color pair in DESIGN.md was measured at 4.5:1 or more, except disabled grey, which marks locked items only.
+- Light mode only.
 
 ## Information architecture
 <!-- open -->
