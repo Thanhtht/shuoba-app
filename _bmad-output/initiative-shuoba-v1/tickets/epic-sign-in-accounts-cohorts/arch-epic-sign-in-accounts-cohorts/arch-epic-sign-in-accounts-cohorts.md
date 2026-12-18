@@ -45,7 +45,6 @@ Readers: builders and coding agents who build the stories of the [Sign-in, accou
 The repo is greenfield (checked 2026-12-18): it holds only planning documents, `docs/` and BMAD files. There is no `apps/`, `packages/` or `supabase/` folder yet. This epic creates the [directory scaffold](../../../arch-spine-shuoba-v1/arch-spine-shuoba-v1.md#structural-seed-and-operations) of the arch spine and the first contracts of its [Contract index](../../../arch-spine-shuoba-v1/arch-spine-shuoba-v1.md#contract-index): schema, generated types, event list and error codes. No existing data, test or telemetry pattern constrains this design.
 
 ## Story seam contracts
-<!-- open -->
 These contracts serve only this epic's two apps, so no `contract.yaml` is emitted. All calls send the caller's Supabase access token, except `auth-login`. All errors use the spine format `{ code, message }`; the apps map `code` to Vietnamese text.
 
 **Edge Functions** (service role inside; each checks the caller's role and center first)
@@ -61,7 +60,7 @@ These contracts serve only this epic's two apps, so no `contract.yaml` is emitte
 - `identifier` is a username or a phone number. `auth-login` treats it as a phone when it starts with `+` or `0` and holds only digits after that; it normalizes `0…` to `+84…`.
 - `app: "admin"` with a learner account, or `app: "learner"` with an admin account, returns `WRONG_APP` (INV-3).
 - `one_time_password` appears only in that one response. The database stores only the hash (BR-05).
-- Only `super_admin` may send `role: "admin"` or reset or lock an admin account.
+- Only `super_admin` may send `role: "admin"`. A `super_admin` resets and locks admin accounts with the same functions (Thành, 2026-12-18). A `super_admin` who forgets a password gets a reset from a repo script run by the ShuoBa team.
 
 **SQL functions** (called by the apps through RPC; all limited to the caller's center)
 
@@ -79,6 +78,46 @@ The admin website reads and writes `courses`, `cohorts`, `enrollments` and the n
 
 ## Data schema and migrations
 <!-- open -->
+All tables live in the `public` schema with row-level security on (AD-2). Ids are UUIDs made by the database. Every table except `centers` and `login_attempts` carries `center_id` (AD-17).
+
+```mermaid
+erDiagram
+  centers ||--o{ accounts : has
+  centers ||--o{ courses : owns
+  courses ||--o{ cohorts : "studied by"
+  accounts ||--o{ enrollments : "enrolled in"
+  courses ||--o{ enrollments : grants
+  cohorts |o--o{ enrollments : "groups (optional)"
+  accounts ||--o{ audit_log : "acts / acted on"
+  accounts ||--o{ auth_sessions : "device sessions (Supabase auth.sessions)"
+```
+
+| Table | Columns (type, rule) | Keys and indexes |
+|---|---|---|
+| `centers` | `id`, `name text`, `created_at` | Created by a repo script, no screen |
+| `accounts` | `id uuid` = Supabase auth user id; `center_id`; `role` (`learner`, `admin`, `super_admin`); `full_name text`; `username citext` (BR-02a check, never updated); `phone text null` (E.164); `status` (`active`, `locked`, `anonymized`); `device_limit int default 1` (learners only); `must_set_password bool`; `created_via` (`admin`; later `self_signup`) (AD-14); `created_by uuid null`; `created_at`; `anonymized_at null` | Unique `username` across all centers; unique `phone` where not null; index `(center_id, role, status)` |
+| `courses` | `id`, `center_id`, `name text`, `status` (`active`, `hidden`), `created_at` | E01 creates name-only courses (Thành, 2026-12-18); E02 adds content columns and tables |
+| `cohorts` | `id`, `center_id`, `course_id`, `name text`, `end_date date`, `status` (`active`, `hidden`), `created_at` | Index `(center_id, status)` |
+| `enrollments` | `id`, `center_id`, `account_id`, `course_id`, `cohort_id null`, `access_end_date date`, `status` (`active`, `removed`), `created_via` (`admin`; later `purchase`), `created_at` | Unique `(account_id, cohort_id)`; index `(account_id, status)`; trigger: `cohort.course_id` equals `course_id` |
+| `audit_log` | `id`, `center_id`, `actor_id`, `action`, `target_account_id null`, `target_enrollment_id null`, `target_cohort_id null`, `details jsonb`, `created_at` | Insert only: no update or delete policy for any role; index `(center_id, action, created_at)` |
+| `login_attempts` | `id`, `identifier text` (normalized), `succeeded bool`, `created_at` | Index `(identifier, created_at)`; only `auth-login` reads and writes; rows older than 1 day are purged |
+
+**Device sessions** are the rows of Supabase's own `auth.sessions` table. The access token carries `session_id`; `is_session_active()` looks it up, and for admin roles also checks `refreshed_at` within 7 days (AD-5). `auth-login` deletes a learner's oldest rows above `device_limit`. No own table is needed. [ASSUMPTION: `session_id` claim and `auth.sessions.refreshed_at` as in current Supabase docs, from memory; story 1 verifies them.]
+
+**Audit actions:** `account_created`, `password_reset`, `device_limit_changed`, `access_end_date_changed`, `enrollment_added`, `enrollment_removed`, `account_locked`, `account_unlocked`, `account_anonymized`, `cohort_hidden`, `course_hidden`. `details` holds ids and changed dates or numbers only, never names, usernames or phone numbers, so anonymization erases personal data everywhere (AD-18). OKR-6 counts distinct `target_account_id` with `password_reset` per month.
+
+**Anonymization (AD-18):** `full_name` becomes "Học viên đã xoá"; `username` becomes `deleted-<8 random chars>`; `phone` becomes null; `status` becomes `anonymized`. `admin-anonymize-account` bans the auth user, replaces its email and password with random values and ends its sessions. Enrollments and later learning records keep the same `account_id`.
+
+**Row-level security pattern:** role and `center_id` come from the token's app metadata, set only by Edge Functions. Every policy requires `is_session_active()` and `center_id = current_center_id()`. Learners read only their own `accounts` row and enrollments, and courses where `can_access_course(id)` is true. Admin roles read and write their center's `courses`, `cohorts`, `enrollments` and `accounts` (no login columns). Only Edge Functions write `role`, `username`, `status = anonymized` and passwords.
+
+**Migration sequence** (`supabase/migrations/`, forward-only; development project reset is the rollback):
+1. Types and `centers`, `accounts`
+2. `courses`, `cohorts`, `enrollments` with the course-match trigger
+3. `audit_log`, `login_attempts`
+4. Helpers `current_center_id()`, `current_role()`, `is_session_active()`, `can_access_course()`
+5. Row-level security policies on every table
+6. Learner RPCs `get_my_courses()`, `get_my_account()`, `change_my_phone()`
+7. Seed script (not a migration): one center and its first `super_admin`
 
 ## Component and state flows
 <!-- open -->
