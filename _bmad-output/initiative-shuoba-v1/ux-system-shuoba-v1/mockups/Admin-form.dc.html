@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Quản trị – Tạo tài khoản học viên</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0}
+a{color:#C8161D}a:hover{color:#192A3E}
+
+</style>
+</helmet>
+<div style="width:840px;height:720px;box-sizing:border-box;background:#E9EBEF;padding:20px;font-family:'Be Vietnam Pro',system-ui,sans-serif;display:flex;align-items:flex-start;justify-content:center">
+<div role="dialog" aria-label="Tạo tài khoản học viên" style="width:800px;background:#FFFFFF;border-radius:8px;box-shadow:0 12px 32px rgba(25,42,62,0.16);overflow:hidden">
+<div style="display:flex;align-items:center;justify-content:space-between;padding:22px 32px;border-bottom:1px solid #EBEFF2;border-top:4px solid #C8161D"><h1 style="margin:0;font-size:24px;font-weight:600;color:#192A3E">Tạo tài khoản học viên</h1><button aria-label="Đóng" style="width:40px;height:40px;border:none;background:transparent;font-size:22px;color:#707683;cursor:pointer">×</button></div>
+<div style="padding:24px 32px 28px;display:flex;flex-direction:column;gap:18px">
+<h2 style="margin:0;font-size:18px;font-weight:600;color:#192A3E">Thông tin học viên</h2>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 28px">
+<label style="display:flex;flex-direction:column;gap:6px;font-size:12px;color:#C8161D;font-weight:500">Họ và tên<span style="display:flex;align-items:center;justify-content:space-between;height:44px;border:1px solid #D5D9E0;border-bottom:2px solid #C8161D;border-radius:6px;padding:0 12px;font-size:15px;font-weight:400;background:#FFFFFF"><span style="color:#323C47">Nguyễn Văn An</span></span></label><label style="display:flex;flex-direction:column;gap:6px;font-size:12px;color:#707683;font-weight:500">Số điện thoại<span style="display:flex;align-items:center;justify-content:space-between;height:44px;border:1px solid #D5D9E0;border-bottom:1px solid #D5D9E0;border-radius:6px;padding:0 12px;font-size:15px;font-weight:400;background:#FFFFFF"><span style="color:#323C47">0912 345 678</span></span></label>
+<label style="display:flex;flex-direction:column;gap:6px;font-size:12px;color:#707683;font-weight:500">Tên đăng nhập<span style="display:flex;align-items:center;justify-content:space-between;height:44px;border:1px solid #D5D9E0;border-bottom:1px solid #D5D9E0;border-radius:6px;padding:0 12px;font-size:15px;font-weight:400;background:#FFFFFF"><span style="color:#323C47">an.nguyen</span></span></label><label style="display:flex;flex-direction:column;gap:6px;font-size:12px;color:#707683;font-weight:500">Lớp<span style="display:flex;align-items:center;justify-content:space-between;height:44px;border:1px solid #D5D9E0;border-bottom:1px solid #D5D9E0;border-radius:6px;padding:0 12px;font-size:15px;font-weight:400;background:#FFFFFF"><span style="color:#323C47">K12 · Tiếng Trung nhà máy – Cơ bản</span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="#AEAEAE" stroke-width="1.6"/></svg></span></label>
+</div>
+<div style="font-size:13px;color:#707683">Tên đăng nhập không đổi được sau khi tạo. Chỉ dùng chữ không dấu, số và . _ -</div>
+<h2 style="margin:8px 0 0;font-size:18px;font-weight:600;color:#192A3E">Quyền học</h2>
+<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px 28px">
+<label style="display:flex;flex-direction:column;gap:6px;font-size:12px;color:#707683;font-weight:500">Hết hạn học<span style="display:flex;align-items:center;justify-content:space-between;height:44px;border:1px solid #D5D9E0;border-bottom:1px solid #D5D9E0;border-radius:6px;padding:0 12px;font-size:15px;font-weight:400;background:#FFFFFF"><span style="color:#323C47">30/06/2027 (theo lớp)</span><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="#AEAEAE" stroke-width="1.6"/></svg></span></label><label style="display:flex;flex-direction:column;gap:6px;font-size:12px;color:#707683;font-weight:500">Số thiết bị cùng lúc<span style="display:flex;align-items:center;justify-content:space-between;height:44px;border:1px solid #D5D9E0;border-bottom:1px solid #D5D9E0;border-radius:6px;padding:0 12px;font-size:15px;font-weight:400;background:#FFFFFF"><span style="color:#323C47">1</span></span></label>
+</div>
+<div style="display:flex;justify-content:flex-end;gap:12px;margin-top:10px"><button style="height:44px;padding:0 22px;border-radius:4px;border:1px solid #EBEFF2;background:#FFFFFF;color:#323C47;font-family:inherit;font-size:14px;font-weight:500">Huỷ</button><button style="height:44px;min-width:180px;padding:0 22px;border-radius:4px;border:none;background:#C8161D;color:#FFFFFF;font-family:inherit;font-size:14px;font-weight:600;box-shadow:0 4px 10px rgba(200,22,29,0.22)">Tạo tài khoản</button></div>
+</div></div></div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":840,"height":720}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

@@ -93,8 +93,29 @@ Flows: [EXPERIENCE.md#key-flows](EXPERIENCE.md#key-flows), covering PRD UJ-1 to 
 - **Quiz retakes are unlimited**, with no waiting time.
 
 ## Artifacts and handoffs
-<!-- open -->
-<!-- Track `.working/` creative renders, user `imports/`, external design-tool prompts/outputs, and promoted `{run}/mockups/` or `{run}/wireframes/` paths linked inline in the spines. -->
+**Rule:** [DESIGN.md](DESIGN.md) and [EXPERIENCE.md](EXPERIENCE.md) are the contract. Where a mockup disagrees with them, the two files win.
+
+- **Design canvas (live, private to Thành):** [ShuoBa – mẫu giao diện](https://claude.ai/artifact/DCGsKhUYmHLzPQ5TA346Zt). Twelve settled screens; the rejected directions (A/B/C, navy admin, yellow-primary option 2) were removed.
+- **Mockups in the repo:** [mockups/](mockups/) holds a PNG of each canvas artboard plus its `.dc.html` source.
+
+| Screen | Mockup | Contract |
+|---|---|---|
+| S11 Install guide | [S1-install.png](mockups/S1-install.png) | [Key flows](EXPERIENCE.md#key-flows) |
+| S01 Login | [S1-login.png](mockups/S1-login.png) | [Key flows](EXPERIENCE.md#key-flows) |
+| S04 Course path | [Main.png](mockups/Main.png) | [Information architecture](EXPERIENCE.md#information-architecture) |
+| S03 Course switcher sheet | [S1-switch.png](mockups/S1-switch.png) | [Information architecture](EXPERIENCE.md#information-architecture) |
+| S05 Lecture video | [S1-video.png](mockups/S1-video.png) | [Component patterns](EXPERIENCE.md#component-patterns) |
+| S07 Vocabulary | [S1-vocab.png](mockups/S1-vocab.png) | [Component patterns](EXPERIENCE.md#component-patterns) |
+| S08 Quiz, answering ("Trả lời sau") | [S1-quizq.png](mockups/S1-quizq.png) | [Interaction rules](EXPERIENCE.md#interaction-rules) |
+| S09 Quiz result per question | [S1-quiz.png](mockups/S1-quiz.png) | [State patterns](EXPERIENCE.md#state-patterns) |
+| Pass celebration | [S1-pass.png](mockups/S1-pass.png) | [State patterns](EXPERIENCE.md#state-patterns) |
+| A09 Lớp overview (admin landing) | [Admin-cohort.png](mockups/Admin-cohort.png) | [Key flows](EXPERIENCE.md#key-flows) |
+| A05 Learner list | [Admin-list.png](mockups/Admin-list.png) | [Information architecture](EXPERIENCE.md#information-architecture) |
+| A06 Create account modal | [Admin-form.png](mockups/Admin-form.png) | [Component patterns](EXPERIENCE.md#component-patterns) |
+
+- **Style references (imports):** the admin template [Web administrativa (CMS) 2024](imports/figma-cms-list-page.png) and the learner kit [Speaker — Language Learning App](imports/speaker-book-screen.png), both Figma community files Thành copied; screenshots in [imports/](imports/).
+- **Not drawn, built straight from the contract:** S02 set new password, S06 situation video, S10 account, S12 word review, S13 notes, A01–A04 course authoring, A07 learner detail, A08 Lớp list, A10 analytics, A11 admin accounts.
+- **Mockup data is sample data.** Names, numbers and Chinese sentences are placeholders, not content.
 
 ## Open questions
 <!-- open -->
