@@ -13,7 +13,7 @@ context:
   - _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/EXPERIENCE.md
   - _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/mockups/S1-login.png
 after: [1]
-refined: false
+refined: true
 hitl: false
 risk: high
 ---
