@@ -1,0 +1,71 @@
+# E01 stories. Table order is build order.
+
+[[entry]]
+id = 1
+type = "story"
+title = "A teacher enrolls a learner who then logs in and sees the course"
+description = "Tracer path: a teacher signs in to the admin website, creates a named course, a Lớp and a learner account, and the learner logs in on a phone with username or phone, sets a personal password and sees the course name. Thành opens the Supabase and Netlify accounts first."
+verify = "On the test sites, a new learner created by a teacher logs in by phone number, is forced to set a password, then sees the Lớp's course name; a learner with no Lớp sees the empty message."
+covers = ["E01-REQ-05", "E01-REQ-06", "E01-REQ-09", "E01-REQ-13", "E01-REQ-14", "E01-REQ-20", "E01-REQ-21", "E01-REQ-23", "E01-REQ-24", "E01-REQ-25", "E01-REQ-26", "E01-REQ-38", "E01-REQ-39", "E01-REQ-41"]
+okrs = ["OKR-2"]
+invariants = ["BR-01", "BR-02", "BR-02a", "BR-03", "BR-04", "BR-05", "BR-06", "INV-3"]
+after = []
+hitl = true
+risk = "high"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "A learner installs the app from a Zalo link"
+description = "A learner who taps the Zalo link is guided out of Zalo's browser, installs the app on Android with one button or on iPhone with three steps, and test Android and iOS store builds of the app shell succeed."
+verify = "On a real Android phone and iPhone, the link opened in Zalo shows S14, the install guide shows before login, and the app opens from the home screen; Capacitor test builds succeed."
+covers = ["E01-REQ-01", "E01-REQ-02", "E01-REQ-03", "E01-REQ-04"]
+okrs = ["OKR-2"]
+invariants = ["INV-3"]
+after = [1]
+hitl = true
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "A learner's account stays on one phone and in their hands"
+description = "Logging in on a new phone ends the old phone's session at once, repeated wrong passwords pause logins for 15 minutes, and the learner manages name, phone number, password and log out in Tài khoản."
+verify = "Logging in on phone B makes phone A return to login with the other-phone message; 10 wrong passwords lock that identifier 15 minutes; after a phone change the old number no longer logs in."
+covers = ["E01-REQ-07", "E01-REQ-08", "E01-REQ-10", "E01-REQ-11", "E01-REQ-42", "E01-REQ-12", "E01-REQ-17", "E01-REQ-18", "E01-REQ-19", "E01-REQ-22"]
+okrs = ["OKR-6"]
+invariants = ["INV-1", "BR-02", "BR-03"]
+after = [1]
+hitl = false
+risk = "high"
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "A teacher manages learners and their access dates"
+description = "A teacher finds learners, adds them to more Lớp, extends or ends access, resets passwords, changes device limits, locks or anonymizes accounts, and every such action is logged; the learner app shows expired and ending-soon courses."
+verify = "A teacher extends one learner's access and removes another's enrollment; the first sees the new date, the second loses the course at once; a reset password forces a new password and appears in the audit log."
+covers = ["E01-REQ-15", "E01-REQ-16", "E01-REQ-27", "E01-REQ-28", "E01-REQ-29", "E01-REQ-30", "E01-REQ-31", "E01-REQ-32", "E01-REQ-33", "E01-REQ-34", "E01-REQ-35", "E01-REQ-37", "E01-REQ-40", "E01-REQ-43"]
+okrs = ["OKR-1", "OKR-6"]
+invariants = ["BR-05", "BR-06", "INV-4", "BR-13"]
+after = [1]
+hitl = false
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 5
+type = "story"
+title = "The center owner manages teacher accounts"
+description = "A super_admin creates, locks and unlocks teacher accounts in Tài khoản quản trị, which teachers cannot see."
+verify = "A super_admin creates a teacher account that can log in, locks it so it cannot, and a teacher account never sees the menu item."
+covers = ["E01-REQ-36"]
+okrs = ["OKR-1"]
+invariants = ["BR-01", "INV-3"]
+after = [1]
+hitl = false
+risk = "low"
+refine = true
