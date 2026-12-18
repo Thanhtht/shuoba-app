@@ -182,7 +182,6 @@ stateDiagram-v2
 <!-- settled out: no LLM, RAG or ML component in this epic -->
 
 ## Invariants and decisions
-<!-- open -->
 Local decisions continue above the arch spine's highest id (AD-18). All were confirmed by Thành on 2026-12-18.
 
 ### AD-19 — Account secrets only through five Edge Functions
@@ -224,6 +223,15 @@ Local decisions continue above the arch spine's highest id (AD-18). All were con
 
 ## Stack
 <!-- open -->
+The arch spine [Stack](../../../arch-spine-shuoba-v1/arch-spine-shuoba-v1.md#stack) applies unchanged. This epic adds the test tools the spine left to E01 and pins Capacitor for the proof builds (AD-13). Versions checked on npm on 2026-12-18; builders pin the latest patch.
+
+| Name | Version | Use |
+|---|---|---|
+| Vitest | 5.1 | Unit tests in `packages/shared` and both apps |
+| Playwright (`@playwright/test`) | 1.66 | End-to-end tests of login, set password and account creation |
+| pgTAP through `supabase test db` | Supabase CLI 3.6 | Database tests: row-level security, `can_access_course()`, `is_session_active()` |
+| Capacitor (`@capacitor/core`, `cli`, `android`, `ios`) | 9.2 | Proof builds of the learner app shell |
+| Postgres `citext` extension | built in | Case-insensitive `username` |
 
 ## Spine impact and deferred
 <!-- open -->
