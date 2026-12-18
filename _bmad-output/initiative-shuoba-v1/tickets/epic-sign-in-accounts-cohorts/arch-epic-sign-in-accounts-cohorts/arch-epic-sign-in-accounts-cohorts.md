@@ -2,8 +2,8 @@
 title: "E01 Sign-in, accounts and cohorts — Epic Technical Design"
 template: arch-epic
 label: "Epic Technical Design"
-version: 0.1.0
-status: draft
+version: 1.0.0
+status: final
 created: "2026-12-18"
 updated: "2026-12-18"
 sources:
@@ -16,6 +16,15 @@ sources:
 # E01 Sign-in, accounts and cohorts — Epic Technical Design
 
 ## Table of Contents
+- [Context and inherited spine](#context-and-inherited-spine) — owned capabilities, OKRs, invariants, binding spine decisions
+- [Codebase grounding](#codebase-grounding) — greenfield repo
+- [Story seam contracts](#story-seam-contracts) — Edge Functions, SQL functions, shared code
+- [Data schema and migrations](#data-schema-and-migrations) — tables, sessions, audit, anonymization, policies, migration order
+- [Component and state flows](#component-and-state-flows) — login sequence, session ending, account status
+- [Invariants and decisions](#invariants-and-decisions) — AD-19..AD-25
+- [Stack](#stack) — test tools, Capacitor, macOS runner
+- [Spine impact and deferred](#spine-impact-and-deferred) — spine and epic ticket impact, build-time details
+- [Open questions](#open-questions) — TQ-1 and inherited UX questions
 
 ## Context and inherited spine
 Readers: builders and coding agents who build the stories of the [Sign-in, accounts and cohorts epic](../epic-sign-in-accounts-cohorts.md). This document fixes the tables, SQL helpers and Edge Function inputs and outputs that more than one story of this epic, or a later epic, depends on.
@@ -71,6 +80,7 @@ These contracts serve only this epic's two apps, so no `contract.yaml` is emitte
 | `get_my_courses()` | Learner app S03 | One row per enrollment: course name, cohort name, access end date, `is_expired`, `days_left` |
 | `get_my_account()` | Learner app S10 | Full name, username, phone, `must_set_password` |
 | `change_my_phone(phone)` | Learner app S10 | Replaces the login phone; error `PHONE_INVALID` or `PHONE_TAKEN` |
+| `set_account_status(account_id, status)` | Admin website A07, A11 | Locks or unlocks an account in the caller's center; a lock ends the account's sessions; only `super_admin` may target an admin account |
 
 The admin website reads and writes `courses`, `cohorts`, `enrollments` and the non-login columns of `accounts` directly under admin policies (spine convention "Mutations").
 
@@ -101,13 +111,15 @@ erDiagram
 | `audit_log` | `id`, `center_id`, `actor_id`, `action`, `target_account_id null`, `target_enrollment_id null`, `target_cohort_id null`, `details jsonb`, `created_at` | Insert only: no update or delete policy for any role; index `(center_id, action, created_at)` |
 | `login_attempts` | `id`, `identifier text` (normalized), `succeeded bool`, `created_at` | Index `(identifier, created_at)`; only `auth-login` reads and writes; rows older than 1 day are purged |
 
-**Device sessions** are the rows of Supabase's own `auth.sessions` table. The access token carries `session_id`; `is_session_active()` looks it up, and for admin roles also checks `refreshed_at` within 7 days (AD-5). `auth-login` deletes a learner's oldest rows above `device_limit`. No own table is needed. The `session_id` claim is listed in the [Supabase JWT claims reference](https://supabase.com/docs/guides/auth/jwt-fields) (checked 2026-12-18). [ASSUMPTION: `auth.sessions` keeps a `refreshed_at` column; story 1 checks it against the live project.]
+**Device sessions** are the rows of Supabase's own `auth.sessions` table. The access token carries `session_id`; `is_session_active()` looks it up, and for admin roles also checks `refreshed_at` within 7 days (AD-5). `auth-login` deletes a learner's oldest rows above `device_limit`. No own table is needed. The `session_id` claim is listed in the [Supabase JWT claims reference](https://supabase.com/docs/guides/auth/jwt-fields) (checked 2026-12-18). Story 1 checks the `refreshed_at` column against the live project (TQ-1).
 
 **Audit actions:** `account_created`, `password_reset`, `device_limit_changed`, `access_end_date_changed`, `enrollment_added`, `enrollment_removed`, `account_locked`, `account_unlocked`, `account_anonymized`, `cohort_hidden`, `course_hidden`. `details` holds ids and changed dates or numbers only, never names, usernames or phone numbers, so anonymization erases personal data everywhere (AD-18). OKR-6 counts distinct `target_account_id` with `password_reset` per month.
 
+**Who writes audit rows:** the Edge Functions write `account_created`, `password_reset` and `account_anonymized`. `set_account_status()` writes `account_locked` and `account_unlocked`. Database triggers on `accounts`, `enrollments`, `cohorts` and `courses` write the other actions when an admin changes a device limit, access end date, enrollment or status, so a direct table write cannot skip the log.
+
 **Anonymization (AD-18):** `full_name` becomes "Học viên đã xoá"; `username` becomes `deleted-<8 random chars>`; `phone` becomes null; `status` becomes `anonymized`. `admin-anonymize-account` bans the auth user, replaces its email and password with random values and ends its sessions. Enrollments and later learning records keep the same `account_id`.
 
-**Row-level security pattern:** role and `center_id` come from the token's app metadata, set only by Edge Functions. Every policy requires `is_session_active()` and `center_id = current_center_id()`. Learners read only their own `accounts` row and enrollments, and courses where `can_access_course(id)` is true. Admin roles read and write their center's `courses`, `cohorts`, `enrollments` and `accounts` (no login columns). Only Edge Functions write `role`, `username`, `status = anonymized` and passwords.
+**Row-level security pattern:** role and `center_id` come from the token's app metadata, set only by Edge Functions. Every policy requires `is_session_active()` and `center_id = current_center_id()`. Learners read only their own `accounts` row and enrollments, and courses where `can_access_course(id)` is true. Admin roles read and write their center's `courses`, `cohorts`, `enrollments` and `accounts` (no login columns). Only Edge Functions write `role`, `username`, `status = anonymized` and passwords. Only `set_account_status()` writes `locked` and `active`.
 
 **Migration sequence** (`supabase/migrations/`, forward-only; development project reset is the rollback):
 1. Types and `centers`, `accounts`
@@ -178,9 +190,6 @@ stateDiagram-v2
 
 **Enrollment access:** an enrollment grants access WHILE `status = active` and today in Vietnam time is on or before `access_end_date`. No job changes rows at expiry; `can_access_course()` computes the result on every request (AD-6). Changing the end date or removing the enrollment takes effect on the next request (E01-REQ-30, E01-REQ-31).
 
-## AI and probabilistic boundaries
-<!-- settled out: no LLM, RAG or ML component in this epic -->
-
 ## Invariants and decisions
 Local decisions continue above the arch spine's highest id (AD-18). All were confirmed by Thành on 2026-12-18.
 
@@ -247,7 +256,6 @@ The arch spine [Stack](../../../arch-spine-shuoba-v1/arch-spine-shuoba-v1.md#sta
 - The GitHub Actions workflow file for the proof builds
 
 ## Open questions
-<!-- open -->
 - **TQ-1 — `refreshed_at` column:** Does `auth.sessions` in the live Supabase project keep `refreshed_at` for the 7-day admin idle check (AD-5)? Owner: builder of story 1. IF the column is missing, THEN `is_session_active()` uses the session's `updated_at`.
 - **Inherited UX-OQ-4 — Web address** for Zalo links and the install guide. Owner: Thành. Needed before the first deploy.
 - **Inherited UX-OQ-5 — Client review of the mockups.** Owner: Thành with Dũng. Needed before build starts.
