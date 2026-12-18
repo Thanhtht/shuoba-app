@@ -3,7 +3,7 @@ id: 5
 type: story
 title: "The center owner manages teacher accounts"
 parent: epic-sign-in-accounts-cohorts
-covers: [E01-REQ-36]
+covers: [E01-REQ-36, E01-REQ-44]
 okrs: [OKR-1]
 invariants: [BR-01, INV-3]
 context:
@@ -33,7 +33,9 @@ The center owner (super_admin) gives each teacher an own admin account and can l
 - **E01-REQ-36 — Create teacher:** WHEN a super_admin saves full name and username, the system shall create an admin account and show its one-time password once.
 - **E01-REQ-36 — Lock teacher:** WHEN a super_admin confirms locking an admin account, the system shall end its sessions and refuse its logins.
 - **E01-REQ-36 — Unlock teacher:** WHEN a super_admin confirms unlocking an admin account, the system shall accept its logins again.
-- **E01-REQ-36 — Logged:** WHEN a super_admin creates, locks or unlocks an admin account, the system shall write an audit log row naming the super_admin.
+- **E01-REQ-44 — Reset teacher password:** WHEN a super_admin confirms a password reset for an admin account, the system shall issue a new one-time password shown once.
+- **E01-REQ-44 — Reset ends sessions:** WHEN the system resets an admin password, the system shall end that admin's sessions.
+- **E01-REQ-36 — Logged:** WHEN a super_admin creates, locks, unlocks or resets an admin account, the system shall write an audit log row naming the super_admin.
 
 ## Invariants & Boundaries
 
@@ -47,6 +49,7 @@ The center owner (super_admin) gives each teacher an own admin account and can l
 | --- | --- | --- | --- |
 | E01-REQ-36 | super_admin creates teacher `co.ha` | One-time password shown once; `co.ha` logs in and must set a password | Automated test |
 | E01-REQ-36 | super_admin locks `co.ha` | `co.ha` is sent to login and cannot sign in | Automated test |
+| E01-REQ-44 | super_admin resets `co.ha`'s password | New one-time password shown once; `co.ha` must log in with it and set a new one | Automated test |
 | E01-REQ-36 | `co.ha` (admin) opens the admin website; calls the create-admin action directly | Menu item absent; action refused | Automated test |
 
 Verify: Thành, as super_admin, creates a teacher account, logs in with it in another browser, then locks it and sees that browser sent back to login.

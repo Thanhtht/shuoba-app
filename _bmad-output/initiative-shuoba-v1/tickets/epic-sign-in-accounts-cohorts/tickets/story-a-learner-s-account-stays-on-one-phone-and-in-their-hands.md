@@ -30,7 +30,7 @@ One account works on one phone at a time, so learners cannot share accounts, and
 - **E01-REQ-10 — One active device:** WHEN a learner signs in, the `auth-login` function shall end the account's oldest sessions above its device limit.
 - **E01-REQ-11 — Ended session refused:** IF a learner's session has ended, THEN the database shall refuse every data request from that session.
 - **E01-REQ-42 — Session ended message:** IF the system refuses an ended session, THEN the learner app shall return to S01 with "Tài khoản vừa đăng nhập trên điện thoại khác. Hãy đăng nhập lại nếu đây là điện thoại của bạn."
-- **E01-REQ-12 — No time limit:** The system shall keep a learner session open until logout, a newer login above the device limit, or a password reset.
+- **E01-REQ-12 — No time limit:** The system shall keep a learner session open until logout, a newer login above the device limit, a password reset or an account lock.
 - **E01-REQ-22 — Admin idle limit:** IF an admin session has not been refreshed for 7 days, THEN the admin website shall return to login with "Phiên đăng nhập đã hết hạn."
 
 **Wrong passwords**
