@@ -15,7 +15,7 @@ context:
   - _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/mockups/S1-install.png
   - _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/mockups/S1-install-ios.png
 after: [1]
-refined: false
+refined: true
 hitl: true
 risk: medium
 ---
@@ -71,5 +71,5 @@ Verify: Thành sends himself the preview link by Zalo, taps it on an Android pho
 
 ## Notes
 
-- Assumption: "test build" means the app compiles and opens in an Android emulator and an iOS simulator on CI; no Apple or Google developer account is needed until store work.
+- Decision: 2026-12-18 — "Test build" means the app compiles and opens in an Android emulator and an iOS simulator on CI; no Apple or Google developer account is needed until store work.
 - Open question: The real web address in the Zalo link (UX-OQ-4) — owner Thành; preview addresses are enough for this story.
