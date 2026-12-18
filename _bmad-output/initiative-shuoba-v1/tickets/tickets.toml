@@ -1,0 +1,45 @@
+# ShuoBa v1 epics, verbatim from the PRD Epic map. Table order is build order.
+
+[[epic]]
+id = 1
+slug = "epic-sign-in-accounts-cohorts"
+title = "Sign-in, accounts and cohorts"
+description = "An admin enrolls a learner in a cohort, and the learner logs in on a phone, sets a password and sees the enrolled course names."
+covers = ["CAP-1", "CAP-2"]
+okrs = ["OKR-1", "OKR-2", "OKR-6"]
+
+[[epic]]
+id = 2
+slug = "epic-course-content"
+title = "Course content in the admin website"
+description = "An admin builds a full lesson (notes, videos, vocabulary with generated zh-TW audio, quiz questions) and previews it as a learner."
+covers = ["CAP-3"]
+okrs = ["OKR-1"]
+after = [{ epic = 1, needs = "admin login and the admin website shell" }]
+
+[[epic]]
+id = 3
+slug = "epic-learning-in-the-app"
+title = "Learning in the app"
+description = "A learner opens a course, follows lessons in order, watches a watermarked video and hears a word on a low-cost Android phone."
+covers = ["CAP-4", "CAP-5", "CAP-6"]
+okrs = ["OKR-2", "OKR-3"]
+after = [{ epic = 1, needs = "enrollments and course access" }, { epic = 2, needs = "lesson content" }]
+
+[[epic]]
+id = 4
+slug = "epic-quizzes-progress-monitoring"
+title = "Quizzes, progress and monitoring"
+description = "A learner passes a quiz, the next lesson opens, and the admin sees it in the cohort overview and Excel export."
+covers = ["CAP-6", "CAP-7", "CAP-8"]
+okrs = ["OKR-1", "OKR-4", "OKR-5"]
+after = [{ epic = 3, needs = "the lesson screens and lesson list" }]
+
+[[epic]]
+id = 5
+slug = "epic-product-analytics"
+title = "Product analytics"
+description = "The admin website shows the funnel login → course → video → quiz → pass, active users and errors with real counts."
+covers = ["CAP-9"]
+okrs = ["OKR-5"]
+after = [{ epic = 4, needs = "every learner screen to instrument" }]
