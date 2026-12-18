@@ -117,5 +117,6 @@ Derived from the [PRD](../../prd-shuoba-v1/prd-shuoba-v1.md) (CAP-1, CAP-2, UJ-1
 
 ## Notes
 
+- Decision: 2026-12-18 — Thành chose an `arch-epic` for this epic with Winston in a separate thread before build (tables, `auth-login` and account Edge Function payloads); no `ux-epic` needed because the ux-system covers these screens.
 - Open question: Client review of the mockups (UX-OQ-5) — owner Thành with Dũng; needed before build starts.
 - Open question: Real web address for Zalo links and the install guide (UX-OQ-4) — owner Thành; needed before the first deploy.
