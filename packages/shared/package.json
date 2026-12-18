@@ -1,0 +1,23 @@
+{
+  "name": "@shuoba/shared",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./validation": "./src/validation.ts",
+    "./errors": "./src/errors.ts",
+    "./analytics/events": "./src/analytics/events.ts",
+    "./db/types": "./src/db/types.ts"
+  },
+  "scripts": {
+    "lint": "tsc --noEmit -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "~7.1.2",
+    "vitest": "~5.1.2"
+  }
+}

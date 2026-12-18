@@ -1,0 +1,30 @@
+// The one list of analytics event names (AD-12). Names are `object_action`, lower snake case, past tense.
+// Events identify a learner by account id only: no name, username or phone number.
+// Story 1 starts the list with `login_succeeded`; epic E05 completes it and wires PostHog.
+
+export interface AnalyticsEventMap {
+  login_succeeded: { account_id: string };
+}
+
+export type AnalyticsEventName = keyof AnalyticsEventMap;
+
+export const ANALYTICS_EVENT_NAMES = ['login_succeeded'] as const satisfies readonly AnalyticsEventName[];
+
+export type TrackSink = (name: AnalyticsEventName, properties: Record<string, unknown>) => void;
+
+let sink: TrackSink | null = null;
+
+/** Plug in a sink (PostHog in epic E05, a logger in development). Pass null to go back to the no-op. */
+export function setTrackSink(next: TrackSink | null): void {
+  sink = next;
+}
+
+/** Development helper: print every event to the console. */
+export function enableConsoleTracking(): void {
+  setTrackSink((name, properties) => console.debug('[track]', name, properties));
+}
+
+/** The only function that sends analytics events (AD-12). A no-op until a sink is set. */
+export function track<N extends AnalyticsEventName>(name: N, properties: AnalyticsEventMap[N]): void {
+  sink?.(name, { ...properties });
+}

@@ -1,0 +1,44 @@
+# Supabase local development settings. `supabase start` and `supabase db reset` rebuild the whole backend
+# from this repo (AD-15). Dashboard-only settings of hosted projects are listed in docs/operations.md.
+project_id = "shuoba-app"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+shadow_port = 54320
+major_version = 17
+
+[db.seed]
+enabled = true
+sql_paths = []
+
+[auth]
+enabled = true
+site_url = "http://127.0.0.1:5173"
+# BR-01: accounts are created only by admins through Edge Functions. Nobody signs up on their own.
+enable_signup = false
+enable_anonymous_sign_ins = false
+jwt_expiry = 3600
+enable_refresh_token_rotation = true
+
+[auth.email]
+enable_signup = false
+enable_confirmations = false
+
+# AD-5: no project-wide single-session or timebox settings (they would apply to every role).
+
+# auth-login is called before any token exists.
+[functions.auth-login]
+verify_jwt = false
+
+[functions.account-set-password]
+verify_jwt = true
+
+[functions.admin-create-account]
+verify_jwt = true
