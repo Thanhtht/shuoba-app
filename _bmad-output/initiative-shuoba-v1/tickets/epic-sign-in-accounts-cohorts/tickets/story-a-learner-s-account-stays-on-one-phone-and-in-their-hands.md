@@ -42,7 +42,8 @@ One account works on one phone at a time, so learners cannot share accounts, and
 - **E01-REQ-17 — Account details:** The learner app shall show the learner's full name, username and phone number on S10.
 - **E01-REQ-17 — Change password:** WHEN a learner enters the current password and a valid new one, the system shall replace the password.
 - **E01-REQ-17 — Wrong current password:** IF the current password is wrong, THEN the system shall refuse the change and keep the old password.
-- **E01-REQ-17 — Log out:** WHEN a learner taps log out, the system shall end that session and the learner app shall show S01.
+- **E01-REQ-17 — Log out:** WHEN a learner taps log out, the system shall end that session.
+- **E01-REQ-17 — After log out:** WHEN the session ends by log out, the learner app shall show S01.
 - **E01-REQ-18 — Change phone number:** WHEN a learner saves a new valid, unused phone number, the system shall replace the old login phone with it.
 - **E01-REQ-18 — Old number stops:** IF a learner signs in with a replaced phone number, THEN the system shall answer "Sai tên đăng nhập hoặc mật khẩu".
 - **E01-REQ-19 — Phone taken:** IF the new phone number belongs to another account, THEN the learner app shall say the number is already in use.
