@@ -13,7 +13,7 @@ companions:
   - _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/DESIGN.md
   - _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/EXPERIENCE.md
 after: []
-refined: false
+refined: true
 risk: high
 ---
 
@@ -95,6 +95,16 @@ Derived from the [PRD](../../prd-shuoba-v1/prd-shuoba-v1.md) (CAP-1, CAP-2, UJ-1
 - **E01-REQ-39 (OKR-2) — Login event:** WHEN a learner signs in, the learner app shall send `login_succeeded` through `track()` with the account id only (AD-12).
 - **E01-REQ-43 (OKR-1) — Acceptance checklist:** WHEN this epic ends, the acceptance checklist shall mark each BRD required function it delivers as passed or failed.
 - **E01-REQ-40 (OKR-6) — Reset count:** The admin reset audit rows shall let anyone count learners reset per month.
+
+## Story Coverage Matrix
+
+| Story | Chunky Vertical Slice | Requirements Covered | Binding Invariants | OKRs Moved |
+| --- | --- | --- | --- | --- |
+| **1** | Teacher creates course, Lớp and learner; learner logs in, sets password, sees course name | E01-REQ-05, 06, 09, 13, 14, 20, 21, 23, 24, 25, 26, 38, 39, 41 | BR-01, BR-02, BR-02a, BR-03, BR-04, BR-05, BR-06, INV-3 | OKR-2 |
+| **2** | Learner installs the app from a Zalo link; Capacitor test builds | E01-REQ-01, 02, 03, 04 | INV-3 | OKR-2 |
+| **3** | One phone at a time, lockout, learner account screen and phone change | E01-REQ-07, 08, 10, 11, 42, 12, 17, 18, 19, 22 | INV-1, BR-02, BR-03 | OKR-6 |
+| **4** | Teacher manages learners, access dates, resets, locks, anonymization, audit log | E01-REQ-15, 16, 27–35, 37, 40, 43 | BR-05, BR-06, INV-4, BR-13 | OKR-1, OKR-6 |
+| **5** | Super admin manages teacher accounts | E01-REQ-36 | BR-01, INV-3 | OKR-1 |
 
 ## Done when
 

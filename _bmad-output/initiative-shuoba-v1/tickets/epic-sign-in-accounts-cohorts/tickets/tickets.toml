@@ -13,6 +13,7 @@ after = []
 hitl = true
 risk = "high"
 refine = true
+unknown = "Waits on the E01 arch-epic from Winston (tables and auth-login payloads); remove this line when it is final."
 
 [[entry]]
 id = 2

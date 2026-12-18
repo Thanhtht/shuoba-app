@@ -14,7 +14,7 @@ context:
   - _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/mockups/Admin-list.png
   - _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/mockups/Admin-form.png
 after: [1]
-refined: false
+refined: true
 hitl: false
 risk: low
 ---
@@ -61,4 +61,4 @@ Verify: Thành, as super_admin, creates a teacher account, logs in with it in an
 
 ## Notes
 
-- Assumption: A new teacher account also must set a personal password at first login, like learners (BR-04 applied to admins).
+- Decision: 2026-12-18 — A new teacher account also must set a personal password at first login, like learners (BR-04 applied to admins).
