@@ -77,7 +77,6 @@ The admin website reads and writes `courses`, `cohorts`, `enrollments` and the n
 **Shared code** in `packages/shared`: `validateUsername`, `validatePhone`, `validatePassword`, the error code list in `src/errors.ts`, and the event `login_succeeded { account_id }` in `src/analytics/events.ts`.
 
 ## Data schema and migrations
-<!-- open -->
 All tables live in the `public` schema with row-level security on (AD-2). Ids are UUIDs made by the database. Every table except `centers` and `login_attempts` carries `center_id` (AD-17).
 
 ```mermaid
@@ -121,6 +120,63 @@ erDiagram
 
 ## Component and state flows
 <!-- open -->
+**Login (`auth-login`)**, happy and failure paths:
+
+```mermaid
+sequenceDiagram
+  participant App as Learner app or admin website
+  participant EF as auth-login
+  participant DB as Postgres
+  participant Auth as Supabase Auth
+  App->>EF: identifier, password, app
+  EF->>DB: count failed login_attempts for identifier in last 15 min
+  alt 10 or more
+    EF-->>App: LOCKED_OUT, retry_after_seconds
+  end
+  EF->>DB: find account by username or phone
+  EF->>Auth: sign in with internal email + password
+  alt no account or wrong password
+    EF->>DB: insert failed attempt
+    EF-->>App: INVALID_CREDENTIALS (same for both cases)
+  end
+  alt account locked or anonymized
+    EF-->>App: ACCOUNT_LOCKED
+  end
+  alt role does not match app
+    EF->>Auth: end the new session
+    EF-->>App: WRONG_APP
+  end
+  EF->>DB: insert succeeded attempt
+  opt learner
+    EF->>DB: delete oldest auth.sessions above device_limit
+  end
+  EF-->>App: tokens, must_set_password
+  App->>App: track login_succeeded (learner only)
+```
+
+- `ACCOUNT_LOCKED` and `WRONG_APP` are returned only after the password matched, so they do not reveal that an identifier exists.
+- The app routes by `must_set_password`: true opens only S02 (BR-04); false opens S03 or A08.
+
+**Ending a session:** an ended session's next data request fails the `is_session_active()` check. The learner app maps that failure to `SESSION_ENDED` and returns to S01 with the "điện thoại khác" message (E01-REQ-11a). Triggers: newer login above the device limit, password reset, account lock, anonymization, logout.
+
+**Account status:**
+
+```mermaid
+stateDiagram-v2
+  [*] --> must_set_password: admin creates account
+  must_set_password --> active: learner sets personal password
+  active --> must_set_password: admin resets password (sessions end)
+  active --> locked: admin locks (sessions end)
+  must_set_password --> locked: admin locks
+  locked --> active: admin unlocks
+  active --> anonymized: admin anonymizes
+  locked --> anonymized: admin anonymizes
+  anonymized --> [*]
+```
+
+`must_set_password` is the `accounts.must_set_password` flag on an `active` account, shown here as a state for clarity.
+
+**Enrollment access:** an enrollment grants access WHILE `status = active` and today in Vietnam time is on or before `access_end_date`. No job changes rows at expiry; `can_access_course()` computes the result on every request (AD-6). Changing the end date or removing the enrollment takes effect on the next request (E01-REQ-30, E01-REQ-31).
 
 ## AI and probabilistic boundaries
 <!-- settled out: no LLM, RAG or ML component in this epic -->
