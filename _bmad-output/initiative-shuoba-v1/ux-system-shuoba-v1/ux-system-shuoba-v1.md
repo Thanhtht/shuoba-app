@@ -28,7 +28,15 @@ Sources: [PRD](../prd-shuoba-v1/prd-shuoba-v1.md), [architecture spine](../arch-
 | Surface | Form factor | Users | Design posture |
 |---|---|---|---|
 | **Learner app** (`apps/learner`) | PWA on phones, portrait 360–430 px; later wrapped for app stores (AD-13) | Learners: factory workers of many ages, often on low-cost Android phones | Own brand layer from the logo. Feel: **friendly** (Thành, 2026-12-17) |
-| **Admin website** (`apps/admin`) | Web app on computers | Teachers (admin), center owner (super_admin) | Follows the layout style of the "Web administrativa (CMS) 2024" Figma community file by Hector Corona (CC BY 4.0), [reference image](imports/admin-reference-rium-cms-2024.png): left sidebar with grouped navigation, light grey canvas, white content cards, data tables with status pills, one solid primary button (Thành, 2026-12-17) |
+| **Admin website** (`apps/admin`) | Web app on computers | Teachers (admin), center owner (super_admin) | Follows the **style** of the Figma community file "Web administrativa (CMS) 2024" by Hector Corona, CC BY 4.0 ([Thành's copy in Figma](https://www.figma.com/design/KPrgbcHIw6OzZN3ocFXu1t/Web-administrativa---CMS--2024--Community-?node-id=0-1); references: [list page](imports/figma-cms-list-page.png), [empty state](imports/figma-cms-empty-state.png), [form modal](imports/figma-cms-form-modal.png), [cover](imports/admin-reference-rium-cms-2024.png)). **Colors come from the ShuoBa logo, not from the template, and deep red is used sparingly** (Thành, 2026-12-18) |
+
+**Admin style taken from the Figma template** (read from the file on 2026-12-18): white left sidebar with a soft right shadow; brand name, then the signed-in person (avatar, name, role); navigation groups with an outline icon, and sub-items marked by small colored ring dots; light grey canvas; large page title; a full-width white search strip under the title; one solid primary button with a soft colored shadow, and a quiet text filter ("Filter: All") on the right; data table on a white card with light grey header text, thin dividers and no outer border; status pills; an edit icon per row; a centered empty-state message with a primary button; forms in a modal with section headings in two columns; Poppins-like geometric type.
+
+**Deliberate changes from the template:**
+- Template navy and accent blue are replaced by ShuoBa colors. Deep red appears only on the primary button, the active navigation item, links and the modal's thin top line (Thành: not too much deep red).
+- Poppins has no Vietnamese character set, so the admin website uses **Be Vietnam Pro**, a geometric face of the same family look that is designed for Vietnamese.
+- Form fields are boxed instead of underline-only, so empty fields are easy to see; the modal header is white with a thin red top line instead of a solid navy band.
+- Status pills use soft tinted backgrounds with dark text, and table header text is darkened, so every label passes contrast.
 
 Settled foundations (Thành, 2026-12-17):
 - **Light mode only** in v1. Dark mode is deferred.
