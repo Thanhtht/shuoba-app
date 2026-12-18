@@ -90,6 +90,6 @@ Verify: On the preview sites, Thành creates a Lớp and a learner as a teacher,
 
 ## Notes
 
-- Waits on the E01 `arch-epic` (Winston) because: table columns and the `auth-login` / `admin-create-account` payloads are settled there; add it to `context` when final.
+- Unknown: Waits on the E01 `arch-epic` (Winston), because table columns and the `auth-login` / `admin-create-account` payloads are settled there; add it to `context` when final.
 - Decision: 2026-12-18 — S02, A08 and the course-name form are built from EXPERIENCE.md without mockups (ux-system Artifacts and handoffs).
 - High risk because every later story builds on this schema and login; extra check: the database tests above run in CI on every pull request.
