@@ -43,3 +43,36 @@ Left sidebar, grouped as in the admin template. After login every admin lands on
 - **Modals:** create and edit forms open as a centered modal over the current page (template style). At most one modal plus one confirmation dialog on top of it.
 - **Breakpoints:** designed for 1280–1440 px wide. Below about 1024 px the sidebar collapses to icons; below about 800 px it stacks above the content. Tables scroll sideways inside their card.
 - **Roles:** admin sees every item except Tài khoản quản trị; super_admin sees all.
+
+## Component patterns
+
+Behavior of shared components. Visual specs are in [DESIGN.md#components](DESIGN.md#components).
+
+- **Primary button:** one per screen, full width in the learner app, at the bottom of the content. WHILE an action is running, the button shows a small spinner and ignores further taps.
+- **Lesson path row:** done rows open the lesson for review; the current row opens the lesson; **locked rows can be tapped** and show a short hint "Học xong Bài {n} để mở bài này" (Thành, 2026-12-18; replaces the BRD's "cannot be tapped"). The server still refuses locked content (BR-14).
+- **Course switcher sheet:** opens from the course name with a down arrow; lists enrollments; closes by tapping outside, swiping down or choosing a course.
+- **Step chips:** the active step is red; finished steps show a green check on a yellow tint; chips scroll sideways when they do not fit.
+- **Video player:** own controls (play or pause, seek bar, time, full screen); full screen fills the page and asks the learner to rotate the phone; no download, picture-in-picture or casting; the username watermark stays visible in every mode (INV-2, AD-7). The player remembers the position and resumes from it.
+- **Word card and audio button:** tapping the audio button or the card plays the pronunciation once; tapping again replays from the start; the playing card gets a yellow tint and red border.
+- **Answer option:** one choice per question; after submission each chosen or correct option shows ✓ Đúng or ✗ Sai with color (BR-09: correct answers appear only after submission).
+- **Pass celebration (S09):** WHEN a quiz score reaches 80% or more, the app shows a full-screen celebration with the text **"Chúc mừng bạn đã vượt qua bài kiểm tra! Bài học tiếp theo đã sẵn sàng"** (Thành's wording, 2026-12-18), the score, a short confetti animation of about 1.5 seconds in brand red and yellow, **no sound**, and the buttons "Học bài tiếp theo" (primary) and "Xem lại bài làm". WHILE the phone's reduce-motion setting is on, the app shows the screen without the animation.
+- **Admin table:** rows open the detail page; the edit icon opens the edit modal; filters sit top right as quiet text links ("Lớp: Tất cả").
+- **Admin modal:** title, close button, sections with headings, two-column boxed fields, buttons bottom right (secondary "Huỷ", primary action). Pressing Escape or "Huỷ" with unsaved changes asks for confirmation.
+- **Confirmation dialog:** small modal with a plain question, the consequence in one sentence, "Huỷ" and a red action button named by its verb ("Ẩn khoá học", "Cấp lại mật khẩu").
+- **Toast:** short confirmation at the bottom (learner app) or top right (admin), disappears after 4 seconds.
+
+## State patterns
+
+| State | Learner app | Admin website |
+|---|---|---|
+| **Loading** | Grey placeholder shapes in the layout of the content; no full-screen spinner | Same, inside the card or table |
+| **Empty** | No enrollment: "Bạn chưa có khoá học nào. Hãy liên hệ giáo viên." Lesson without vocabulary or notes: the step chip is hidden | Large centered sentence with a primary button, as in the template ("Chưa có lớp nào. Tạo lớp đầu tiên") |
+| **Offline** | A thin bar under the header: "Mất kết nối mạng. Kiểm tra wifi hoặc 4G." The app shell opens from cache; videos show "Thử lại" | Same bar; saving is disabled until the connection returns |
+| **Error** | Video fails: "Không phát được video." with "Thử lại". Other failures: toast with the mapped message for the error code | Inline field errors under the field; page errors in a red-tinted box with the next step |
+| **Session ended** (newer login on another device, INV-1) | Back to S01 with "Tài khoản vừa đăng nhập trên điện thoại khác. Hãy đăng nhập lại nếu đây là điện thoại của bạn." | Admin session older than 7 days idle: back to login with "Phiên đăng nhập đã hết hạn." |
+| **Must set password** (BR-04) | Only S02 is reachable | — |
+| **Access ending soon** (resolves PRD OQ-6) | From 7 days before the access end date, a yellow bar on the course path: "Khoá học hết hạn ngày {date}. Hãy báo giáo viên nếu cần gia hạn." (Thành, 2026-12-18) | Cohort overview marks learners whose access ends within 7 days |
+| **Access expired** (INV-4) | The course shows greyed in the switcher with "Hết hạn"; opening it shows "Khoá học đã hết hạn ngày {date}. Hãy liên hệ giáo viên để gia hạn." | Status pill "Hết hạn" |
+| **Locked lesson** | Hint on tap (see Component patterns) | Admins see every lesson (BR-14) |
+| **Audio pending** (AD-8) | Audio button disabled with "Đang tạo âm thanh" | Word row shows "Đang tạo âm thanh" until the file exists |
+| **Permission** | — | Items for super_admin only are hidden from admins, not shown disabled |

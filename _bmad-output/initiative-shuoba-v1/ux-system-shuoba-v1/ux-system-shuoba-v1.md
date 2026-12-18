@@ -69,8 +69,13 @@ Full map in [EXPERIENCE.md#information-architecture](EXPERIENCE.md#information-a
 - New screen ids continue the BRD numbering: S12 word review, S13 lesson notes, A08 cohort list, A09 cohort overview, A10 analytics, A11 admin accounts.
 
 ## Component and state patterns
-<!-- open -->
-<!-- Capture shared component anatomy/tokens (`DESIGN.md#components`), behavioral component rules (`EXPERIENCE.md#component-patterns`), and global empty, loading, error, offline, focus, and permission states (`EXPERIENCE.md#state-patterns`). -->
+Component anatomy and tokens: [DESIGN.md#components](DESIGN.md#components). Behavior: [EXPERIENCE.md#component-patterns](EXPERIENCE.md#component-patterns) and [EXPERIENCE.md#state-patterns](EXPERIENCE.md#state-patterns). Thành's decisions on 2026-12-18:
+
+- **Locked lessons can be tapped** and show "Học xong Bài {n} để mở bài này" (changes the BRD's "cannot be tapped"; the server still blocks the content).
+- **Access-ending warning** 7 days before the access end date, on the learner's course path (closes PRD OQ-6).
+- **Pass celebration** after a quiz score of 80% or more: text "Chúc mừng bạn đã vượt qua bài kiểm tra! Bài học tiếp theo đã sẵn sàng", a short confetti effect, no sound.
+
+Loading, empty, offline, error, session-ended, expired, audio-pending and permission states follow the table in EXPERIENCE.md, proposed by Sally and shown to Thành without objection.
 
 ## Interaction and accessibility
 <!-- open -->
