@@ -1,0 +1,39 @@
+@import 'tailwindcss';
+@import '@fontsource/be-vietnam-pro/vietnamese-400.css';
+@import '@fontsource/be-vietnam-pro/vietnamese-500.css';
+@import '@fontsource/be-vietnam-pro/vietnamese-600.css';
+@import '@fontsource/be-vietnam-pro/latin-400.css';
+@import '@fontsource/be-vietnam-pro/latin-500.css';
+@import '@fontsource/be-vietnam-pro/latin-600.css';
+
+/* Tokens from DESIGN.md (admin website). */
+@theme {
+  --font-sans: 'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif;
+  --color-brand-red: #c8161d;
+  --color-tint-red: #fdecec;
+  --color-surface: #ffffff;
+  --color-admin-canvas: #f5f6f8;
+  --color-admin-ink: #192a3e;
+  --color-admin-ink-table: #323c47;
+  --color-admin-ink-secondary: #707683;
+  --color-admin-ink-table-head: #68778d;
+  --color-admin-divider: #ebeff2;
+  --color-admin-field-border: #d5d9e0;
+  --color-status-ok-bg: #e3f8ec;
+  --color-status-ok-ink: #17773f;
+  --color-status-warn-bg: #fff1da;
+  --color-status-warn-ink: #8a4b00;
+  --color-status-muted-bg: #f0f1f3;
+  --color-status-muted-ink: #5a6270;
+  --color-error-tint: #fbeceb;
+  --color-error-ink: #a8261f;
+}
+
+body {
+  margin: 0;
+  background: var(--color-admin-canvas);
+  color: var(--color-admin-ink);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+}
