@@ -3,7 +3,7 @@ title: 'A teacher enrolls a learner who then logs in and sees the course'
 type: feature
 ticket: 'story-a-teacher-enrolls-a-learner-who-logs-in'
 created: '2026-12-18'
-status: draft
+status: in-progress
 baseline_revision: '72942384d214a771ef93b9263be72d8ba5949044'
 route: full
 route_source: auto
@@ -56,6 +56,8 @@ context:
 | BR-05 | Read accounts as admin | Any admin query | No password or hash column | Not exposed |
 | E01-REQ-39 | Learner login event | Successful learner login | One `login_succeeded` with account id only | No error expected |
 
+**Decisions (Thành, 2026-12-18):** Build now without waiting for Dũng's mockup review (UX-OQ-5). Deliver in 3 pull requests in this order, each reviewed by Thành: PR 1 = workspace, CI, migrations, seed, pgTAP tests, `packages/shared`, the three Edge Functions; PR 2 = `apps/admin`; PR 3 = `apps/learner`, Playwright path, `docs/operations.md`, `netlify.toml`. The cloud container has no Docker: database tests run in GitHub Actions; the dev Supabase host is allowed, keys are never put in chat or the repo.
+
 </frozen-after-approval>
 
 ## Code Map
@@ -104,9 +106,3 @@ context:
 
 **Manual checks (if no CLI):**
 - On the Netlify preview sites, Thành creates a Lớp and a learner as a teacher, logs in on a phone with the learner's phone number and one-time password, sets a new password, and sees the course name.
-
-## Open Questions
-
-1. **Mockup review (UX-OQ-5):** The epic says Dũng's review of the mockups is needed before build starts, and it is still open. Options: (a) build now and change screens later if Dũng asks, (b) wait for Dũng. Recommend (a): login and admin forms are easy to restyle, the database and login logic do not depend on it.
-2. **Where this can be tested:** The cloud container has no Docker, so `supabase test db` and a local Supabase cannot run here, and the shuoba-dev project is not reachable from it. Options: (a) I write all code and tests now, run unit tests and plain-Postgres checks here, and the database tests plus the end-to-end run happen in GitHub Actions and on Thành's Supabase/Netlify; (b) first allow the Supabase address in this environment so I can test against shuoba-dev. Recommend (a) plus (b) if Thành is happy to share the project keys later through the secure settings page, never in chat.
-3. **PR size:** This story is large. Options: (a) one pull request per layer in the plan's task order (backend first, then admin site, then learner app), each reviewed by Thành in plain words; (b) one big pull request at the end. Recommend (a).

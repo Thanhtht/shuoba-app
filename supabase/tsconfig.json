@@ -1,0 +1,6 @@
+{
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": { "types": ["node"] },
+  "include": ["functions/**/*.ts", "seed/**/*.ts"],
+  "exclude": ["functions/**/index.ts", "functions/_shared/supabase.ts"]
+}

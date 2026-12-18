@@ -1,0 +1,21 @@
+{
+  "name": "@shuoba/supabase",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "lint": "tsc --noEmit -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run",
+    "seed": "node seed/create-center.ts"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "~2.120.1"
+  },
+  "devDependencies": {
+    "@shuoba/shared": "workspace:*",
+    "@types/node": "^22.0.0",
+    "typescript": "~7.1.2",
+    "vitest": "~5.1.2"
+  }
+}
