@@ -76,3 +76,31 @@ Behavior of shared components. Visual specs are in [DESIGN.md#components](DESIGN
 | **Locked lesson** | Hint on tap (see Component patterns) | Admins see every lesson (BR-14) |
 | **Audio pending** (AD-8) | Audio button disabled with "Đang tạo âm thanh" | Word row shows "Đang tạo âm thanh" until the file exists |
 | **Permission** | — | Items for super_admin only are hidden from admins, not shown disabled |
+
+## Interaction rules
+
+- **Taps, not gestures:** every action has a visible button. Swipes (closing a sheet, scrolling chips) are shortcuts only, never the only way.
+- **No autoplay sound:** audio plays only when the learner taps; videos start only on tap.
+- **Resume:** the app reopens on the last course; videos resume from the last position; an unfinished quiz keeps its chosen answers while the learner stays in the lesson.
+- **Quiz, one question per screen** (Thành, 2026-12-18): the header shows "Câu {n}/{total}". Each screen has the answer options, a primary "Câu tiếp theo" button (active after choosing) and a secondary **"Trả lời sau"** button that skips to the next question. After the last question the app returns to the first unanswered one. WHEN every question has an answer, the app shows a review list of all questions with the chosen answers; the learner can tap a question to change it, then taps **"Nộp bài"**. The learner cannot submit while any question is unanswered (HV-09).
+- **After submission:** the result shows the score, then each question with ✓ Đúng or ✗ Sai and the correct answer. A score of 80% or more shows the pass celebration first; a lower score shows "Bạn đạt {score}%. Cần 80% để qua bài. Xem lại video và từ vựng rồi làm lại nhé." with "Làm lại" and "Xem lại bài học". Retakes are unlimited.
+- **Touch targets:** at least 44 × 44 px in the learner app (BRD); primary buttons 52 px high.
+- **Destructive or lasting admin actions** (hide, close, reset password, change access date, change device limit) always ask for confirmation (BR-13).
+- **Admin forms** validate when a field loses focus and again on save; the first invalid field gets focus.
+
+## Voice and microcopy
+
+- **Learner app:** address the learner as **"bạn"** (Thành, 2026-12-18). Short, warm, everyday Vietnamese; one idea per sentence; no technical words ("Mất kết nối mạng", never "Lỗi network"). Error messages say what happened and what to do next. Buttons are verbs: "Học tiếp", "Tiếp tục", "Nộp bài", "Làm lại".
+- **Admin website:** neutral and precise; buttons name the result ("Tạo tài khoản", "Xuất Excel", "Cấp lại mật khẩu").
+- **Names:** a learner group is called **"Lớp"** in every screen and export (Thành, 2026-12-18, provisional; the data noun stays Cohort). Course = "Khoá học", lesson = "Bài", lecture video = "Bài giảng", situation video = "Tình huống", vocabulary = "Từ vựng", lesson notes = "Ghi chú", quiz = "Kiểm tra".
+- All text lives in the `vi` message file (arch-spine conventions); no text is written inside screens.
+
+## Accessibility floor
+
+No formal WCAG target (Thành, 2026-12-17). The floor every screen meets:
+- Body text at least 16 px in the learner app; Chinese at least 38 px on word cards and 30 px in quiz questions.
+- Text contrast at least 4.5:1 (all DESIGN.md text pairs measured).
+- Color is never the only signal: right and wrong, done and locked, statuses all carry an icon or a word.
+- Icons in the tab bar carry text labels.
+- WHILE the phone's reduce-motion setting is on, the app skips the confetti and other animations.
+- Real buttons and links in markup, so screen readers and keyboards work on the admin website.

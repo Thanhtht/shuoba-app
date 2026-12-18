@@ -78,8 +78,13 @@ Component anatomy and tokens: [DESIGN.md#components](DESIGN.md#components). Beha
 Loading, empty, offline, error, session-ended, expired, audio-pending and permission states follow the table in EXPERIENCE.md, proposed by Sally and shown to Thành without objection.
 
 ## Interaction and accessibility
-<!-- open -->
-<!-- Lock shared interaction primitives, banned anti-patterns, voice/microcopy posture, and baseline legibility — adding formal accessibility rules (`EXPERIENCE.md#accessibility-floor` — WCAG targets, ARIA traversal, reduced motion) only when opted in or required by stakes. -->
+Rules: [EXPERIENCE.md#interaction-rules](EXPERIENCE.md#interaction-rules), [EXPERIENCE.md#voice-and-microcopy](EXPERIENCE.md#voice-and-microcopy), [EXPERIENCE.md#accessibility-floor](EXPERIENCE.md#accessibility-floor). Thành's decisions on 2026-12-18:
+
+- The learner app calls the learner **"bạn"**, in short, warm, non-technical Vietnamese.
+- **Quiz:** one question per screen, a **"Trả lời sau"** button to skip ahead, a return to unanswered questions after the last one, then a review list and "Nộp bài".
+- The admin website calls a learner group **"Lớp"** for now.
+
+Proposed by Sally and kept: no autoplay sound, no gesture-only actions, resume where the learner stopped, 44 px touch targets, confirmation before lasting admin actions, color never the only signal, reduced motion respected. No formal WCAG target.
 
 ## Key system flows
 <!-- open -->
