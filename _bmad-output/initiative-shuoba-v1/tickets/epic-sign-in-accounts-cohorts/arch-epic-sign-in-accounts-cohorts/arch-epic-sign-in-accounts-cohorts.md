@@ -234,7 +234,6 @@ The arch spine [Stack](../../../arch-spine-shuoba-v1/arch-spine-shuoba-v1.md#sta
 | GitHub Actions macOS runner | GitHub-hosted | Builds the iOS proof build; no own Mac and no Apple Developer account needed for an unsigned simulator build (Thành, 2026-12-18) |
 
 ## Spine impact and deferred
-<!-- open -->
 **Spine impact:** none to the arch spine decisions. The spine [Contract index](../../../arch-spine-shuoba-v1/arch-spine-shuoba-v1.md#contract-index) row "Edge Function inputs and outputs" already points to each epic's `arch-epic` folder; this document fills it for E01. Error codes in this document start `packages/shared/src/errors.ts`.
 
 **Epic ticket impact:** E01-REQ-36 gains reset of admin passwords by `super_admin` (AD-19). E01-REQ-10 and E01-REQ-12 gain "account lock" as a session-ending trigger. Sofia updates the epic ticket.
@@ -249,3 +248,6 @@ The arch spine [Stack](../../../arch-spine-shuoba-v1/arch-spine-shuoba-v1.md#sta
 
 ## Open questions
 <!-- open -->
+- **TQ-1 — `refreshed_at` column:** Does `auth.sessions` in the live Supabase project keep `refreshed_at` for the 7-day admin idle check (AD-5)? Owner: builder of story 1. IF the column is missing, THEN `is_session_active()` uses the session's `updated_at`.
+- **Inherited UX-OQ-4 — Web address** for Zalo links and the install guide. Owner: Thành. Needed before the first deploy.
+- **Inherited UX-OQ-5 — Client review of the mockups.** Owner: Thành with Dũng. Needed before build starts.
