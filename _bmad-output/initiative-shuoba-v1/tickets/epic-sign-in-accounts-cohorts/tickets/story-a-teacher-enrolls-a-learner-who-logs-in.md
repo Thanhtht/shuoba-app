@@ -7,6 +7,7 @@ covers: [E01-REQ-05, E01-REQ-06, E01-REQ-09, E01-REQ-13, E01-REQ-14, E01-REQ-20,
 okrs: [OKR-2]
 invariants: [BR-01, BR-02, BR-02a, BR-03, BR-04, BR-05, BR-06, INV-3]
 context:
+  - _bmad-output/initiative-shuoba-v1/tickets/epic-sign-in-accounts-cohorts/arch-epic-sign-in-accounts-cohorts/arch-epic-sign-in-accounts-cohorts.md
   - _bmad-output/initiative-shuoba-v1/tickets/epic-sign-in-accounts-cohorts/epic-sign-in-accounts-cohorts.md
   - _bmad-output/initiative-shuoba-v1/arch-spine-shuoba-v1/arch-spine-shuoba-v1.md
   - _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/DESIGN.md
@@ -83,6 +84,7 @@ Verify: On the preview sites, Thành creates a Lớp and a learner as a teacher,
 ## References
 
 - parent — _bmad-output/initiative-shuoba-v1/tickets/epic-sign-in-accounts-cohorts/epic-sign-in-accounts-cohorts.md, section Requirements
+- architecture — _bmad-output/initiative-shuoba-v1/tickets/epic-sign-in-accounts-cohorts/arch-epic-sign-in-accounts-cohorts/arch-epic-sign-in-accounts-cohorts.md
 - architecture — _bmad-output/initiative-shuoba-v1/arch-spine-shuoba-v1/arch-spine-shuoba-v1.md (AD-1, AD-2, AD-3, AD-4, AD-6, AD-12, AD-14, AD-15, AD-16, AD-17), sections Consistency conventions, Stack, Structural seed and operations
 - design — _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/DESIGN.md
 - design — _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/EXPERIENCE.md#information-architecture, #state-patterns, #key-flows
@@ -90,6 +92,6 @@ Verify: On the preview sites, Thành creates a Lớp and a learner as a teacher,
 
 ## Notes
 
-- Unknown: Waits on the E01 `arch-epic` (Winston), because table columns and the `auth-login` / `admin-create-account` payloads are settled there; add it to `context` when final.
+- Decision: 2026-12-18 — Table columns and the `auth-login` / `admin-create-account` payloads follow the E01 arch-epic (Winston, PR #9).
 - Decision: 2026-12-18 — S02, A08 and the course-name form are built from EXPERIENCE.md without mockups (ux-system Artifacts and handoffs).
 - High risk because every later story builds on this schema and login; extra check: the database tests above run in CI on every pull request.

@@ -58,7 +58,7 @@ Derived from the [PRD](../../prd-shuoba-v1/prd-shuoba-v1.md) (CAP-1, CAP-2, UJ-1
 - **E01-REQ-10 — One active device:** WHEN a learner logs in, the system shall end the account's oldest sessions above its device limit (INV-1).
 - **E01-REQ-11 — Session ended:** IF a learner's session has ended, THEN the system shall refuse its data requests at once.
 - **E01-REQ-42 — Session ended message:** IF the system refuses an ended session, THEN the learner app shall return to S01 with the "điện thoại khác" message.
-- **E01-REQ-12 — Learner session length:** The system shall keep a learner session until logout, a newer login above the device limit, or a password reset.
+- **E01-REQ-12 — Learner session length:** The system shall keep a learner session until logout, a newer login above the device limit, a password reset or an account lock.
 
 **Learner sees courses and account**
 - **E01-REQ-13 — Enrolled course names:** WHEN a learner signs in, the learner app shall show each enrollment's course name, cohort and access end date (S03, S04 header).
@@ -88,6 +88,9 @@ Derived from the [PRD](../../prd-shuoba-v1/prd-shuoba-v1.md) (CAP-1, CAP-2, UJ-1
 - **E01-REQ-34 — Close instead of delete:** WHEN an admin confirms hiding a cohort or locking an account, the system shall keep its records and stop its use (BR-13).
 - **E01-REQ-35 — Anonymize on request:** WHEN an admin confirms an account deletion, the system shall erase name, phone and login and keep learning records under an anonymous label (AD-18).
 - **E01-REQ-36 — Teacher accounts:** WHERE the signed-in role is super_admin, the admin website shall let the user create, lock and unlock admin accounts of the center (A11).
+- **E01-REQ-44 — Reset teacher password:** WHEN a super_admin confirms a password reset for an admin account, the system shall issue a new one-time password shown once.
+- **E01-REQ-45 — Lock ends sessions:** WHEN an admin confirms locking a learner account, the system shall end its sessions at once.
+- **E01-REQ-46 — Locked message:** IF a locked account's session is refused or it signs in, THEN the learner app shall show "Tài khoản đã bị tạm khoá. Hãy liên hệ giáo viên."
 - **E01-REQ-37 — Audit log:** WHEN an admin creates an account, resets a password, or changes a device limit, access date or status, the system shall log the admin and action.
 - **E01-REQ-38 — Center separation:** The system shall show and change only records of the signed-in account's center (AD-17).
 
@@ -103,8 +106,8 @@ Derived from the [PRD](../../prd-shuoba-v1/prd-shuoba-v1.md) (CAP-1, CAP-2, UJ-1
 | **1** | Teacher creates course, Lớp and learner; learner logs in, sets password, sees course name | E01-REQ-05, 06, 09, 13, 14, 20, 21, 23, 24, 25, 26, 38, 39, 41 | BR-01, BR-02, BR-02a, BR-03, BR-04, BR-05, BR-06, INV-3 | OKR-2 |
 | **2** | Learner installs the app from a Zalo link; Capacitor test builds | E01-REQ-01, 02, 03, 04 | INV-3 | OKR-2 |
 | **3** | One phone at a time, lockout, learner account screen and phone change | E01-REQ-07, 08, 10, 11, 42, 12, 17, 18, 19, 22 | INV-1, BR-02, BR-03 | OKR-6 |
-| **4** | Teacher manages learners, access dates, resets, locks, anonymization, audit log | E01-REQ-15, 16, 27–35, 37, 40, 43 | BR-05, BR-06, INV-4, BR-13 | OKR-1, OKR-6 |
-| **5** | Super admin manages teacher accounts | E01-REQ-36 | BR-01, INV-3 | OKR-1 |
+| **4** | Teacher manages learners, access dates, resets, locks, anonymization, audit log | E01-REQ-15, 16, 27–35, 37, 40, 43, 45, 46 | BR-05, BR-06, INV-4, BR-13 | OKR-1, OKR-6 |
+| **5** | Super admin manages teacher accounts | E01-REQ-36, 44 | BR-01, INV-3 | OKR-1 |
 
 ## Done when
 
@@ -129,6 +132,7 @@ Derived from the [PRD](../../prd-shuoba-v1/prd-shuoba-v1.md) (CAP-1, CAP-2, UJ-1
 
 ## Notes
 
+- Decision: 2026-12-18 — Account lock ends a learner's sessions at once with its own message, and a super_admin resets admin passwords like learner resets (Thành, during the E01 arch-epic with Winston).
 - Decision: 2026-12-18 — This epic lets admins create a course with a name only so cohorts can exist; epic-course-content adds lessons and content (Thành).
 - Decision: 2026-12-18 — Thành chose an `arch-epic` for this epic with Winston in a separate thread before build (tables, `auth-login` and account Edge Function payloads); no `ux-epic` needed because the ux-system covers these screens.
 - Open question: Client review of the mockups (UX-OQ-5) — owner Thành with Dũng; needed before build starts.

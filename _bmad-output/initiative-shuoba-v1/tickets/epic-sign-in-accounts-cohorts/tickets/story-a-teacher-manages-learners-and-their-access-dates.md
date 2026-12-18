@@ -3,7 +3,7 @@ id: 4
 type: story
 title: "A teacher manages learners and their access dates"
 parent: epic-sign-in-accounts-cohorts
-covers: [E01-REQ-15, E01-REQ-16, E01-REQ-27, E01-REQ-28, E01-REQ-29, E01-REQ-30, E01-REQ-31, E01-REQ-32, E01-REQ-33, E01-REQ-34, E01-REQ-35, E01-REQ-37, E01-REQ-40, E01-REQ-43]
+covers: [E01-REQ-15, E01-REQ-16, E01-REQ-27, E01-REQ-28, E01-REQ-29, E01-REQ-30, E01-REQ-31, E01-REQ-32, E01-REQ-33, E01-REQ-34, E01-REQ-35, E01-REQ-37, E01-REQ-40, E01-REQ-43, E01-REQ-45, E01-REQ-46]
 okrs: [OKR-1, OKR-6]
 invariants: [BR-05, BR-06, INV-4, BR-13]
 context:
@@ -46,6 +46,8 @@ Teachers run their learners from the admin website without help: find a learner,
 - **E01-REQ-32 — Reset ends sessions:** WHEN the system resets a password, the system shall end every session of that learner.
 - **E01-REQ-33 — Change device limit:** WHEN a teacher confirms a new device limit, the system shall apply it from the learner's next login.
 - **E01-REQ-34 — Lock account:** WHEN a teacher confirms locking a learner account, the system shall refuse its logins and keep its records.
+- **E01-REQ-45 — Lock ends sessions:** WHEN a teacher confirms locking a learner account, the system shall end its sessions at once.
+- **E01-REQ-46 — Locked message:** IF a locked account's session is refused or it signs in, THEN the learner app shall show "Tài khoản đã bị tạm khoá. Hãy liên hệ giáo viên."
 - **E01-REQ-34 — Hide Lớp:** WHEN a teacher confirms hiding a Lớp, the system shall remove it from the default Lớp list and keep its records.
 - **E01-REQ-34 — No delete:** IF a course, Lớp or learner has learning records, THEN the system shall refuse to delete it (BR-13).
 - **E01-REQ-35 — Anonymize on request:** WHEN a teacher confirms an account deletion, the system shall erase name, phone, login and password and keep learning records under an anonymous label.
@@ -71,7 +73,7 @@ Teachers run their learners from the admin website without help: find a learner,
 | E01-REQ-15 | Access end date was yesterday (UTC+7); today 00:01 UTC+7 | Course greyed "Hết hạn"; content refused | Database test with fixed date |
 | E01-REQ-16 | Access ends in 7 days; in 8 days | Bar shows; bar does not show | Automated test |
 | E01-REQ-32 | Teacher resets Lan's password | New one-time password shown once; Lan's phone returns to S01; next login asks for a new password | Automated test |
-| E01-REQ-34 | Teacher locks an account; tries to delete a Lớp with learners | Locked account cannot log in; delete refused, hide offered | Automated test |
+| E01-REQ-34, 45, 46 | Teacher locks Lan while she studies; tries to delete a Lớp with learners | Lan's phone shows the locked message at once and she cannot log in; delete refused, hide offered | Automated test |
 | E01-REQ-35 | Teacher anonymizes Minh | Name, phone, login gone; his enrollment and records remain under an anonymous label | Database test |
 | E01-REQ-37, E01-REQ-40 | Three resets this month | Audit log holds three rows naming the teacher; the monthly count query returns 3 | Database test |
 

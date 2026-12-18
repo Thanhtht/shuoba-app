@@ -13,7 +13,6 @@ after = []
 hitl = true
 risk = "high"
 refine = true
-unknown = "Waits on the E01 arch-epic from Winston (tables and auth-login payloads); remove this line when it is final."
 
 [[entry]]
 id = 2
@@ -49,7 +48,7 @@ type = "story"
 title = "A teacher manages learners and their access dates"
 description = "A teacher finds learners, adds them to more Lớp, extends or ends access, resets passwords, changes device limits, locks or anonymizes accounts, and every such action is logged; the learner app shows expired and ending-soon courses."
 verify = "A teacher extends one learner's access and removes another's enrollment; the first sees the new date, the second loses the course at once; a reset password forces a new password and appears in the audit log."
-covers = ["E01-REQ-15", "E01-REQ-16", "E01-REQ-27", "E01-REQ-28", "E01-REQ-29", "E01-REQ-30", "E01-REQ-31", "E01-REQ-32", "E01-REQ-33", "E01-REQ-34", "E01-REQ-35", "E01-REQ-37", "E01-REQ-40", "E01-REQ-43"]
+covers = ["E01-REQ-15", "E01-REQ-16", "E01-REQ-27", "E01-REQ-28", "E01-REQ-29", "E01-REQ-30", "E01-REQ-31", "E01-REQ-32", "E01-REQ-33", "E01-REQ-34", "E01-REQ-35", "E01-REQ-37", "E01-REQ-40", "E01-REQ-43", "E01-REQ-45", "E01-REQ-46"]
 okrs = ["OKR-1", "OKR-6"]
 invariants = ["BR-05", "BR-06", "INV-4", "BR-13"]
 after = [1]
@@ -63,7 +62,7 @@ type = "story"
 title = "The center owner manages teacher accounts"
 description = "A super_admin creates, locks and unlocks teacher accounts in Tài khoản quản trị, which teachers cannot see."
 verify = "A super_admin creates a teacher account that can log in, locks it so it cannot, and a teacher account never sees the menu item."
-covers = ["E01-REQ-36"]
+covers = ["E01-REQ-36", "E01-REQ-44"]
 okrs = ["OKR-1"]
 invariants = ["BR-01", "INV-3"]
 after = [1]
