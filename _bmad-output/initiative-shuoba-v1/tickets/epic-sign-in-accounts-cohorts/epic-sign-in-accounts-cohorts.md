@@ -39,6 +39,61 @@ An admin enrolls a learner in a cohort, and the learner logs in on a phone with 
 
 Inherited from the [initiative Invariants](../../initiative-shuoba-v1.md#invariants): BR-01, BR-02, BR-02a, INV-1, BR-03, BR-04, BR-05, BR-06, INV-4, BR-13, INV-3. Architecture decisions in the [arch spine](../../arch-spine-shuoba-v1/arch-spine-shuoba-v1.md#invariants-and-decisions) also bind this epic.
 
+## Requirements
+
+Derived from the [PRD](../../prd-shuoba-v1/prd-shuoba-v1.md) (CAP-1, CAP-2, UJ-1, UJ-4, UJ-6), the [arch spine](../../arch-spine-shuoba-v1/arch-spine-shuoba-v1.md) (AD-4, AD-5, AD-6, AD-14, AD-17, AD-18, Audit) and [EXPERIENCE.md](../../ux-system-shuoba-v1/EXPERIENCE.md) (Key flows, State patterns).
+
+**Getting the app**
+- **E01-REQ-01 — Open in browser:** WHEN the learner app opens inside Zalo or another in-app browser, the learner app shall show S14 with steps to open Chrome or Safari.
+- **E01-REQ-02 — Install guide first:** WHEN the learner app opens in a browser where it is not installed, the learner app shall show S11 before login with a skip link.
+- **E01-REQ-03 — Android install:** WHERE the browser offers an install prompt, S11 shall show one "Cài ứng dụng" button that opens that prompt.
+- **E01-REQ-04 — iPhone install:** WHERE the browser offers no install prompt, S11 shall show the illustrated manual install steps for that phone.
+
+**Learner sign-in**
+- **E01-REQ-05 — Login by username or phone:** WHEN a learner submits a username or phone number with the matching password, the system shall sign the learner in.
+- **E01-REQ-06 — One failure message:** IF the identifier or password is wrong, THEN the system shall show "Sai tên đăng nhập hoặc mật khẩu" without saying which part failed.
+- **E01-REQ-07 — Temporary lockout:** IF an identifier has 10 failed logins within 15 minutes, THEN the system shall refuse that identifier for 15 minutes and show the wait time.
+- **E01-REQ-08 — Forgot password:** WHEN a learner taps "Quên mật khẩu?", the learner app shall show "Hãy liên hệ giáo viên để được cấp lại mật khẩu."
+- **E01-REQ-09 — Set personal password:** WHILE an account has a new or reset password, the learner app shall show only S02 (BR-03, BR-04).
+- **E01-REQ-10 — One active device:** WHEN a learner logs in, the system shall end the account's oldest sessions above its device limit (INV-1).
+- **E01-REQ-11 — Session ended:** IF a learner's session has ended, THEN the system shall refuse its data requests at once.
+- **E01-REQ-11a — Session ended message:** IF the system refuses an ended session, THEN the learner app shall return to S01 with the "điện thoại khác" message.
+- **E01-REQ-12 — Learner session length:** The system shall keep a learner session until logout, a newer login above the device limit, or a password reset.
+
+**Learner sees courses and account**
+- **E01-REQ-13 — Enrolled course names:** WHEN a learner signs in, the learner app shall show each enrollment's course name, cohort and access end date (S03, S04 header).
+- **E01-REQ-14 — No enrollment:** IF a learner has no enrollment, THEN the learner app shall show "Bạn chưa có khoá học nào. Hãy liên hệ giáo viên."
+- **E01-REQ-15 — Expired enrollment:** IF an enrollment's access end date has passed, THEN the learner app shall show that course greyed with "Hết hạn" and closed (INV-4).
+- **E01-REQ-16 — Access ending soon:** WHILE an access end date is 7 days away or less, the learner app shall show the expiry reminder bar on that course.
+- **E01-REQ-17 — Account screen:** The learner app shall show S10 with full name, username, phone number, change password, install guide and log out.
+- **E01-REQ-18 — Change phone number:** WHEN a learner saves a new valid, unused phone number, the system shall replace the old login phone with it.
+- **E01-REQ-19 — Phone taken:** IF the new phone number belongs to another account, THEN the system shall refuse the change and say the number is in use.
+
+**Admin website**
+- **E01-REQ-20 — Admin login:** WHEN an admin or super_admin submits username and password, the admin website shall sign them in and open the Lớp list (A08).
+- **E01-REQ-21 — Learners stay out:** IF a learner account signs in to the admin website, THEN the system shall refuse access (INV-3).
+- **E01-REQ-22 — Admin idle limit:** IF an admin session has not been refreshed for 7 days, THEN the system shall end it and show "Phiên đăng nhập đã hết hạn."
+- **E01-REQ-23 — Create cohort:** WHEN an admin saves a cohort with name, course and end date, the system shall create the cohort in the admin's center.
+- **E01-REQ-24 — Create learner account:** WHEN an admin saves full name, username, phone number and cohort, the system shall create the account with an enrollment ending on the cohort end date.
+- **E01-REQ-25 — One-time password shown once:** WHEN the system creates or resets a learner account, the admin website shall show the one-time password and login details once for copying.
+- **E01-REQ-26 — Invalid or taken login names:** IF a username or phone number breaks BR-02 or BR-02a or is taken, THEN the admin website shall refuse the save with a field error.
+- **E01-REQ-27 — Enroll existing learner:** WHEN an admin adds an existing learner to another cohort, the system shall create a second enrollment ending on that cohort's end date.
+- **E01-REQ-28 — Learner list:** The admin website shall list the center's learners with search by name, username or phone and filters by cohort and status (A05).
+- **E01-REQ-29 — Learner detail:** The admin website shall show a learner's enrollments with access end dates, device limit and account status (A07).
+- **E01-REQ-30 — Change access end date:** WHEN an admin confirms a new access end date for one enrollment, the system shall apply it at once.
+- **E01-REQ-31 — Remove enrollment:** WHEN an admin confirms removing an enrollment, the system shall block that course for the learner at once (BR-06).
+- **E01-REQ-32 — Reset password:** WHEN an admin confirms a password reset, the system shall issue a new one-time password and end the learner's sessions.
+- **E01-REQ-33 — Change device limit:** WHEN an admin confirms a new device limit for a learner account, the system shall apply it from the next login.
+- **E01-REQ-34 — Close instead of delete:** WHEN an admin confirms hiding a cohort or locking an account, the system shall keep its records and stop its use (BR-13).
+- **E01-REQ-35 — Anonymize on request:** WHEN an admin confirms an account deletion, the system shall erase name, phone and login and keep learning records under an anonymous label (AD-18).
+- **E01-REQ-36 — Teacher accounts:** WHERE the signed-in role is super_admin, the admin website shall let the user create, lock and unlock admin accounts of the center (A11).
+- **E01-REQ-37 — Audit log:** WHEN an admin creates an account, resets a password, or changes a device limit, access date or status, the system shall log the admin and action.
+- **E01-REQ-38 — Center separation:** The system shall show and change only records of the signed-in account's center (AD-17).
+
+**Measurement**
+- **E01-REQ-39 (OKR-2) — Login event:** WHEN a learner signs in, the learner app shall send `login_succeeded` through `track()` with the account id only (AD-12).
+- **E01-REQ-40 (OKR-6) — Reset count:** The admin reset audit rows shall let anyone count learners reset per month.
+
 ## Done when
 
 - An admin creates a cohort and a learner account, and the learner logs in on a phone and sees the enrolled course names.
