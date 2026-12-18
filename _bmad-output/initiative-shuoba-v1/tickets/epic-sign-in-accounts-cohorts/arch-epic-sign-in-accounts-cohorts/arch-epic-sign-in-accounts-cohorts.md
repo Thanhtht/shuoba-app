@@ -119,7 +119,6 @@ erDiagram
 7. Seed script (not a migration): one center and its first `super_admin`
 
 ## Component and state flows
-<!-- open -->
 **Login (`auth-login`)**, happy and failure paths:
 
 ```mermaid
@@ -154,6 +153,7 @@ sequenceDiagram
   App->>App: track login_succeeded (learner only)
 ```
 
+- `ACCOUNT_LOCKED` shows "Tài khoản đã bị tạm khoá. Hãy liên hệ giáo viên." (Thành, 2026-12-18).
 - `ACCOUNT_LOCKED` and `WRONG_APP` are returned only after the password matched, so they do not reveal that an identifier exists.
 - The app routes by `must_set_password`: true opens only S02 (BR-04); false opens S03 or A08.
 
@@ -183,6 +183,44 @@ stateDiagram-v2
 
 ## Invariants and decisions
 <!-- open -->
+Local decisions continue above the arch spine's highest id (AD-18). All were confirmed by Thành on 2026-12-18.
+
+### AD-19 — Account secrets only through five Edge Functions
+- **Binds:** E01; later store work
+- **Prevents:** passwords, roles or login names changed by a direct table write that skips the rules.
+- **Rule:** Only `auth-login`, `account-set-password`, `admin-create-account`, `admin-reset-password` and `admin-anonymize-account` change passwords, `role`, `username` or the `anonymized` status. A `super_admin` resets and locks admin accounts through the same functions.
+
+### AD-20 — Server-made one-time passwords, shown once
+- **Binds:** E01
+- **Prevents:** weak or reused temporary passwords; passwords visible to admins later (BR-05).
+- **Rule:** The Edge Function makes the one-time password: 8 characters without 0, O, 1 or l (BR-03). The response shows it once. The system stores only the Supabase Auth hash.
+
+### AD-21 — Enrollment belongs to a course; cohort is optional
+- **Binds:** E01, E03, E04; later payment
+- **Prevents:** a rebuild when store buyers get course access without a cohort (AD-14).
+- **Rule:** Each enrollment has a `course_id`. The `cohort_id` is optional. IF an enrollment has a cohort, THEN a database trigger requires the cohort's course to equal the enrollment's course. `can_access_course()` reads only enrollments.
+
+### AD-22 — Login names unique across all centers
+- **Binds:** all
+- **Prevents:** a login that matches two accounts in different centers, because the login screen asks for no center (AD-17).
+- **Rule:** The database keeps `username` unique without case across all centers. The database keeps a not-null `phone` unique across all centers.
+
+### AD-23 — Audit log holds no personal data and is insert-only
+- **Binds:** all
+- **Prevents:** names or phone numbers left behind after anonymization (AD-18); edited history.
+- **Rule:** `audit_log.details` holds ids, dates and numbers only. No role has an update or delete policy on `audit_log`.
+
+### AD-24 — Device sessions are Supabase `auth.sessions`
+- **Binds:** E01, E03, E04
+- **Prevents:** a second session table that drifts from the real tokens.
+- **Rule:** `is_session_active()` looks up the token's `session_id` in `auth.sessions`. Logout, a newer login above the device limit, password reset, lock and anonymization delete the account's rows in `auth.sessions`.
+
+### AD-25 — Status errors only after a correct password
+- **Binds:** E01
+- **Prevents:** strangers learning which usernames or phone numbers exist.
+- **Rule:** `auth-login` returns `ACCOUNT_LOCKED` or `WRONG_APP` only after the password matches. Every other failure returns `INVALID_CREDENTIALS`.
+
+**Check against OKRs and invariants:** `login_succeeded` and `accounts.created_at` feed first-video activation (OKR-2); `password_reset` audit rows feed password help (OKR-6); one active device (INV-1) holds through AD-24 and AD-5; course access (BR-06) and end date (INV-4) hold through AD-21 and AD-6; no hard delete (BR-13) holds because no table offers delete to any role; hidden passwords (BR-05) hold through AD-20. No conflict with a spine decision.
 
 ## Stack
 <!-- open -->
