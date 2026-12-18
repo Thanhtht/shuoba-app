@@ -26,6 +26,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm -r lint
       - run: pnpm -r test
+      # Builds the apps (type check + production bundle); needs no Supabase values.
+      - run: pnpm -r --if-present build
 
   database:
     name: Database tests (pgTAP)
