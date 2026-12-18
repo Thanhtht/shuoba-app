@@ -245,7 +245,7 @@ The arch spine [Stack](../../../arch-spine-shuoba-v1/arch-spine-shuoba-v1.md#sta
 ## Spine impact and deferred
 **Spine impact:** none to the arch spine decisions. The spine [Contract index](../../../arch-spine-shuoba-v1/arch-spine-shuoba-v1.md#contract-index) row "Edge Function inputs and outputs" already points to each epic's `arch-epic` folder; this document fills it for E01. Error codes in this document start `packages/shared/src/errors.ts`.
 
-**Epic ticket impact:** E01-REQ-36 gains reset of admin passwords by `super_admin` (AD-19). E01-REQ-10 and E01-REQ-12 gain "account lock" as a session-ending trigger. Sofia updates the epic ticket.
+**Epic ticket impact:** Sofia added E01-REQ-44 (`super_admin` resets admin passwords, AD-19), E01-REQ-45 and E01-REQ-46 (an account lock ends learner sessions at once), and lock as a session-ending trigger in E01-REQ-12 ([PR #10](https://github.com/Thanhtht/shuoba-app/pull/10)).
 
 **Deferred to `bmad-build`** (decided at build time against the code):
 - Exact SQL of tables, policies, functions and the trigger
