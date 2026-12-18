@@ -3,9 +3,9 @@ title: "ShuoBa v1 — System UX Design"
 template: ux-system
 label: "System UX Design"
 version: 1.0.0
-status: draft
+status: final
 created: "2026-12-17"
-updated: "2026-12-17"
+updated: "2026-12-18"
 companions: [DESIGN.md, EXPERIENCE.md]
 view: offer
 sources:
@@ -19,6 +19,14 @@ sources:
 # ShuoBa v1 — System UX Design
 
 ## Table of Contents
+- [Design brief and foundation](#design-brief-and-foundation)
+- [Visual identity and tokens](#visual-identity-and-tokens)
+- [Information architecture](#information-architecture)
+- [Component and state patterns](#component-and-state-patterns)
+- [Interaction and accessibility](#interaction-and-accessibility)
+- [Key system flows](#key-system-flows)
+- [Artifacts and handoffs](#artifacts-and-handoffs)
+- [Open questions](#open-questions)
 
 ## Design brief and foundation
 Contracts: [DESIGN.md](DESIGN.md) (visual tokens) and [EXPERIENCE.md](EXPERIENCE.md) (navigation, behavior, states, flows). These two files win over any mockup or import.
@@ -121,5 +129,12 @@ Flows: [EXPERIENCE.md#key-flows](EXPERIENCE.md#key-flows), covering PRD UJ-1 to 
 - **Mockup data is sample data.** Names, numbers and Chinese sentences are placeholders, not content.
 
 ## Open questions
-<!-- open -->
-<!-- optional. Unsettled UX questions with owner and revisit trigger; log blocking visual/behavioral decisions before Finalize. -->
+None blocks the build. Thành confirmed this list on 2026-12-18.
+
+| # | Question | Owner | Revisit when |
+|---|---|---|---|
+| UX-OQ-1 | **"Lớp" naming** for a cohort is provisional; changing it is a text change only. | Thành | Before admin website launch |
+| UX-OQ-2 | **Pinyin or zhuyin (ㄅㄆㄇ)** on vocabulary cards and quiz (PRD OQ-2). The vocab card layout fits either. | Dũng | Before E02 content work |
+| UX-OQ-3 | **Lesson notes format:** plain text, or text with bold and images (PRD OQ-5). | Thành, Dũng | When E02 slices lesson authoring |
+| UX-OQ-4 | **Real web address** used in Zalo links and the install guide; mockups show none. | Thành | Before the first deploy |
+| UX-OQ-5 | **Client review of the mockups.** Thành and Dũng both sign off; Thành shares the canvas with Dũng before build. | Thành | Before E01 build starts |

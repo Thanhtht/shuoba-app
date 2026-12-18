@@ -1,7 +1,7 @@
 ---
 name: ShuoBa
 description: Shared behavior contract for the ShuoBa learner app and admin website: navigation, component behavior, states, interaction, voice and key flows.
-status: draft
+status: final
 updated: "2026-12-18"
 ---
 
@@ -24,7 +24,7 @@ Bottom tab bar with three tabs, always visible after login except inside the ful
 - **No separate course list screen.** The BRD's S03 "Khoá học của tôi" becomes the **course switcher sheet (S03)** opened from the course name in the S04 header (Thành, 2026-12-18). It lists every enrollment with course name, cohort, access end date and progress; expired enrollments show greyed with "Hết hạn". WHEN the learner picks a course, the app shows that course's path and remembers it for the next launch. IF the learner has exactly one enrollment, THEN the header shows no switcher arrow.
 - **Lesson screen (S05–S09 merged).** Opening a lesson shows one screen with a close button and lesson progress bar on top, the lesson title, and **step chips**: Bài giảng (S05), Tình huống (S06), Từ vựng (S07), Ghi chú (S13, lesson notes), Kiểm tra (S08). Learners can tap any step at any time; the bottom "Tiếp tục" button moves to the next step. The quiz result (S09) appears inside the Kiểm tra step after submission.
 - **Taps to a video:** home → tap the current lesson (or "Học tiếp") → the lecture video is ready to play: 2 taps (BRD limit 3).
-- **Outside the tabs:** S01 Login (username or phone + password), S02 Set new password (blocks every other screen while required, BR-04), S11 Install guide (shown automatically when the app is opened in a browser and is not installed; also reachable from Account).
+- **Outside the tabs:** S01 Login (username or phone + password), S02 Set new password (blocks every other screen while required, BR-04), S11 Install guide (shown automatically when the app is opened in a browser and is not installed; also reachable from Account), S14 Open in browser (shown when the link opens inside Zalo or another in-app browser).
 - **Admin functions:** none (INV-3).
 
 ### Admin website (computer)

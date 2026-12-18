@@ -1,7 +1,7 @@
 ---
 name: ShuoBa
 description: Visual system for the ShuoBa learner app (phone PWA) and admin website (desktop CMS). Light mode only in v1.
-status: draft
+status: final
 updated: "2026-12-18"
 colors:
   # Brand (from the logo)
