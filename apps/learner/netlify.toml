@@ -1,0 +1,36 @@
+# Netlify site "learner" (arch spine: each app has its own site; Netlify serves static files only).
+# Dashboard settings for this site: see docs/operations.md, "Netlify".
+#   Base directory:     (leave empty: build runs from the repository root so the pnpm workspace installs)
+#   Config file path:   apps/learner/netlify.toml
+# Environment variables (set in the Netlify dashboard, never here): VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY.
+
+[build]
+  base = "/"
+  command = "pnpm install --frozen-lockfile && pnpm --filter learner build"
+  publish = "apps/learner/dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Single-page app: every path serves index.html.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+# The service worker and the manifest must always be re-checked so a new release reaches phones.
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/manifest.webmanifest"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"

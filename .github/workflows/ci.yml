@@ -28,6 +28,8 @@ jobs:
       - run: pnpm -r test
       # Builds the apps (type check + production bundle); needs no Supabase values.
       - run: pnpm -r --if-present build
+      # The learner build also generates the PWA service worker and manifest: check they exist.
+      - run: test -f apps/learner/dist/sw.js && test -f apps/learner/dist/manifest.webmanifest
 
   database:
     name: Database tests (pgTAP)
@@ -44,3 +46,25 @@ jobs:
       - run: supabase test db
       - if: always()
         run: supabase stop --no-backup
+
+  e2e:
+    name: End-to-end test (needs a development Supabase project)
+    runs-on: ubuntu-latest
+    # Secrets are not available to pull requests from forks, and the project may not be set up yet:
+    # without them this job skips its steps and the Playwright test reports itself as skipped (see docs/operations.md).
+    env:
+      VITE_SUPABASE_URL: ${{ secrets.E2E_SUPABASE_URL }}
+      VITE_SUPABASE_ANON_KEY: ${{ secrets.E2E_SUPABASE_ANON_KEY }}
+      E2E_ADMIN_USERNAME: ${{ secrets.E2E_ADMIN_USERNAME }}
+      E2E_ADMIN_PASSWORD: ${{ secrets.E2E_ADMIN_PASSWORD }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - if: env.VITE_SUPABASE_URL != ''
+        run: pnpm --filter learner exec playwright install --with-deps chromium
+      - run: pnpm --filter admin --filter learner exec playwright test

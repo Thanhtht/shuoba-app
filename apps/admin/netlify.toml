@@ -1,0 +1,26 @@
+# Netlify site "admin" (arch spine: each app has its own site; Netlify serves static files only).
+# Dashboard settings for this site: see docs/operations.md, "Netlify".
+#   Base directory:     (leave empty: build runs from the repository root so the pnpm workspace installs)
+#   Config file path:   apps/admin/netlify.toml
+# Environment variables (set in the Netlify dashboard, never here): VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY.
+
+[build]
+  base = "/"
+  command = "pnpm install --frozen-lockfile && pnpm --filter admin build"
+  publish = "apps/admin/dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# Single-page app: every path serves index.html.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    X-Frame-Options = "DENY"

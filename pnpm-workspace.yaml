@@ -27,3 +27,6 @@ minimumReleaseAgeExclude:
   - typescript@7.1.2
   - "@tanstack/query-core@5.108.8"
   - "@tanstack/react-query@5.108.8"
+  - "@playwright/test@1.66.1"
+  - playwright-core@1.66.1
+  - playwright@1.66.1
