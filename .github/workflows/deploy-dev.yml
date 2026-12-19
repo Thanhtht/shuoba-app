@@ -1,0 +1,40 @@
+# Manual deploy to the DEVELOPMENT Supabase project (shuoba-dev). Run it from the GitHub "Actions" tab.
+# It replaces installing the Supabase CLI on a laptop. Keys come from repository secrets, never from the repo.
+# Required secrets (Settings > Secrets and variables > Actions):
+#   DEV_SUPABASE_PROJECT_REF, DEV_SUPABASE_ACCESS_TOKEN, DEV_SUPABASE_DB_PASSWORD
+# Only for the seed step: DEV_SUPABASE_SERVICE_ROLE_KEY
+name: Deploy to development
+
+on:
+  workflow_dispatch:
+    inputs:
+      deploy:
+        description: "Apply database migrations and deploy the Edge Functions"
+        type: boolean
+        default: true
+      seed:
+    name: First center and super_admin
+    # Runs after deploy when both are chosen, and alone when deploy is off.
+    if: ${{ always() && inputs.seed && needs.deploy.result != 'failure' && needs.deploy.result != 'cancelled' }}
+    needs: [deploy]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # The one-time password is printed once in this job's log (private repository, development project only).
+      # Copy it, sign in, then replace it (docs/operations.md section 5).
+      - env:
+          SUPABASE_URL: https://${{ secrets.DEV_SUPABASE_PROJECT_REF }}.supabase.co
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.DEV_SUPABASE_SERVICE_ROLE_KEY }}
+          CENTER_NAME: ${{ inputs.center_name }}
+          FULL_NAME: ${{ inputs.full_name }}
+          USERNAME: ${{ inputs.username }}
+          PHONE: ${{ inputs.phone }}
+        run: |
+          pnpm --filter @shuoba/supabase seed -- \
+            --center-name "$CENTER_NAME" --full-name "$FULL_NAME" --username "$USERNAME" --phone "$PHONE"

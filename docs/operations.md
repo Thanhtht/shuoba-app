@@ -18,6 +18,8 @@ How to check BR-01 on a hosted project: sign-up must fail. With the project URL 
 
 ## 2. Database: migrations
 
+**Without installing anything:** on GitHub open Actions > "Deploy to development" > Run workflow. It applies the migrations and deploys the Edge Functions to the development project using the repository secrets `DEV_SUPABASE_PROJECT_REF`, `DEV_SUPABASE_ACCESS_TOKEN` and `DEV_SUPABASE_DB_PASSWORD`. Ticking "seed" also creates the first center and super_admin (needs `DEV_SUPABASE_SERVICE_ROLE_KEY`; the one-time password appears once in that job's log). The manual commands below do the same from a terminal.
+
 Needs the Supabase CLI (3.6) and a database password from the dashboard.
 
 ```
