@@ -1,0 +1,35 @@
+@import 'tailwindcss';
+@import '@fontsource/be-vietnam-pro/vietnamese-400.css';
+@import '@fontsource/be-vietnam-pro/vietnamese-500.css';
+@import '@fontsource/be-vietnam-pro/vietnamese-600.css';
+@import '@fontsource/be-vietnam-pro/vietnamese-700.css';
+@import '@fontsource/be-vietnam-pro/latin-400.css';
+@import '@fontsource/be-vietnam-pro/latin-500.css';
+@import '@fontsource/be-vietnam-pro/latin-600.css';
+@import '@fontsource/be-vietnam-pro/latin-700.css';
+
+/* Tokens from DESIGN.md (learner app). Light mode only in v1. */
+@theme {
+  --font-sans: 'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif;
+  --color-brand-red: #c8161d;
+  --color-tint-red: #fdecec;
+  --color-tint-yellow: #fff4c7;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f8f8f8;
+  --color-divider: #f2f2f2;
+  --color-neutral-200: #e5e5e5;
+  --color-ink: #131313;
+  --color-ink-secondary: #5c5c5c;
+  --color-ink-disabled: #8a8a8a;
+  --color-error-tint: #fbeceb;
+  --color-error-ink: #a8261f;
+}
+
+body {
+  margin: 0;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: 24px;
+}

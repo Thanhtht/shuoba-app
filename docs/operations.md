@@ -1,0 +1,121 @@
+# Operations
+
+Everything here is a setting or a command that lives **outside the code**: in the Supabase dashboard, the Netlify dashboard, or a terminal run by the ShuoBa team. The database schema, policies and functions are rebuilt from the repo alone (`supabase db reset`); this file covers what the repo cannot hold. Never put a key or password in the repo, in a `VITE_*` variable (except the two public Supabase values below), or in chat.
+
+Environments (arch spine, AD-16): a free **development** Supabase project (used by the Netlify preview sites and the end-to-end test) and, before the first real cohort, a **Pro production** project. Repeat every section below for each project.
+
+## 1. Supabase dashboard-only settings
+
+| Setting | Where | Value | Why |
+|---|---|---|---|
+| **Allow new users to sign up** | Authentication > Sign In / Providers (older dashboards: Authentication > Settings > User Signups) | **OFF** | BR-01: only admins create accounts, through the `admin-create-account` function. `supabase/config.toml` sets `enable_signup = false` for the local stack, but a hosted project keeps its own setting, so it must be switched off by hand. |
+| Allow anonymous sign-ins | Same page | OFF | Same reason. |
+| Confirm email | Same page | Leave as is | Accounts use an internal address (`<account_id>@login.shuoba.invalid`); nobody receives mail. |
+| Site URL and redirect URLs | Authentication > URL Configuration | The production learner site URL; add the Netlify preview URLs to the development project | Needed by Supabase Auth for any redirect. |
+| Spend cap and usage alert | Organization > Billing | Spend cap ON; usage alert at 200 GB video traffic a month | Arch spine "Spend caps". |
+
+How to check BR-01 on a hosted project: sign-up must fail. With the project URL and anon key in your shell, `POST {url}/auth/v1/signup` with any email and password must answer an error such as "Signups not allowed", not a user.
+
+## 2. Database: migrations
+
+Needs the Supabase CLI (3.6) and a database password from the dashboard.
+
+```
+supabase login
+supabase link --project-ref <project-ref>
+supabase db push          # applies supabase/migrations to the linked project
+```
+
+On a **local** stack (needs Docker): `supabase start`, then `supabase db reset` rebuilds the whole backend from the repo; `supabase test db` runs the pgTAP tests. GitHub Actions runs both on every pull request (job "Database tests").
+
+## 3. Edge Functions: deploy and secrets
+
+Functions in this story: `auth-login`, `account-set-password`, `admin-create-account`. Their `verify_jwt` settings are in `supabase/config.toml` (`auth-login` is called before any token exists, so it is `false`).
+
+```
+supabase functions deploy auth-login
+supabase functions deploy account-set-password
+supabase functions deploy admin-create-account
+# or all at once:
+supabase functions deploy
+```
+
+**Secrets:** these three functions need only `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY`, which Supabase injects into every hosted function automatically. Nothing has to be set by hand. If a later function needs an extra secret, set it with `supabase secrets set NAME=value` or in the dashboard (Edge Functions > Secrets), never in the repo. The service role key never goes into an app, a `VITE_*` variable or a Netlify variable.
+
+Check after deploy: Edge Functions > Logs shows JSON lines (`auth-login.succeeded`, ...) and never a password or token.
+
+## 4. Netlify
+
+Each app is its own Netlify site (arch spine). Create both under the ShuoBa team, from the GitHub repository.
+
+| Site | Config file path | Build (from `netlify.toml`) | Publish |
+|---|---|---|---|
+| `learner` | `apps/learner/netlify.toml` | `pnpm --filter learner build` | `apps/learner/dist` |
+| `admin` | `apps/admin/netlify.toml` | `pnpm --filter admin build` | `apps/admin/dist` |
+
+Site settings for both: leave **Base directory** empty (the build runs from the repository root so the pnpm workspace installs), set **Config file path** as in the table, and enable **Deploy Previews** for pull requests (setup "Test sites": every pull request gets a preview of each app).
+
+**Environment variables** (Site configuration > Environment variables). Only these two, both public:
+
+| Variable | Value |
+|---|---|
+| `VITE_SUPABASE_URL` | Project URL, `https://<project-ref>.supabase.co` |
+| `VITE_SUPABASE_ANON_KEY` | The project's **anon / public** key |
+
+Set them with scope "Deploy Previews" and "Branch deploys" to the **development** project, and for the production context to the **production** project. Never add the service role key or any other secret here: anything named `VITE_*` is readable by every visitor.
+
+`apps/*/.env.example` shows the same two names for local work (`cp .env.example .env.local`; `.env.local` is git-ignored).
+
+The `netlify.toml` files were written without access to Netlify from the build container. On the first deploy, check that the build finds the workspace (if the install step fails, set the base directory to the repository root in the site settings) and that a deep link such as `/login` opens the app (single-page redirect).
+
+## 5. Seed script and the first `super_admin`
+
+There is no screen to create the first center or the first `super_admin` (arch-epic, migration step 7). The ShuoBa team runs a script once per project, from a terminal. It reads the service role key from the environment, writes it nowhere, and prints the one-time password once.
+
+```
+SUPABASE_URL=https://<project-ref>.supabase.co \
+SUPABASE_SERVICE_ROLE_KEY=<service role key from the dashboard: Project Settings > API> \
+pnpm --filter @shuoba/supabase seed -- \
+  --center-name "ShuoBa" --full-name "Họ tên" --username ten.dang.nhap --phone 0912345678
+```
+
+- Run it on the development project first, then on production.
+- Copy the printed one-time password at once; it is not shown again. The account starts with `must_set_password = true`.
+- The `super_admin` signs in on the **admin website** with the username (or phone) and the one-time password, then creates teacher accounts (`admin` role) and learner accounts.
+- **Known gap (story 1):** the admin website has no "set new password" screen yet, so a `super_admin` or teacher keeps the one-time password until one is added. Until then, replace it once with this call (it works for any signed-in account). Type the passwords into your shell without saving them in history:
+
+```
+read -rs OLD; read -rs NEW
+TOKEN=$(curl -s "$URL/functions/v1/auth-login" -H "apikey: $ANON" -H "content-type: application/json" \
+  -d "{\"identifier\":\"<username>\",\"password\":\"$OLD\",\"app\":\"admin\"}" | jq -r .access_token)
+curl -s "$URL/functions/v1/account-set-password" -H "apikey: $ANON" -H "authorization: Bearer $TOKEN" \
+  -H "content-type: application/json" -d "{\"current_password\":\"$OLD\",\"new_password\":\"$NEW\"}"
+```
+
+  (`URL` is the project URL, `ANON` the public anon key.) A new password must have 6 or more characters and differ from the old one.
+- A `super_admin` who forgets the password gets a reset from a repo script run by the ShuoBa team (arch-epic); that script belongs to a later story.
+
+## 6. End-to-end test
+
+The Playwright test follows the story's Verify path: a teacher creates a course, a Lớp and a learner; the learner logs in with the phone number and one-time password, sets a personal password and sees the course; a wrong password and a learner on the admin site are refused. It lives in `apps/learner/e2e` (full path) and `apps/admin/e2e` (admin login).
+
+It needs a real Supabase project, so it **runs only when these variables are set and is skipped otherwise** (the skip message names them):
+
+| Variable | Meaning |
+|---|---|
+| `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` | The **development** project (public values) |
+| `E2E_ADMIN_USERNAME`, `E2E_ADMIN_PASSWORD` | An admin account of that project that already has its personal password (section 5) |
+| `E2E_LEARNER_BASE_URL`, `E2E_ADMIN_BASE_URL` | Optional. Test deployed sites (for example Netlify previews) instead of starting local dev servers on ports 5173 and 5174 |
+
+```
+pnpm --filter learner exec playwright install chromium   # once per machine
+pnpm --filter admin --filter learner exec playwright test
+```
+
+Use the development project only: each run leaves a course, a Lớp and a learner behind (nothing is ever hard-deleted, BR-13). In GitHub Actions the job "End-to-end test" reads the same values from repository secrets `E2E_SUPABASE_URL`, `E2E_SUPABASE_ANON_KEY`, `E2E_ADMIN_USERNAME` and `E2E_ADMIN_PASSWORD`; without them the job passes and the test is skipped. Set the secrets in GitHub (Settings > Secrets and variables > Actions), never in the repo.
+
+## 7. Manual check on the preview sites
+
+1. As a teacher on the admin preview: create a course, a Lớp (with an end date), then a learner. Copy the one-time password from the dialog.
+2. On a phone, open the learner preview and log in with the learner's phone number and the one-time password. Only the "Tạo mật khẩu của bạn" screen shows.
+3. Set a personal password. The course list shows the course name, "Lớp ..." and "Học đến ...".
