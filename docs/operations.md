@@ -25,7 +25,7 @@ Needs the Supabase CLI (3.6) and a database password from the dashboard.
 ```
 supabase login
 supabase link --project-ref <project-ref>
-supabase db push          # applies supabase/migrations to the linked project
+supabase db push --remote          # applies supabase/migrations to the linked project
 ```
 
 On a **local** stack (needs Docker): `supabase start`, then `supabase db reset` rebuilds the whole backend from the repo; `supabase test db` runs the pgTAP tests. GitHub Actions runs both on every pull request (job "Database tests").
