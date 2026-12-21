@@ -3,7 +3,7 @@ title: "A learner's account stays on one phone and in their hands"
 type: feature
 ticket: 'story-a-learner-s-account-stays-on-one-phone-and-in-their-hands'
 created: '2026-12-21'
-status: built
+status: done
 baseline_revision: 'cdf4b9b6407e114b15967123687338eb49a86d19'
 route: full
 route_source: auto
