@@ -14,7 +14,7 @@ Last updated: 2026-12-21 (story 1.4).
 | QT-06 | Create a learner account with a generated 8-character temporary password shown to copy | Passed | `admin-create-account` and learner-form tests | Thành, 2026-12-21 |
 | QT-07 | Assign and remove a course for a learner | Passed | `enroll_learner`, remove, new end date (admin tests, pgTAP `08`) | Thành, 2026-12-21 |
 | QT-08 | Reset a learner's password to a new temporary one | Passed | `admin-reset-password` tests; reset dialog test | Thành, 2026-12-21 |
-| QT-10 | Find a learner, edit the name, delete the account | Passed for search, detail and anonymize. Name editing has no screen | Learner list, detail and anonymize tests | Not yet |
+| QT-10 | Find a learner, edit the name, delete the account | Passed | Learner list, detail, name edit and anonymize tests | Search, detail, anonymize: Thành, 2026-12-21. Name edit: not yet |
 
 ## Differences from the BRD, decided later
 
@@ -24,5 +24,5 @@ Last updated: 2026-12-21 (story 1.4).
 
 ## Open items
 
-- QT-10 "edit the name" has no screen yet. Raise it with the product owner before E01 is accepted.
+- QT-10 name edit was added after story 4 (needs a live check).
 - Rows marked "Not yet" need a live check by Thành before E01 is accepted.

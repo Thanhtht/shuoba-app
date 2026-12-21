@@ -87,6 +87,7 @@ export function makeApi(overrides: Partial<AdminApi> = {}): AdminApi {
       phone: '+84912345678',
       one_time_password: 'Zq8wT4nB',
     }),
+    setFullName: vitest.fn().mockResolvedValue(undefined),
     setDeviceLimit: vitest.fn().mockResolvedValue(undefined),
     setAccountStatus: vitest.fn().mockResolvedValue(undefined),
     anonymizeAccount: vitest.fn().mockResolvedValue(undefined),

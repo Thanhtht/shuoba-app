@@ -12,6 +12,7 @@ import { errorText } from '../lib/errorText.ts';
 type Dialog =
   | { kind: 'date'; enrollment: LearnerEnrollment }
   | { kind: 'remove'; enrollment: LearnerEnrollment }
+  | { kind: 'name' }
   | { kind: 'reset' }
   | { kind: 'device' }
   | { kind: 'lock' }
@@ -37,6 +38,7 @@ export function LearnerDetailPage() {
   const [pickedCohort, setPickedCohort] = useState('');
   const [enrollError, setEnrollError] = useState<string>();
   const [newDate, setNewDate] = useState('');
+  const [fullName, setFullName] = useState('');
   const [deviceLimit, setDeviceLimit] = useState('1');
   const [typedUsername, setTypedUsername] = useState('');
 
@@ -204,6 +206,16 @@ export function LearnerDetailPage() {
         <section>
           <h2 className="mb-3 text-lg font-semibold">{vi.learnerDetail.actions}</h2>
           <div className="flex flex-wrap gap-3">
+            <button
+              type="button"
+              className={secondaryButtonClass}
+              onClick={() => {
+                setFullName(learner.full_name);
+                setDialog({ kind: 'name' });
+              }}
+            >
+              {vi.learnerDetail.editName}
+            </button>
             <button type="button" className={secondaryButtonClass} onClick={() => setDialog({ kind: 'reset' })}>
               {vi.learnerDetail.resetPassword}
             </button>
@@ -261,6 +273,20 @@ export function LearnerDetailPage() {
           onCancel={() => setDialog(null)}
           onConfirm={() => done(() => api.removeEnrollment(dialog.enrollment.id))}
         />
+      )}
+      {dialog?.kind === 'name' && (
+        <ConfirmDialog
+          title={vi.confirm.nameTitle}
+          body={vi.confirm.nameBody}
+          confirmDisabled={!fullName.trim()}
+          onCancel={() => setDialog(null)}
+          onConfirm={() => done(() => api.setFullName(learner.id, fullName))}
+        >
+          <label htmlFor="full-name" className="mb-1 block text-xs font-medium text-admin-ink-secondary">
+            {vi.confirm.nameField}
+          </label>
+          <input id="full-name" value={fullName} onChange={(e) => setFullName(e.target.value)} autoComplete="off" className={inputClass} />
+        </ConfirmDialog>
       )}
       {dialog?.kind === 'reset' && (
         <ConfirmDialog
