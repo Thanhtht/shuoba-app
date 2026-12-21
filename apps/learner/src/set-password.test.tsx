@@ -49,6 +49,8 @@ describe('S02 set personal password (E01-REQ-09, BR-03, BR-04)', () => {
     await submitNew(user, 'my-own-pass');
     expect(api.setPassword).toHaveBeenCalledWith('Xk7mP2qR', 'my-own-pass');
     expect(await screen.findByRole('heading', { name: 'Khoá học của tôi' })).toBeInTheDocument();
+    // A new session is opened with the new password, because changing it can end the old session on the server.
+    expect(api.login).toHaveBeenLastCalledWith('0912345678', 'my-own-pass');
   });
 
   it('asks for the one-time password after a page reload, when it is no longer in memory', async () => {
@@ -58,7 +60,9 @@ describe('S02 set personal password (E01-REQ-09, BR-03, BR-04)', () => {
     await user.type(await screen.findByLabelText('Mật khẩu giáo viên gửi'), 'Xk7mP2qR');
     await submitNew(user, 'my-own-pass');
     expect(api.setPassword).toHaveBeenCalledWith('Xk7mP2qR', 'my-own-pass');
-    expect(await screen.findByRole('heading', { name: 'Khoá học của tôi' })).toBeInTheDocument();
+    // The login name is unknown after a reload, so the learner signs in again with the new password.
+    expect(await screen.findByRole('heading', { name: 'Đăng nhập' })).toBeInTheDocument();
+    expect(api.logout).toHaveBeenCalled();
   });
 
   it('refuses a new password equal to the typed one-time password after a reload', async () => {
