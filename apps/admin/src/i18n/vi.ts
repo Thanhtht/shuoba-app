@@ -29,6 +29,8 @@ export const vi = {
   nav: {
     groupLearners: 'Học viên',
     cohorts: 'Lớp',
+    learners: 'Danh sách học viên',
+    audit: 'Nhật ký thao tác',
     logout: 'Đăng xuất',
     groupAccount: 'Tài khoản',
     changePassword: 'Đổi mật khẩu',
@@ -59,6 +61,98 @@ export const vi = {
     coursesEmpty: 'Chưa có khoá học nào.',
     toastCourseCreated: 'Đã tạo khoá học.',
     toastCohortCreated: 'Đã tạo lớp.',
+    hide: 'Ẩn lớp',
+    hideTitle: 'Ẩn lớp {name}?',
+    hideBody: 'Lớp sẽ biến mất khỏi danh sách. Học viên và dữ liệu học vẫn được giữ nguyên.',
+    hideConfirm: 'Ẩn lớp',
+    toastHidden: 'Đã ẩn lớp.',
+  },
+  learners: {
+    title: 'Danh sách học viên',
+    subtitle: 'Tìm học viên, xem quyền học và quản lý tài khoản',
+    search: 'Tìm theo tên, tên đăng nhập hoặc số điện thoại',
+    allCohorts: 'Tất cả lớp',
+    allStatuses: 'Mọi trạng thái',
+    columns: { name: 'Họ và tên', username: 'Tên đăng nhập', phone: 'Số điện thoại', cohorts: 'Lớp', status: 'Trạng thái' },
+    status: { active: 'Đang học', locked: 'Đã khoá', anonymized: 'Đã xoá' },
+    empty: 'Chưa có học viên nào.',
+    noMatch: 'Không có học viên nào khớp.',
+    noCohort: '—',
+    open: 'Xem',
+  },
+  learnerDetail: {
+    back: '← Danh sách học viên',
+    notFound: 'Không tìm thấy học viên này.',
+    info: 'Thông tin tài khoản',
+    username: 'Tên đăng nhập',
+    phone: 'Số điện thoại',
+    status: 'Trạng thái',
+    deviceLimit: 'Số điện thoại được dùng cùng lúc',
+    enrollments: 'Khoá học và quyền học',
+    noEnrollments: 'Học viên chưa thuộc lớp nào.',
+    columns: { course: 'Khoá học', cohort: 'Lớp', endDate: 'Học đến', state: 'Tình trạng' },
+    stateActive: 'Đang học',
+    stateExpired: 'Hết hạn',
+    stateRemoved: 'Đã gỡ',
+    changeDate: 'Đổi ngày hết hạn',
+    remove: 'Gỡ khỏi lớp',
+    newEndDate: 'Ngày hết hạn mới',
+    save: 'Lưu',
+    addToCohort: 'Thêm vào lớp khác',
+    pickCohort: 'Chọn lớp',
+    add: 'Thêm',
+    actions: 'Thao tác tài khoản',
+    resetPassword: 'Cấp lại mật khẩu',
+    changeDeviceLimit: 'Đổi số điện thoại',
+    lock: 'Khoá tài khoản',
+    unlock: 'Mở khoá tài khoản',
+    anonymize: 'Xoá tài khoản',
+    toastDone: 'Đã lưu.',
+  },
+  confirm: {
+    yes: 'Xác nhận',
+    resetTitle: 'Cấp lại mật khẩu?',
+    resetBody: 'Học viên bị đăng xuất khỏi mọi điện thoại và phải đặt mật khẩu mới ở lần đăng nhập sau. Mật khẩu một lần chỉ hiện một lần.',
+    dateTitle: 'Đổi ngày hết hạn?',
+    dateBody: 'Ngày hết hạn mới là {date}. Học viên thấy thay đổi ngay.',
+    removeTitle: 'Gỡ học viên khỏi lớp?',
+    removeBody: 'Học viên mất quyền vào khoá học {course} ngay lập tức. Dữ liệu học vẫn được giữ.',
+    deviceTitle: 'Đổi số điện thoại được dùng cùng lúc?',
+    deviceBody: 'Giới hạn mới là {count} điện thoại, áp dụng từ lần đăng nhập sau của học viên.',
+    deviceInvalid: 'Hãy nhập số từ 1 trở lên.',
+    lockTitle: 'Khoá tài khoản?',
+    lockBody: 'Học viên bị đăng xuất ngay và không đăng nhập lại được cho đến khi bạn mở khoá. Dữ liệu học vẫn được giữ.',
+    unlockTitle: 'Mở khoá tài khoản?',
+    unlockBody: 'Học viên đăng nhập lại được bằng mật khẩu hiện tại.',
+    anonymizeTitle: 'Xoá tài khoản học viên?',
+    anonymizeBody:
+      'Tên, số điện thoại và tên đăng nhập sẽ bị xoá vĩnh viễn. Dữ liệu học vẫn được giữ dưới tên "Học viên đã xoá". Gõ tên đăng nhập {username} để xác nhận.',
+    anonymizeField: 'Tên đăng nhập',
+    enrollTitle: 'Thêm vào lớp {name}?',
+  },
+  resetDialog: {
+    title: 'Mật khẩu mới đã sẵn sàng',
+    intro: 'Mật khẩu một lần chỉ hiện ở đây một lần. Hãy sao chép và gửi cho học viên qua Zalo trước khi đóng.',
+  },
+  audit: {
+    title: 'Nhật ký thao tác',
+    subtitle: '200 thao tác gần nhất của trung tâm',
+    columns: { time: 'Thời gian', teacher: 'Người thực hiện', action: 'Thao tác', learner: 'Học viên' },
+    empty: 'Chưa có thao tác nào.',
+    unknown: '—',
+    actions: {
+      account_created: 'Tạo tài khoản',
+      password_reset: 'Cấp lại mật khẩu',
+      device_limit_changed: 'Đổi số điện thoại được dùng cùng lúc',
+      access_end_date_changed: 'Đổi ngày hết hạn',
+      enrollment_added: 'Thêm vào lớp',
+      enrollment_removed: 'Gỡ khỏi lớp',
+      account_locked: 'Khoá tài khoản',
+      account_unlocked: 'Mở khoá tài khoản',
+      account_anonymized: 'Xoá tài khoản',
+      cohort_hidden: 'Ẩn lớp',
+      course_hidden: 'Ẩn khoá học',
+    } as Record<string, string>,
   },
   courseForm: {
     title: 'Tạo khoá học',
@@ -126,6 +220,23 @@ export const vi = {
 /** Fills `{name}` placeholders in a message. */
 export function fill(template: string, values: Record<string, string>): string {
   return template.replace(/\{(\w+)\}/g, (_, key: string) => values[key] ?? '');
+}
+
+/** `2027-06-30T08:15:00Z` becomes `30/06/2027 15:15` in Vietnam time. */
+export function formatDateTime(isoTimestamp: string): string {
+  const date = new Date(isoTimestamp);
+  if (Number.isNaN(date.getTime())) return isoTimestamp;
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).formatToParts(date);
+  const get = (type: string) => parts.find((p) => p.type === type)?.value ?? '';
+  return `${get('day')}/${get('month')}/${get('year')} ${get('hour')}:${get('minute')}`;
 }
 
 /** `2027-06-30` becomes `30/06/2027` (no time zone maths: the value is a plain date). */

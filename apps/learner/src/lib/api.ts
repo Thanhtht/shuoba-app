@@ -123,8 +123,10 @@ export function createSupabaseApi(client: SupabaseClient): LearnerApi {
         if (!account) await client.auth.signOut({ scope: 'local' });
         return account;
       } catch (e) {
-        // SESSION_ENDED: the server no longer knows this session, so drop it here and tell the caller.
-        if (e instanceof ApiError && e.code === 'SESSION_ENDED') await client.auth.signOut({ scope: 'local' });
+        // SESSION_ENDED or ACCOUNT_LOCKED: the server refuses this session, so drop it here and tell the caller.
+        if (e instanceof ApiError && (e.code === 'SESSION_ENDED' || e.code === 'ACCOUNT_LOCKED')) {
+          await client.auth.signOut({ scope: 'local' });
+        }
         throw e;
       }
     },

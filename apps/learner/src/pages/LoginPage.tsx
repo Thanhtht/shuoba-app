@@ -7,7 +7,7 @@ import { errorText } from '../lib/errorText.ts';
 
 /** S01: login by username or phone number (E01-REQ-05, E01-REQ-06). */
 export function LoginPage() {
-  const { status, login, sessionEnded } = useAuth();
+  const { status, login, sessionNotice } = useAuth();
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string>();
@@ -72,9 +72,9 @@ export function LoginPage() {
           </p>
         )}
         <p className="mt-5 rounded-md bg-tint-yellow p-4">{vi.login.firstTimeHint}</p>
-        {sessionEnded && !error && (
+        {sessionNotice && !error && (
           <p role="alert" className="mt-4 rounded-md bg-error-tint p-4 text-error-ink">
-            {errorMessages.SESSION_ENDED}
+            {sessionNotice === 'locked' ? errorMessages.ACCOUNT_LOCKED : errorMessages.SESSION_ENDED}
           </p>
         )}
         {error && (

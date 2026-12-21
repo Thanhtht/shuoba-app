@@ -7,7 +7,17 @@ import { Modal, primaryButtonClass, secondaryButtonClass } from './Modal.tsx';
  * Shows the login details of a new account once (E01-REQ-25, BR-05). The password lives only in this component's
  * props: it is not written to storage, the query cache or the URL, and is gone when the parent drops it on close.
  */
-export function OneTimePasswordDialog({ account, onClose }: { account: CreatedAccount; onClose: () => void }) {
+export function OneTimePasswordDialog({
+  account,
+  onClose,
+  title = vi.oneTimePassword.title,
+  intro = vi.oneTimePassword.intro,
+}: {
+  account: CreatedAccount;
+  onClose: () => void;
+  title?: string;
+  intro?: string;
+}) {
   const [copied, setCopied] = useState(false);
   const shareText = fill(vi.oneTimePassword.shareText, {
     username: account.username,
@@ -25,8 +35,8 @@ export function OneTimePasswordDialog({ account, onClose }: { account: CreatedAc
   }
 
   return (
-    <Modal title={vi.oneTimePassword.title} onClose={onClose} dismissable={false}>
-      <p className="mb-5 text-admin-ink-secondary">{vi.oneTimePassword.intro}</p>
+    <Modal title={title} onClose={onClose} dismissable={false}>
+      <p className="mb-5 text-admin-ink-secondary">{intro}</p>
       <dl className="grid grid-cols-[180px_1fr] gap-y-3 rounded-sm bg-admin-canvas p-4">
         <dt className="text-admin-ink-secondary">{vi.oneTimePassword.username}</dt>
         <dd className="font-medium">{account.username}</dd>

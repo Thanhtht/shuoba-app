@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useApi } from '../auth/AuthProvider.tsx';
 import { CohortFormDialog } from '../components/CohortFormDialog.tsx';
 import { CourseFormDialog } from '../components/CourseFormDialog.tsx';
+import { ConfirmDialog } from '../components/ConfirmDialog.tsx';
 import { LearnerFormDialog } from '../components/LearnerFormDialog.tsx';
 import { primaryButtonClass, secondaryButtonClass } from '../components/Modal.tsx';
 import { OneTimePasswordDialog } from '../components/OneTimePasswordDialog.tsx';
-import { formatDate, vi } from '../i18n/vi.ts';
-import type { CreatedAccount } from '../lib/api.ts';
+import { fill, formatDate, vi } from '../i18n/vi.ts';
+import type { CohortListItem, CreatedAccount } from '../lib/api.ts';
 
 type Dialog = 'course' | 'cohort' | 'learner' | null;
 
@@ -20,6 +21,8 @@ export function CohortListPage() {
   // Held only in memory and dropped on close: the one-time password is shown once (BR-05).
   const [created, setCreated] = useState<CreatedAccount | null>(null);
   const [toast, setToast] = useState<string | null>(null);
+  const queryClient = useQueryClient();
+  const [hiding, setHiding] = useState<CohortListItem | null>(null);
 
   useEffect(() => {
     if (!toast) return;
@@ -27,7 +30,8 @@ export function CohortListPage() {
     return () => clearTimeout(timer);
   }, [toast]);
 
-  const items = cohorts.data ?? [];
+  // E01-REQ-34: a hidden Lớp leaves the default list; its records stay in the database.
+  const items = (cohorts.data ?? []).filter((item) => item.cohort.status === 'active');
   const noCourses = courses.isSuccess && courses.data.length === 0;
 
   return (
@@ -76,17 +80,26 @@ export function CohortListPage() {
                 <th className="px-5 py-4 font-normal">{vi.cohorts.columns.course}</th>
                 <th className="px-5 py-4 font-normal">{vi.cohorts.columns.endDate}</th>
                 <th className="px-5 py-4 font-normal">{vi.cohorts.columns.learners}</th>
+                <th className="px-5 py-4" />
               </tr>
             </thead>
             <tbody className="text-admin-ink-table">
-              {items.map(({ cohort, course_name, learner_count }) => (
+              {items.map((item) => {
+                const { cohort, course_name, learner_count } = item;
+                return (
                 <tr key={cohort.id} className="border-t border-admin-divider">
                   <td className="px-5 py-4 font-medium text-admin-ink">{cohort.name}</td>
                   <td className="px-5 py-4">{course_name}</td>
                   <td className="px-5 py-4">{formatDate(cohort.end_date)}</td>
                   <td className="px-5 py-4">{learner_count}</td>
+                  <td className="px-5 py-4 text-right">
+                    <button type="button" className="text-brand-red" aria-label={`${vi.cohorts.hide} ${cohort.name}`} onClick={() => setHiding(item)}>
+                      {vi.cohorts.hide}
+                    </button>
+                  </td>
                 </tr>
-              ))}
+                );
+              })}
             </tbody>
           </table>
         </div>
@@ -128,6 +141,21 @@ export function CohortListPage() {
           onCreated={(account) => {
             setDialog(null);
             setCreated(account);
+          }}
+        />
+      )}
+      {hiding && (
+        <ConfirmDialog
+          title={fill(vi.cohorts.hideTitle, { name: hiding.cohort.name })}
+          body={vi.cohorts.hideBody}
+          confirmLabel={vi.cohorts.hideConfirm}
+          onCancel={() => setHiding(null)}
+          onConfirm={async () => {
+            await api.hideCohort(hiding.cohort.id);
+            await queryClient.invalidateQueries({ queryKey: ['cohorts'] });
+            await queryClient.invalidateQueries({ queryKey: ['audit'] });
+            setHiding(null);
+            setToast(vi.cohorts.toastHidden);
           }}
         />
       )}

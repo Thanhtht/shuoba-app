@@ -1,17 +1,21 @@
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
 import type { MyCourseRow } from '@shuoba/shared';
 import { useApi, useAuth } from '../auth/AuthProvider.tsx';
 import { fill, formatDate, vi } from '../i18n/vi.ts';
 
+/** E01-REQ-16: the yellow reminder shows from 7 days before the access end date. */
+const ENDING_SOON_DAYS = 7;
+
 function CourseCard({ course }: { course: MyCourseRow }) {
   const date = formatDate(course.access_end_date);
   const expired = course.is_expired;
-  return (
-    <li
-      className={`rounded-lg p-4 ${expired ? 'bg-surface-muted text-ink-disabled' : 'bg-tint-yellow'}`}
-      aria-label={course.course_name}
-    >
+  const endingSoon = !expired && course.days_left <= ENDING_SOON_DAYS;
+  // E01-REQ-15: opening an expired course shows why it is closed instead of its content.
+  const [opened, setOpened] = useState(false);
+  const body = (
+    <>
       <div className="flex items-start justify-between gap-3">
         <h2 className={`text-[17px] font-semibold leading-6 ${expired ? '' : 'text-ink'}`}>{course.course_name}</h2>
         {expired && (
@@ -24,6 +28,30 @@ function CourseCard({ course }: { course: MyCourseRow }) {
         {course.cohort_name && <span>{fill(vi.courses.cohort, { cohort: course.cohort_name })} · </span>}
         <span>{fill(expired ? vi.courses.expiredOn : vi.courses.accessEnd, { date })}</span>
       </p>
+    </>
+  );
+  return (
+    <li
+      className={`rounded-lg p-4 ${expired ? 'bg-surface-muted text-ink-disabled' : 'bg-tint-yellow'}`}
+      aria-label={course.course_name}
+    >
+      {expired ? (
+        <button type="button" onClick={() => setOpened((v) => !v)} aria-expanded={opened} className="block min-h-11 w-full text-left">
+          {body}
+        </button>
+      ) : (
+        body
+      )}
+      {expired && opened && (
+        <p role="status" className="mt-3 rounded-md bg-surface p-3 text-sm text-ink">
+          {fill(vi.courses.expiredClosed, { date })}
+        </p>
+      )}
+      {endingSoon && (
+        <p role="status" className="mt-3 rounded-md bg-surface p-3 text-sm text-ink">
+          {fill(vi.courses.endingSoon, { date })}
+        </p>
+      )}
     </li>
   );
 }

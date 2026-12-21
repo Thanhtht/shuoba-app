@@ -4,7 +4,7 @@ import { MemoryRouter } from 'react-router';
 import { vi as vitest } from 'vitest';
 import { App } from './App.tsx';
 import { AuthProvider } from './auth/AuthProvider.tsx';
-import type { AdminAccount, AdminApi } from './lib/api.ts';
+import type { AdminAccount, AdminApi, LearnerDetail, LearnerListItem, LearnerSummary } from './lib/api.ts';
 
 export const teacher: AdminAccount = {
   id: 'acc-1',
@@ -34,6 +34,31 @@ export function makeCohortItem(overrides: { id?: string; name?: string; end_date
   };
 }
 
+export const lan: LearnerSummary = {
+  id: 'acc-lan',
+  full_name: 'Nguyễn Thị Lan',
+  username: 'lan.nguyen',
+  phone: '+84912345678',
+  status: 'active',
+  device_limit: 1,
+};
+export const minh: LearnerSummary = { ...lan, id: 'acc-minh', full_name: 'Trần Văn Minh', username: 'minh.tran', phone: '+84933333333' };
+export const lanItem: LearnerListItem = { learner: lan, cohorts: [{ id: 'cohort-1', name: 'K1' }] };
+export const minhItem: LearnerListItem = { learner: minh, cohorts: [{ id: 'cohort-2', name: 'K2' }] };
+export const lanDetail: LearnerDetail = {
+  learner: lan,
+  enrollments: [
+    {
+      id: 'enr-1',
+      cohort_id: 'cohort-1',
+      cohort_name: 'K1',
+      course_name: 'Tiếng Trung nhà máy',
+      access_end_date: '2099-06-30',
+      status: 'active',
+    },
+  ],
+};
+
 /** A fake backend: signed in as the teacher with one course and one cohort, unless overridden. */
 export function makeApi(overrides: Partial<AdminApi> = {}): AdminApi {
   return {
@@ -51,6 +76,22 @@ export function makeApi(overrides: Partial<AdminApi> = {}): AdminApi {
       phone: '+84912345678',
       one_time_password: 'Xk7mP2qR',
     }),
+    listLearners: vitest.fn().mockResolvedValue([lanItem, minhItem]),
+    getLearner: vitest.fn().mockResolvedValue(lanDetail),
+    enrollLearner: vitest.fn().mockResolvedValue(undefined),
+    setAccessEndDate: vitest.fn().mockResolvedValue(undefined),
+    removeEnrollment: vitest.fn().mockResolvedValue(undefined),
+    resetPassword: vitest.fn().mockResolvedValue({
+      account_id: 'acc-lan',
+      username: 'lan.nguyen',
+      phone: '+84912345678',
+      one_time_password: 'Zq8wT4nB',
+    }),
+    setDeviceLimit: vitest.fn().mockResolvedValue(undefined),
+    setAccountStatus: vitest.fn().mockResolvedValue(undefined),
+    anonymizeAccount: vitest.fn().mockResolvedValue(undefined),
+    hideCohort: vitest.fn().mockResolvedValue(undefined),
+    listAuditLog: vitest.fn().mockResolvedValue([]),
     changePassword: vitest.fn().mockResolvedValue(teacher),
     ...overrides,
   };
