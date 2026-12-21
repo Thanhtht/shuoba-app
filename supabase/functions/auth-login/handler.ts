@@ -1,5 +1,5 @@
 // auth-login: login by username or phone for both apps (AD-4, AD-25). Called without a token.
-// Story 1 scope: no lockout and no device limit yet (story 1.3).
+// Also: lockout after 10 failures in 15 minutes (E01-REQ-07) and the learner device limit (E01-REQ-10, INV-1).
 import { errorResponse, jsonResponse, logEvent, preflight, readJsonObject } from '../_shared/http.ts';
 import { internalEmail, isAdminRole, type AccountRecord } from '../_shared/accounts.ts';
 import { isPhoneIdentifier, normalizePhone, normalizeUsername } from '../../../packages/shared/src/validation.ts';
@@ -17,6 +17,12 @@ export interface AuthLoginDeps {
   signIn(email: string, password: string): Promise<SignedInSession | null>;
   /** Ends the session that `signIn` just opened. */
   endSession(accessToken: string): Promise<void>;
+  /** Seconds the identifier is still refused, or 0 (E01-REQ-07). `identifier` is normalized. */
+  lockoutSecondsLeft(identifier: string): Promise<number>;
+  /** Records one attempt for the lockout count. `identifier` is normalized. */
+  recordAttempt(identifier: string, succeeded: boolean): Promise<void>;
+  /** Deletes the account's oldest sessions so only `keep` remain (E01-REQ-10). */
+  endOldestSessions(accountId: string, keep: number): Promise<void>;
 }
 
 export async function handleAuthLogin(req: Request, deps: AuthLoginDeps): Promise<Response> {
@@ -38,11 +44,17 @@ export async function handleAuthLogin(req: Request, deps: AuthLoginDeps): Promis
   }
 
   try {
-    const account = await findAccount(deps, identifier);
-    if (!account) return errorResponse('INVALID_CREDENTIALS');
+    const key = normalizeIdentifier(identifier);
+    // E01-REQ-07: a refused attempt is not recorded, so the pause never grows.
+    const lockedFor = await deps.lockoutSecondsLeft(key);
+    if (lockedFor > 0) return errorResponse('LOCKED_OUT', { retry_after_seconds: lockedFor });
 
-    const session = await deps.signIn(internalEmail(account.id), password);
-    if (!session) return errorResponse('INVALID_CREDENTIALS');
+    const account = await findAccount(deps, identifier);
+    const session = account ? await deps.signIn(internalEmail(account.id), password) : null;
+    if (!account || !session) {
+      await deps.recordAttempt(key, false);
+      return errorResponse('INVALID_CREDENTIALS');
+    }
 
     // AD-25: status errors come only after the password matched, so they do not reveal that an identifier exists.
     if (account.status !== 'active') {
@@ -54,6 +66,12 @@ export async function handleAuthLogin(req: Request, deps: AuthLoginDeps): Promis
       await deps.endSession(session.access_token); // INV-3
       return errorResponse('WRONG_APP');
     }
+
+    // Only a fully accepted login resets the failure count, so an early failure cannot leave a session behind.
+    await deps.recordAttempt(key, true);
+
+    // INV-1: a learner signing in on a new phone ends the oldest sessions above the device limit.
+    if (account.role === 'learner') await deps.endOldestSessions(account.id, Math.max(1, account.device_limit));
 
     logEvent('auth-login.succeeded', { account_id: account.id, app });
     return jsonResponse(200, {
@@ -74,4 +92,10 @@ async function findAccount(deps: AuthLoginDeps, identifier: string): Promise<Acc
     return phone ? deps.findAccountByPhone(phone) : null;
   }
   return deps.findAccountByUsername(normalizeUsername(identifier));
+}
+
+/** The key of the failed-login count: a phone as `+84…`, otherwise the lower-case username. */
+function normalizeIdentifier(identifier: string): string {
+  if (isPhoneIdentifier(identifier)) return normalizePhone(identifier) ?? identifier.trim();
+  return normalizeUsername(identifier);
 }

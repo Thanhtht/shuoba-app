@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query';
+import { Link } from 'react-router';
 import type { MyCourseRow } from '@shuoba/shared';
 import { useApi, useAuth } from '../auth/AuthProvider.tsx';
 import { fill, formatDate, vi } from '../i18n/vi.ts';
@@ -40,9 +41,14 @@ export function CourseListPage() {
           {account && <p className="text-sm text-ink-secondary">{fill(vi.courses.greeting, { name: account.full_name })}</p>}
           <h1 className="text-[22px] font-bold leading-[30px]">{vi.courses.title}</h1>
         </div>
-        <button type="button" onClick={() => void logout()} className="min-h-11 text-sm font-semibold text-brand-red">
-          {vi.courses.logout}
-        </button>
+        <div className="flex shrink-0 items-center gap-4">
+          <Link to="/account" className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-red">
+            {vi.courses.account}
+          </Link>
+          <button type="button" onClick={() => void logout()} className="min-h-11 text-sm font-semibold text-brand-red">
+            {vi.courses.logout}
+          </button>
+        </div>
       </header>
 
       {courses.isPending && (

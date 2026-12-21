@@ -8,6 +8,8 @@ export interface AccountRecord {
   role: AccountRole;
   status: AccountStatus;
   must_set_password: boolean;
+  /** How many phones may be signed in at once (INV-1); learners only. */
+  device_limit: number;
 }
 
 /** Supabase Auth has no username login: each auth user gets an internal email made from the account id (AD-4). */

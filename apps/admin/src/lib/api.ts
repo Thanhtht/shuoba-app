@@ -3,6 +3,7 @@
 import { FunctionsHttpError, type SupabaseClient } from '@supabase/supabase-js';
 import { isErrorCode, type CohortRow, type CourseRow, type AccountRole } from '@shuoba/shared';
 import type { ApiErrorCode } from '../i18n/vi.ts';
+import { browserStore, clearActive, isIdleExpired, markActive, type ActivityStore } from './idle.ts';
 
 export class ApiError extends Error {
   constructor(
@@ -44,8 +45,13 @@ export interface CreatedAccount {
 export interface AdminApi {
   /** Signs in through `auth-login` with `app: "admin"`; refuses learner accounts (INV-3). */
   login(identifier: string, password: string): Promise<AdminAccount>;
-  /** The account of the stored session, or null. */
+  /**
+   * The account of the stored session, or null. Throws SESSION_ENDED when the session was idle for more than
+   * 7 days or the server no longer knows it (E01-REQ-22); the stored session is cleared first.
+   */
   restoreSession(): Promise<AdminAccount | null>;
+  /** Remembers that the teacher is using the website now (E01-REQ-22). */
+  recordActivity(): void;
   logout(): Promise<void>;
   listCourses(): Promise<CourseRow[]>;
   createCourse(name: string): Promise<CourseRow>;
@@ -94,7 +100,15 @@ async function invoke<T>(client: SupabaseClient, name: string, body: Record<stri
   return data as T;
 }
 
-export function createSupabaseApi(client: SupabaseClient): AdminApi {
+export interface ApiClock {
+  now(): number;
+  store: ActivityStore | null;
+}
+
+export function createSupabaseApi(
+  client: SupabaseClient,
+  clock: ApiClock = { now: () => Date.now(), store: browserStore() },
+): AdminApi {
   async function loadAccount(userId: string): Promise<AdminAccount | null> {
     const { data, error } = await client.from('accounts').select(ACCOUNT_COLUMNS).eq('id', userId).single();
     if (error || !data) return null;
@@ -128,19 +142,35 @@ export function createSupabaseApi(client: SupabaseClient): AdminApi {
         await client.auth.signOut();
         throw new ApiError('WRONG_APP');
       }
+      markActive(clock.store, clock.now());
       return account;
     },
 
     async restoreSession() {
       const { data } = await client.auth.getSession();
       if (!data.session) return null;
+      // E01-REQ-22: idle for more than 7 days, or ended on the server (`is_session_active()`).
+      const idle = isIdleExpired(clock.store, clock.now());
+      const active = idle ? false : (await client.rpc('is_session_active')).data !== false;
+      if (!active) {
+        await client.auth.signOut({ scope: 'local' });
+        clearActive(clock.store);
+        throw new ApiError('SESSION_ENDED');
+      }
       const account = await loadAccount(data.session.user.id);
       if (!account) await client.auth.signOut();
+      // Opening the website counts as use; this also starts the clock for sessions stored before this rule.
+      else markActive(clock.store, clock.now());
       return account;
+    },
+
+    recordActivity() {
+      markActive(clock.store, clock.now());
     },
 
     async logout() {
       await client.auth.signOut();
+      clearActive(clock.store);
     },
 
     async listCourses() {

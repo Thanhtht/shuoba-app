@@ -9,6 +9,9 @@ export const errorMessages: Record<ApiErrorCode, string> = {
   NETWORK: 'Mất kết nối mạng. Kiểm tra wifi hoặc 4G.',
 };
 
+/** E01-REQ-07: shown while a login name is paused; `{minutes}` is the wait, rounded up. */
+export const lockedOutMessage = 'Bạn đã nhập sai quá nhiều lần. Hãy thử lại sau {minutes} phút.';
+
 export const vi = {
   appName: 'ShuoBa',
   roles: { admin: 'Giáo viên', super_admin: 'Quản trị viên' },

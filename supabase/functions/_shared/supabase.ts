@@ -24,7 +24,7 @@ export function anonClient(): SupabaseClient {
   return createClient(env('SUPABASE_URL'), env('SUPABASE_ANON_KEY'), noSession);
 }
 
-const ACCOUNT_COLUMNS = 'id, center_id, role, status, must_set_password';
+const ACCOUNT_COLUMNS = 'id, center_id, role, status, must_set_password, device_limit';
 
 export async function findAccountBy(
   db: SupabaseClient,

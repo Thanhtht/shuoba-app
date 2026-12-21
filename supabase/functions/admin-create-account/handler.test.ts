@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { DuplicateAccountError, handleCreateAccount, type CohortRecord, type CreateAccountDeps } from './handler.ts';
 import type { AccountRecord } from '../_shared/accounts.ts';
 
-const teacher: AccountRecord = { id: 'ha-id', center_id: 'cA', role: 'admin', status: 'active', must_set_password: false };
+const teacher: AccountRecord = { id: 'ha-id', center_id: 'cA', role: 'admin', status: 'active', must_set_password: false, device_limit: 1 };
 const superAdmin: AccountRecord = { ...teacher, id: 'sa-id', role: 'super_admin' };
 const learnerCaller: AccountRecord = { ...teacher, id: 'l-id', role: 'learner' };
 const k1: CohortRecord = { id: 'k1', center_id: 'cA', course_id: 'course1', end_date: '2027-03-31', status: 'active' };

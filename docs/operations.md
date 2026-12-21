@@ -12,6 +12,7 @@ Environments (arch spine, AD-16): a free **development** Supabase project (used 
 | Allow anonymous sign-ins | Same page | OFF | Same reason. |
 | Confirm email | Same page | Leave as is | Accounts use an internal address (`<account_id>@login.shuoba.invalid`); nobody receives mail. |
 | Site URL and redirect URLs | Authentication > URL Configuration | The production learner site URL; add the Netlify preview URLs to the development project | Needed by Supabase Auth for any redirect. |
+| **Sessions: Time-box user sessions and Inactivity timeout** | Authentication > Sessions (Pro plan only; the free plan has no such settings) | **OFF / blank** | INV-1, E01-REQ-12: a learner stays signed in until log out, a newer login above the device limit, a password reset or a lock. The one-phone rule is kept by the database (`auth-login` ends the oldest sessions), never by these project-wide settings. |
 | Spend cap and usage alert | Organization > Billing | Spend cap ON; usage alert at 200 GB video traffic a month | Arch spine "Spend caps". |
 
 How to check BR-01 on a hosted project: sign-up must fail. With the project URL and anon key in your shell, `POST {url}/auth/v1/signup` with any email and password must answer an error such as "Signups not allowed", not a user.

@@ -7,7 +7,7 @@ import { errorText } from '../lib/errorText.ts';
 
 /** A-login (E01-REQ-20): username and password; learners are refused (E01-REQ-21). */
 export function LoginPage() {
-  const { status, login } = useAuth();
+  const { status, login, sessionExpired } = useAuth();
   const location = useLocation();
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -16,7 +16,7 @@ export function LoginPage() {
   const [busy, setBusy] = useState(false);
 
   if (status === 'signedIn') return <Navigate to="/" replace />;
-  const expired = (location.state as { expired?: boolean } | null)?.expired;
+  const expired = sessionExpired || (location.state as { expired?: boolean } | null)?.expired;
 
   async function submit(event: FormEvent) {
     event.preventDefault();

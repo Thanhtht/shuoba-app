@@ -10,6 +10,9 @@ export const errorMessages: Record<ApiErrorCode, string> = {
   NETWORK: 'Mất kết nối mạng. Kiểm tra wifi hoặc 4G.',
 };
 
+/** E01-REQ-07: shown while an identifier is paused; `{minutes}` is the wait, rounded up. */
+export const lockedOutMessage = 'Bạn đã nhập sai quá nhiều lần. Hãy thử lại sau {minutes} phút.';
+
 export const vi = {
   appName: 'ShuoBa',
   tagline: '說吧 • Học tiếng Trung đi làm',
@@ -28,6 +31,30 @@ export const vi = {
     submit: 'Đăng nhập',
     submitting: 'Đang đăng nhập...',
     required: 'Hãy nhập tên đăng nhập hoặc số điện thoại và mật khẩu.',
+    forgot: 'Quên mật khẩu?',
+    forgotHelp: 'Hãy liên hệ giáo viên để được cấp lại mật khẩu.',
+  },
+  account: {
+    title: 'Tài khoản',
+    back: 'Quay lại khoá học',
+    fullName: 'Họ và tên',
+    username: 'Tên đăng nhập',
+    phone: 'Số điện thoại',
+    noPhone: 'Chưa có',
+    phoneTitle: 'Đổi số điện thoại',
+    phoneNew: 'Số điện thoại mới',
+    phoneHint: 'Bạn sẽ đăng nhập bằng số mới. Số cũ không dùng để đăng nhập được nữa.',
+    phoneSubmit: 'Lưu số điện thoại',
+    phoneDone: 'Đã đổi số điện thoại.',
+    passwordTitle: 'Đổi mật khẩu',
+    passwordCurrent: 'Mật khẩu hiện tại',
+    passwordNew: 'Mật khẩu mới',
+    passwordConfirm: 'Nhập lại mật khẩu mới',
+    passwordSubmit: 'Đổi mật khẩu',
+    passwordDone: 'Đã đổi mật khẩu.',
+    mismatch: 'Hai mật khẩu chưa giống nhau.',
+    saving: 'Đang lưu...',
+    logout: 'Đăng xuất',
   },
   setPassword: {
     title: 'Tạo mật khẩu của bạn',
@@ -87,6 +114,7 @@ export const vi = {
     empty: 'Bạn chưa có khoá học nào. Hãy liên hệ giáo viên.',
     loadFailed: 'Không tải được khoá học. Hãy thử lại.',
     logout: 'Đăng xuất',
+    account: 'Tài khoản',
   },
 };
 
