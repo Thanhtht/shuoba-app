@@ -13,3 +13,6 @@ test-results/
 # Capacitor native projects are generated in CI (see .github/workflows/ci.yml); not committed.
 apps/learner/android/
 apps/learner/ios/
+
+# BMAD per-person setting (which initiative this person is working on); not shared.
+_bmad/config.user.toml
