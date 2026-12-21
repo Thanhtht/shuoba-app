@@ -7,7 +7,13 @@ import { App } from './App.tsx';
 import { AuthProvider } from './auth/AuthProvider.tsx';
 import type { LearnerAccount, LearnerApi } from './lib/api.ts';
 
-export const lan: LearnerAccount = { id: 'acc-lan', full_name: 'Nguyễn Thị Lan', must_set_password: false };
+export const lan: LearnerAccount = {
+  id: 'acc-lan',
+  full_name: 'Nguyễn Thị Lan',
+  username: 'lan.nguyen',
+  phone: '+84912345678',
+  must_set_password: false,
+};
 export const lanFirstLogin: LearnerAccount = { ...lan, must_set_password: true };
 
 export function makeCourse(overrides: Partial<MyCourseRow> = {}): MyCourseRow {
@@ -31,7 +37,9 @@ export function makeApi(overrides: Partial<LearnerApi> = {}): LearnerApi {
     restoreSession: vitest.fn().mockResolvedValue(null),
     setPassword: vitest.fn().mockResolvedValue(undefined),
     getMyCourses: vitest.fn().mockResolvedValue([makeCourse()]),
+    changePhone: vitest.fn().mockImplementation(async (phone: string) => phone),
     logout: vitest.fn().mockResolvedValue(undefined),
+    forgetSession: vitest.fn().mockResolvedValue(undefined),
     ...overrides,
   };
 }

@@ -1,6 +1,6 @@
 import { FunctionsHttpError, type SupabaseClient } from '@supabase/supabase-js';
 import { describe, expect, it, vi as vitest } from 'vitest';
-import { ACCOUNT_COLUMNS, ApiError, createSupabaseApi } from './lib/api.ts';
+import { ApiError, createSupabaseApi } from './lib/api.ts';
 
 function httpError(status: number, body: unknown) {
   return new FunctionsHttpError(new Response(JSON.stringify(body), { status }));
@@ -11,20 +11,27 @@ function makeClient(options: {
   role?: string;
   status?: string;
   mustSetPassword?: boolean;
-  rpc?: ReturnType<typeof vitest.fn>;
+  rpc?: (name: string, args?: unknown) => Promise<unknown>;
+  accountError?: string;
 }) {
-  const select = vitest.fn();
-  const single = vitest.fn().mockResolvedValue({
-    data: {
-      id: 'u1',
-      role: options.role ?? 'learner',
-      status: options.status ?? 'active',
-      full_name: 'Nguyễn Thị Lan',
-      must_set_password: options.mustSetPassword ?? false,
-    },
-    error: null,
+  const accountRow = {
+    id: 'u1',
+    role: options.role ?? 'learner',
+    status: options.status ?? 'active',
+    full_name: 'Nguyễn Thị Lan',
+    username: 'lan.nguyen',
+    phone: '+84912345678',
+    must_set_password: options.mustSetPassword ?? false,
+  };
+  // `get_my_account` answers the account (or SESSION_ENDED); every other function goes to `options.rpc`.
+  const rpc = vitest.fn((name: string, args?: unknown) => {
+    if (name === 'get_my_account') {
+      return options.accountError
+        ? Promise.resolve({ data: null, error: { message: options.accountError } })
+        : Promise.resolve({ data: [accountRow], error: null });
+    }
+    return options.rpc ? (args === undefined ? options.rpc(name) : options.rpc(name, args)) : Promise.resolve({ data: null, error: null });
   });
-  select.mockReturnValue({ eq: vitest.fn().mockReturnValue({ single }) });
   const client = {
     functions: { invoke: options.invoke ?? vitest.fn() },
     auth: {
@@ -32,10 +39,10 @@ function makeClient(options: {
       signOut: vitest.fn().mockResolvedValue({ error: null }),
       getSession: vitest.fn().mockResolvedValue({ data: { session: { user: { id: 'u1' } } } }),
     },
-    from: vitest.fn().mockReturnValue({ select }),
-    rpc: options.rpc ?? vitest.fn(),
+    from: vitest.fn(),
+    rpc,
   };
-  return { client, select, api: createSupabaseApi(client as unknown as SupabaseClient) };
+  return { client, api: createSupabaseApi(client as unknown as SupabaseClient) };
 }
 
 const tokens = { data: { access_token: 'a', refresh_token: 'r', must_set_password: true }, error: null };
@@ -47,7 +54,13 @@ describe('createSupabaseApi.login', () => {
     const account = await api.login('0912345678', 'Xk7mP2qR');
     expect(invoke).toHaveBeenCalledWith('auth-login', { body: { identifier: '0912345678', password: 'Xk7mP2qR', app: 'learner' } });
     expect(client.auth.setSession).toHaveBeenCalledWith({ access_token: 'a', refresh_token: 'r' });
-    expect(account).toEqual({ id: 'u1', full_name: 'Nguyễn Thị Lan', must_set_password: true });
+    expect(account).toEqual({
+      id: 'u1',
+      full_name: 'Nguyễn Thị Lan',
+      username: 'lan.nguyen',
+      phone: '+84912345678',
+      must_set_password: true,
+    });
   });
 
   it('turns WRONG_APP and INVALID_CREDENTIALS from the function into ApiErrors (E01-REQ-06, INV-3)', async () => {
@@ -71,12 +84,12 @@ describe('createSupabaseApi.login', () => {
     expect(client.auth.signOut).toHaveBeenCalled();
   });
 
-  it('never selects a password or hash column from accounts (BR-05)', async () => {
+  it('reads the account through get_my_account() and never from a table (BR-05, E01-REQ-11)', async () => {
     const invoke = vitest.fn().mockResolvedValue(tokens);
-    const { select, api } = makeClient({ invoke });
+    const { client, api } = makeClient({ invoke });
     await api.login('a', 'b');
-    expect(select).toHaveBeenCalledWith(ACCOUNT_COLUMNS);
-    expect(ACCOUNT_COLUMNS.replace('must_set_password', '')).not.toMatch(/password|hash/i);
+    expect(client.rpc).toHaveBeenCalledWith('get_my_account');
+    expect(client.from).not.toHaveBeenCalled();
   });
 });
 
@@ -86,6 +99,45 @@ describe('createSupabaseApi.restoreSession', () => {
     const admin = makeClient({ role: 'super_admin' });
     expect(await admin.api.restoreSession()).toBeNull();
     expect(admin.client.auth.signOut).toHaveBeenCalled();
+  });
+});
+
+describe('createSupabaseApi.restoreSession after the server ended the session (E01-REQ-11, E01-REQ-42)', () => {
+  it('drops the stored session and throws SESSION_ENDED', async () => {
+    const { client, api } = makeClient({ accountError: 'SESSION_ENDED' });
+    await expect(api.restoreSession()).rejects.toMatchObject({ code: 'SESSION_ENDED' });
+    expect(client.auth.signOut).toHaveBeenCalledWith({ scope: 'local' });
+  });
+});
+
+describe('createSupabaseApi.logout (E01-REQ-17)', () => {
+  it('ends this phone\'s session on the server', async () => {
+    const { client, api } = makeClient({});
+    await api.logout();
+    expect(client.auth.signOut).toHaveBeenCalledWith({ scope: 'local' });
+  });
+});
+
+describe('createSupabaseApi.changePhone (E01-REQ-18, E01-REQ-19)', () => {
+  it('sends the number normalized to E.164', async () => {
+    const rpc = vitest.fn().mockResolvedValue({ data: null, error: null });
+    const { api } = makeClient({ rpc });
+    expect(await api.changePhone('0912 345 678')).toBe('+84912345678');
+    expect(rpc).toHaveBeenCalledWith('change_my_phone', { p_phone: '+84912345678' });
+    expect(await api.changePhone('+886912345678')).toBe('+886912345678');
+  });
+
+  it('refuses a bad number without calling the server', async () => {
+    const rpc = vitest.fn();
+    await expect(makeClient({ rpc }).api.changePhone('12345')).rejects.toMatchObject({ code: 'PHONE_INVALID' });
+    expect(rpc).not.toHaveBeenCalled();
+  });
+
+  it('maps PHONE_TAKEN and SESSION_ENDED from the database', async () => {
+    for (const code of ['PHONE_TAKEN', 'SESSION_ENDED']) {
+      const rpc = vitest.fn().mockResolvedValue({ data: null, error: { message: code } });
+      await expect(makeClient({ rpc }).api.changePhone('0912345678')).rejects.toMatchObject({ code });
+    }
   });
 });
 

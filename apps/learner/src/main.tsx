@@ -15,7 +15,8 @@ if (import.meta.env.DEV) enableConsoleTracking();
 
 startInstallPromptListener();
 
-const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } } });
+// Window focus refetches data, so a phone whose session ended notices as soon as the learner comes back (E01-REQ-42).
+const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
 const api = createSupabaseApi(createBrowserClient());
 
 createRoot(document.getElementById('root')!).render(

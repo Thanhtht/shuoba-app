@@ -39,6 +39,7 @@ export function makeApi(overrides: Partial<AdminApi> = {}): AdminApi {
   return {
     login: vitest.fn().mockResolvedValue(teacher),
     restoreSession: vitest.fn().mockResolvedValue(teacher),
+    recordActivity: vitest.fn(),
     logout: vitest.fn().mockResolvedValue(undefined),
     listCourses: vitest.fn().mockResolvedValue([makeCourse()]),
     createCourse: vitest.fn().mockResolvedValue(makeCourse()),

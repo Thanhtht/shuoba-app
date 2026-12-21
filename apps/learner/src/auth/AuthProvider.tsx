@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { track } from '@shuoba/shared';
-import type { LearnerAccount, LearnerApi } from '../lib/api.ts';
+import { ApiError, type LearnerAccount, type LearnerApi } from '../lib/api.ts';
 
 interface AuthState {
   /**
@@ -12,9 +12,17 @@ interface AuthState {
   account: LearnerAccount | null;
   /** True when the password typed at login is still in memory, so S02 need not ask for it again. */
   hasCurrentPassword: boolean;
+  /** Set when the server ended this phone's session (E01-REQ-42); S01 shows the message until the next login try. */
+  sessionEnded: boolean;
   login(identifier: string, password: string): Promise<void>;
   /** `currentPassword` may be omitted when `hasCurrentPassword` is true. */
   setPassword(newPassword: string, currentPassword?: string): Promise<void>;
+  /** S10: replaces the password; the learner stays signed in (E01-REQ-17). */
+  changePassword(currentPassword: string, newPassword: string): Promise<void>;
+  /** S10: replaces the login phone number (E01-REQ-18, E01-REQ-19). */
+  changePhone(phone: string): Promise<void>;
+  /** Any code that meets a SESSION_ENDED error calls this; it returns the learner to S01 with the message. */
+  reportSessionEnded(): void;
   logout(): Promise<void>;
 }
 
@@ -46,6 +54,30 @@ export function AuthProvider({ api, children }: { api: LearnerApi; children: Rea
   const loginPassword = useRef<string | null>(null);
   const loginIdentifier = useRef<string | null>(null);
   const [hasCurrentPassword, setHasCurrentPassword] = useState(false);
+  const [sessionEnded, setSessionEnded] = useState(false);
+
+  const reportSessionEnded = useCallback(() => {
+    // The server ended this session (E01-REQ-10, E01-REQ-11): drop what is stored here and show S01 with the message.
+    loginPassword.current = null;
+    loginIdentifier.current = null;
+    setHasCurrentPassword(false);
+    void api.forgetSession();
+    queryClient.clear();
+    setAccount(null);
+    setStatus('signedOut');
+    setSessionEnded(true);
+  }, [api, queryClient]);
+
+  // E01-REQ-42: a refused data request of any screen sends the learner back to S01.
+  useEffect(
+    () =>
+      queryClient.getQueryCache().subscribe((event) => {
+        if (event.type !== 'updated' || event.action.type !== 'error') return;
+        const error: unknown = event.action.error;
+        if (error instanceof ApiError && error.code === 'SESSION_ENDED') reportSessionEnded();
+      }),
+    [queryClient, reportSessionEnded],
+  );
 
   useEffect(() => {
     let cancelled = false;
@@ -56,8 +88,12 @@ export function AuthProvider({ api, children }: { api: LearnerApi; children: Rea
         setAccount(restored);
         setStatus(statusOf(restored));
       })
-      .catch(() => {
-        if (!cancelled) setStatus('signedOut');
+      .catch((e: unknown) => {
+        if (cancelled) return;
+        if (e instanceof ApiError && e.code === 'SESSION_ENDED') {
+          setSessionEnded(true);
+        }
+        setStatus('signedOut');
       });
     return () => {
       cancelled = true;
@@ -66,6 +102,7 @@ export function AuthProvider({ api, children }: { api: LearnerApi; children: Rea
 
   const login = useCallback(
     async (identifier: string, password: string) => {
+      setSessionEnded(false);
       const signedIn = await api.login(identifier, password);
       // E01-REQ-39: one event per successful login, with the account id only (no name, username or phone).
       track('login_succeeded', { account_id: signedIn.id });
@@ -117,9 +154,60 @@ export function AuthProvider({ api, children }: { api: LearnerApi; children: Rea
     setStatus('signedOut');
   }, [api, queryClient]);
 
+  const changePassword = useCallback(
+    async (currentPassword: string, newPassword: string) => {
+      if (!account) throw new ApiError('FORBIDDEN');
+      try {
+        await api.setPassword(currentPassword, newPassword);
+      } catch (e) {
+        if (e instanceof ApiError && e.code === 'SESSION_ENDED') reportSessionEnded();
+        throw e;
+      }
+      // As in S02: a password change can end the old session on the server, so sign in again with the new one.
+      try {
+        const refreshed = await api.login(account.username, newPassword);
+        setAccount({ ...refreshed, must_set_password: false });
+      } catch (e) {
+        // The password changed but the old session is gone: send the learner to S01 (without the other-phone message).
+        loginPassword.current = null;
+        loginIdentifier.current = null;
+        void api.forgetSession();
+        queryClient.clear();
+        setAccount(null);
+        setStatus('signedOut');
+        throw e;
+      }
+    },
+    [api, account, queryClient, reportSessionEnded],
+  );
+
+  const changePhone = useCallback(
+    async (phone: string) => {
+      try {
+        const stored = await api.changePhone(phone);
+        setAccount((current) => (current ? { ...current, phone: stored } : current));
+      } catch (e) {
+        if (e instanceof ApiError && e.code === 'SESSION_ENDED') reportSessionEnded();
+        throw e;
+      }
+    },
+    [api, reportSessionEnded],
+  );
+
   const value = useMemo(
-    () => ({ status, account, hasCurrentPassword, login, setPassword, logout }),
-    [status, account, hasCurrentPassword, login, setPassword, logout],
+    () => ({
+      status,
+      account,
+      hasCurrentPassword,
+      sessionEnded,
+      login,
+      setPassword,
+      changePassword,
+      changePhone,
+      reportSessionEnded,
+      logout,
+    }),
+    [status, account, hasCurrentPassword, sessionEnded, login, setPassword, changePassword, changePhone, reportSessionEnded, logout],
   );
   return (
     <ApiContext.Provider value={api}>

@@ -10,6 +10,7 @@ function makeClient(options: {
   invoke: ReturnType<typeof vitest.fn>;
   role?: string;
   status?: string;
+  sessionActive?: boolean;
 }) {
   const select = vitest.fn();
   const single = vitest.fn().mockResolvedValue({
@@ -30,7 +31,9 @@ function makeClient(options: {
     auth: {
       setSession: vitest.fn().mockResolvedValue({ data: { user: { id: 'u1' } }, error: null }),
       signOut: vitest.fn().mockResolvedValue({ error: null }),
+      getSession: vitest.fn().mockResolvedValue({ data: { session: { user: { id: 'u1' } } } }),
     },
+    rpc: vitest.fn().mockResolvedValue({ data: options.sessionActive ?? true, error: null }),
     from: vitest.fn().mockReturnValue({ select }),
   };
   return { client, select };
@@ -94,5 +97,54 @@ describe('createSupabaseApi.createLearner', () => {
     const input = { full_name: 'Lan', username: 'lan.nguyen', phone: '+84912345678', cohort_id: 'k1' };
     await expect(api.createLearner(input)).rejects.toMatchObject({ code: 'USERNAME_TAKEN' });
     expect(invoke).toHaveBeenCalledWith('admin-create-account', { body: { role: 'learner', ...input } });
+  });
+});
+
+describe('createSupabaseApi.restoreSession: 7 days idle (E01-REQ-22)', () => {
+  const DAY = 24 * 60 * 60 * 1000;
+  function memoryStore() {
+    const data = new Map<string, string>();
+    return {
+      getItem: (k: string) => data.get(k) ?? null,
+      setItem: (k: string, v: string) => void data.set(k, v),
+      removeItem: (k: string) => void data.delete(k),
+    };
+  }
+  const invoke = vitest.fn().mockResolvedValue({ data: { access_token: 'a', refresh_token: 'r' }, error: null });
+
+  it('keeps the session when the teacher used the website 6 days ago', async () => {
+    let now = 1_000_000_000_000;
+    const { client } = makeClient({ invoke });
+    const api = createSupabaseApi(client as unknown as SupabaseClient, { now: () => now, store: memoryStore() });
+    await api.login('ha', 'secret1');
+    now += 6 * DAY;
+    expect(await api.restoreSession()).toMatchObject({ id: 'u1' });
+  });
+
+  it('ends the session and throws SESSION_ENDED after 8 days without use', async () => {
+    let now = 1_000_000_000_000;
+    const { client } = makeClient({ invoke });
+    const api = createSupabaseApi(client as unknown as SupabaseClient, { now: () => now, store: memoryStore() });
+    await api.login('ha', 'secret1');
+    now += 8 * DAY;
+    await expect(api.restoreSession()).rejects.toMatchObject({ code: 'SESSION_ENDED' });
+    expect(client.auth.signOut).toHaveBeenLastCalledWith({ scope: 'local' });
+  });
+
+  it('counts activity: use on day 6 keeps the session alive on day 12', async () => {
+    let now = 1_000_000_000_000;
+    const { client } = makeClient({ invoke });
+    const api = createSupabaseApi(client as unknown as SupabaseClient, { now: () => now, store: memoryStore() });
+    await api.login('ha', 'secret1');
+    now += 6 * DAY;
+    api.recordActivity();
+    now += 6 * DAY;
+    expect(await api.restoreSession()).toMatchObject({ id: 'u1' });
+  });
+
+  it('throws SESSION_ENDED when the database says the session is no longer active', async () => {
+    const { client } = makeClient({ invoke, sessionActive: false });
+    const api = createSupabaseApi(client as unknown as SupabaseClient, { now: () => 1, store: memoryStore() });
+    await expect(api.restoreSession()).rejects.toMatchObject({ code: 'SESSION_ENDED' });
   });
 });

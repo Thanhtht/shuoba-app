@@ -22,10 +22,26 @@ describe('S01 login (E01-REQ-05, E01-REQ-06, E01-REQ-21, E01-REQ-39)', () => {
     expect(screen.getByText(/Lần đầu đăng nhập\?/)).toBeInTheDocument();
   });
 
-  it('does not offer a forgot-password text (story 1.3 owns it)', async () => {
+  it('E01-REQ-08: "Quên mật khẩu?" tells the learner to contact the teacher', async () => {
     renderApp(makeApi(), '/login');
-    await screen.findByRole('heading', { name: 'Đăng nhập' });
-    expect(screen.queryByText(/Quên mật khẩu/)).not.toBeInTheDocument();
+    const user = userEvent.setup();
+    expect(screen.queryByText('Hãy liên hệ giáo viên để được cấp lại mật khẩu.')).not.toBeInTheDocument();
+    await user.click(await screen.findByRole('button', { name: 'Quên mật khẩu?' }));
+    expect(screen.getByText('Hãy liên hệ giáo viên để được cấp lại mật khẩu.')).toBeInTheDocument();
+  });
+
+  it('E01-REQ-07: shows the minutes left while the identifier is paused', async () => {
+    const login = vitest.fn().mockRejectedValue(new ApiError('LOCKED_OUT', 840));
+    renderApp(makeApi({ login }), '/login');
+    await fillAndSubmit('lan.nguyen', 'Pass1234');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Hãy thử lại sau 14 phút.');
+  });
+
+  it('E01-REQ-07: rounds a part of a minute up', async () => {
+    const login = vitest.fn().mockRejectedValue(new ApiError('LOCKED_OUT', 61));
+    renderApp(makeApi({ login }), '/login');
+    await fillAndSubmit('lan.nguyen', 'Pass1234');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Hãy thử lại sau 2 phút.');
   });
 
   it('logs in with a phone number as typed and opens the course list (E01-REQ-13)', async () => {

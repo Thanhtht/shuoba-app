@@ -34,8 +34,8 @@ export function jsonResponse(status: number, body: unknown): Response {
 }
 
 /** Error response in the spine format { code, message }. */
-export function errorResponse(code: ErrorCode): Response {
-  return jsonResponse(STATUS_BY_CODE[code], makeError(code));
+export function errorResponse(code: ErrorCode, extra?: { retry_after_seconds?: number }): Response {
+  return jsonResponse(STATUS_BY_CODE[code], makeError(code, extra));
 }
 
 export function preflight(): Response {

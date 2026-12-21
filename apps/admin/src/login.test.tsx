@@ -60,3 +60,32 @@ describe('admin login (E01-REQ-20, E01-REQ-21, E01-REQ-06)', () => {
     expect(await screen.findByRole('heading', { name: 'Đăng nhập quản trị' })).toBeInTheDocument();
   });
 });
+
+describe('admin session rules (E01-REQ-22, E01-REQ-07)', () => {
+  it('E01-REQ-22: shows "Phiên đăng nhập đã hết hạn." when the stored session was idle for 7 days', async () => {
+    const api = makeApi({ restoreSession: vitest.fn().mockRejectedValue(new ApiError('SESSION_ENDED')) });
+    renderApp(api, '/');
+    expect(await screen.findByText('Phiên đăng nhập đã hết hạn.')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Đăng nhập' })).toBeInTheDocument();
+  });
+
+  it('does not show the expiry message to an ordinary signed-out visitor', async () => {
+    renderApp(makeApi({ restoreSession: vitest.fn().mockResolvedValue(null) }), '/login');
+    await screen.findByRole('button', { name: 'Đăng nhập' });
+    expect(screen.queryByText('Phiên đăng nhập đã hết hạn.')).not.toBeInTheDocument();
+  });
+
+  it('records activity while signed in', async () => {
+    const api = makeApi();
+    renderApp(api, '/');
+    await screen.findByRole('heading', { level: 1 });
+    expect(api.recordActivity).toHaveBeenCalled();
+  });
+
+  it('E01-REQ-07: shows the minutes left while the login name is paused', async () => {
+    const login = vitest.fn().mockRejectedValue(new ApiError('LOCKED_OUT', 600));
+    renderApp(makeApi({ login, restoreSession: vitest.fn().mockResolvedValue(null) }), '/login');
+    await fillAndSubmit('co.ha', 'x');
+    expect(await screen.findByRole('alert')).toHaveTextContent('Hãy thử lại sau 10 phút.');
+  });
+});

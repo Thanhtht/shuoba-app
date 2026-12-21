@@ -27,7 +27,7 @@ export type ErrorCode = (typeof ERROR_CODES)[number];
 export interface AppError {
   code: ErrorCode;
   message: string;
-  /** Only for LOCKED_OUT (story 1.3): seconds until the identifier may try again. */
+  /** Only for LOCKED_OUT: seconds until the identifier may try again. */
   retry_after_seconds?: number;
 }
 
@@ -37,7 +37,8 @@ export const ERROR_MESSAGES_VI: Record<ErrorCode, string> = {
   LOCKED_OUT: 'Bạn đã nhập sai quá nhiều lần. Hãy thử lại sau ít phút.',
   WRONG_APP: 'Tài khoản này không dùng được ở đây.',
   ACCOUNT_LOCKED: 'Tài khoản đã bị tạm khoá. Hãy liên hệ giáo viên.',
-  SESSION_ENDED: 'Tài khoản vừa đăng nhập trên điện thoại khác',
+  SESSION_ENDED:
+    'Tài khoản vừa đăng nhập trên điện thoại khác. Hãy đăng nhập lại nếu đây là điện thoại của bạn.',
   PASSWORD_TOO_SHORT: 'Mật khẩu phải có ít nhất 6 ký tự.',
   PASSWORD_SAME_AS_OLD: 'Mật khẩu mới không được trùng mật khẩu cũ.',
   USERNAME_INVALID:

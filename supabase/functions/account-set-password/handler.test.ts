@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { handleSetPassword, type SetPasswordDeps } from './handler.ts';
 import type { AccountRecord } from '../_shared/accounts.ts';
 
-const learner: AccountRecord = { id: 'lan-id', center_id: 'c1', role: 'learner', status: 'active', must_set_password: true };
+const learner: AccountRecord = { id: 'lan-id', center_id: 'c1', role: 'learner', status: 'active', must_set_password: true, device_limit: 1 };
 
 function makeDeps(overrides: Partial<SetPasswordDeps> = {}) {
   return {

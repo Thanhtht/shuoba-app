@@ -2,16 +2,17 @@ import { useState, type FormEvent } from 'react';
 import { Navigate } from 'react-router';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { Field, PasswordInput, inputClass, primaryButtonClass } from '../components/ui.tsx';
-import { vi } from '../i18n/vi.ts';
+import { errorMessages, vi } from '../i18n/vi.ts';
 import { errorText } from '../lib/errorText.ts';
 
 /** S01: login by username or phone number (E01-REQ-05, E01-REQ-06). */
 export function LoginPage() {
-  const { status, login } = useAuth();
+  const { status, login, sessionEnded } = useAuth();
   const [identifier, setIdentifier] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
+  const [showForgot, setShowForgot] = useState(false);
 
   if (status === 'signedIn' || status === 'mustSetPassword') return <Navigate to="/" replace />;
 
@@ -57,7 +58,25 @@ export function LoginPage() {
             <PasswordInput id="login-password" value={password} onChange={setPassword} autoComplete="current-password" />
           </Field>
         </div>
+        <button
+          type="button"
+          aria-expanded={showForgot}
+          onClick={() => setShowForgot((v) => !v)}
+          className="mt-4 min-h-11 self-start text-sm font-semibold text-brand-red"
+        >
+          {vi.login.forgot}
+        </button>
+        {showForgot && (
+          <p role="status" className="mt-1 rounded-md bg-surface-muted p-4">
+            {vi.login.forgotHelp}
+          </p>
+        )}
         <p className="mt-5 rounded-md bg-tint-yellow p-4">{vi.login.firstTimeHint}</p>
+        {sessionEnded && !error && (
+          <p role="alert" className="mt-4 rounded-md bg-error-tint p-4 text-error-ink">
+            {errorMessages.SESSION_ENDED}
+          </p>
+        )}
         {error && (
           <p role="alert" className="mt-4 rounded-md bg-error-tint p-4 text-error-ink">
             {error}

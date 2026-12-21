@@ -16,4 +16,9 @@ describe('errors', () => {
     expect(isErrorCode('USERNAME_TAKEN')).toBe(true);
     expect(isErrorCode('nope')).toBe(false);
   });
+  it('E01-REQ-42: the session-ended text names the other phone and the way back', () => {
+    expect(ERROR_MESSAGES_VI.SESSION_ENDED).toBe(
+      'Tài khoản vừa đăng nhập trên điện thoại khác. Hãy đăng nhập lại nếu đây là điện thoại của bạn.',
+    );
+  });
 });
