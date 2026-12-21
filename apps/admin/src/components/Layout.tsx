@@ -26,6 +26,15 @@ export function Layout() {
           >
             {vi.nav.cohorts}
           </NavLink>
+          <div className="mt-4 px-3 py-2 text-xs font-medium text-admin-ink-secondary">{vi.nav.groupAccount}</div>
+          <NavLink
+            to="/password"
+            className={({ isActive }) =>
+              `block rounded-md px-3 py-2 ${isActive ? 'bg-tint-red font-medium text-brand-red' : 'text-admin-ink-table'}`
+            }
+          >
+            {vi.nav.changePassword}
+          </NavLink>
         </nav>
         <div className="border-t border-admin-divider px-6 py-4">
           <div className="mb-2 text-xs text-admin-ink-secondary">{account?.username}</div>

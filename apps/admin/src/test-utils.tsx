@@ -50,6 +50,7 @@ export function makeApi(overrides: Partial<AdminApi> = {}): AdminApi {
       phone: '+84912345678',
       one_time_password: 'Xk7mP2qR',
     }),
+    changePassword: vitest.fn().mockResolvedValue(teacher),
     ...overrides,
   };
 }

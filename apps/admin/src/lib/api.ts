@@ -52,6 +52,8 @@ export interface AdminApi {
   listCohorts(): Promise<CohortListItem[]>;
   createCohort(input: { name: string; course_id: string; end_date: string }): Promise<CohortRow>;
   createLearner(input: NewLearnerInput): Promise<CreatedAccount>;
+  /** Replaces the signed-in account's password, then signs in again because the old session ends. */
+  changePassword(currentPassword: string, newPassword: string): Promise<AdminAccount>;
 }
 
 /** Columns the website reads from `accounts`. It never asks for a password or hash (BR-05); none exists. */
@@ -192,6 +194,13 @@ export function createSupabaseApi(client: SupabaseClient): AdminApi {
 
     async createLearner(input) {
       return invoke<CreatedAccount>(client, 'admin-create-account', { role: 'learner', ...input });
+    },
+
+    async changePassword(currentPassword, newPassword) {
+      const account = await requireAccount();
+      await invoke(client, 'account-set-password', { current_password: currentPassword, new_password: newPassword });
+      // Changing the password ends the current session on the server, so sign in again with the new one.
+      return this.login(account.username, newPassword);
     },
   };
 }
