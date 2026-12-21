@@ -3,7 +3,7 @@ title: 'A teacher enrolls a learner who then logs in and sees the course'
 type: feature
 ticket: 'story-a-teacher-enrolls-a-learner-who-logs-in'
 created: '2026-12-18'
-status: in-progress
+status: done
 baseline_revision: '72942384d214a771ef93b9263be72d8ba5949044'
 route: full
 route_source: auto
