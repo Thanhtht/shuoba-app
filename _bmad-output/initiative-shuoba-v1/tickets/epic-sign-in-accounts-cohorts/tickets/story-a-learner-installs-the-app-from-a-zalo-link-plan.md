@@ -3,13 +3,13 @@ title: 'A learner installs the app from a Zalo link'
 type: feature
 ticket: 'story-a-learner-installs-the-app-from-a-zalo-link'
 created: '2026-12-21'
-status: draft
-baseline_revision: ''
+status: built
+baseline_revision: '55e75ebff2776db9508b1a37b957b6953ed75b7b'
 route: full
 route_source: auto
 risk: medium
-review: ''
-review_source: ''
+review: quick
+review_source: auto
 lenses_ran: []
 review_loop_iteration: 0
 context:
@@ -90,9 +90,17 @@ context:
 
 ## Implementation Notes
 
+- Built directly from the plan in one session (no coding subagent). Files: `apps/learner/src/platform/{install,storage,fullscreen,clipboard}.ts`, `components/{InstallGate,StepList}.tsx`, `pages/{OpenInBrowserPage,InstallGuidePage}.tsx`, `capacitor.config.ts`, `scripts/capacitor-{android,ios}-check.sh`, CI jobs `capacitor-android` and `capacitor-ios`, `docs/operations.md` section.
+- Added a `clipboard.ts` adapter next to the three in the plan (same AD-13 rule).
+- Capacitor CLI 9.2 needs Node 24, so the two CI jobs use Node 24; the other jobs stay on Node 22. `cap add android` and `cap add ios` were run locally under Node 24 and worked; the emulator and simulator steps could not be run in the cloud container.
+- The app needs `VITE_SUPABASE_*` values to start, so the CI builds use placeholders.
+- Known limit: an iPad that reports a Mac user agent is treated as desktop (goes straight to S01).
+
 ## Plan Change Log
 
 ## Review Triage Log
+
+- Self-review by the builder (no reviewer subagent): gate order, `/install` skip path, in-app "stay" path and the dismissed-prompt case traced against the code; no defects found beyond the iPad limit above (low, not fixed).
 
 ## Design Notes
 

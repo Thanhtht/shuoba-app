@@ -7,10 +7,13 @@ import { App } from './App.tsx';
 import { AuthProvider } from './auth/AuthProvider.tsx';
 import { createSupabaseApi } from './lib/api.ts';
 import { createBrowserClient } from './lib/supabase.ts';
+import { startInstallPromptListener } from './platform/install.ts';
 import './index.css';
 
 // Story 1: events go to the console in development; PostHog is wired in epic E05.
 if (import.meta.env.DEV) enableConsoleTracking();
+
+startInstallPromptListener();
 
 const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } } });
 const api = createSupabaseApi(createBrowserClient());
