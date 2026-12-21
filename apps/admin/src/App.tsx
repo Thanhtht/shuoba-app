@@ -1,8 +1,11 @@
 import { Navigate, Route, Routes } from 'react-router';
 import { useAuth } from './auth/AuthProvider.tsx';
 import { Layout } from './components/Layout.tsx';
+import { AuditLogPage } from './pages/AuditLogPage.tsx';
 import { CohortListPage } from './pages/CohortListPage.tsx';
 import { ChangePasswordPage } from './pages/ChangePasswordPage.tsx';
+import { LearnerDetailPage } from './pages/LearnerDetailPage.tsx';
+import { LearnerListPage } from './pages/LearnerListPage.tsx';
 import { LoginPage } from './pages/LoginPage.tsx';
 import { vi } from './i18n/vi.ts';
 
@@ -19,6 +22,9 @@ export function App() {
       <Route path="/login" element={<LoginPage />} />
       <Route element={<RequireAdmin />}>
         <Route index element={<CohortListPage />} />
+        <Route path="learners" element={<LearnerListPage />} />
+        <Route path="learners/:id" element={<LearnerDetailPage />} />
+        <Route path="audit" element={<AuditLogPage />} />
         <Route path="password" element={<ChangePasswordPage />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

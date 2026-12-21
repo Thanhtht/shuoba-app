@@ -33,17 +33,19 @@ On a **local** stack (needs Docker): `supabase start`, then `supabase db reset` 
 
 ## 3. Edge Functions: deploy and secrets
 
-Functions in this story: `auth-login`, `account-set-password`, `admin-create-account`. Their `verify_jwt` settings are in `supabase/config.toml` (`auth-login` is called before any token exists, so it is `false`).
+Functions: `auth-login`, `account-set-password`, `admin-create-account`, `admin-reset-password`, `admin-anonymize-account`. Their `verify_jwt` settings are in `supabase/config.toml` (`auth-login` is called before any token exists, so it is `false`).
 
 ```
 supabase functions deploy auth-login
 supabase functions deploy account-set-password
 supabase functions deploy admin-create-account
+supabase functions deploy admin-reset-password
+supabase functions deploy admin-anonymize-account
 # or all at once:
 supabase functions deploy --yes
 ```
 
-**Secrets:** these three functions need only `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY`, which Supabase injects into every hosted function automatically. Nothing has to be set by hand. If a later function needs an extra secret, set it with `supabase secrets set NAME=value` or in the dashboard (Edge Functions > Secrets), never in the repo. The service role key never goes into an app, a `VITE_*` variable or a Netlify variable.
+**Secrets:** these five functions need only `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY`, which Supabase injects into every hosted function automatically. Nothing has to be set by hand. If a later function needs an extra secret, set it with `supabase secrets set NAME=value` or in the dashboard (Edge Functions > Secrets), never in the repo. The service role key never goes into an app, a `VITE_*` variable or a Netlify variable.
 
 Check after deploy: Edge Functions > Logs shows JSON lines (`auth-login.succeeded`, ...) and never a password or token.
 
@@ -128,3 +130,15 @@ Use the development project only: each run leaves a course, a Lớp and a learne
 **Phone install check (Thành):** send the learner site address to yourself on Zalo and tap it. In Zalo you see "Mở bằng trình duyệt để cài app" (S14). Open it in Chrome (Android) or Safari (iPhone) and the install guide (S11) shows before login. On Android tap "Cài ứng dụng" then "Cài đặt"; on iPhone use Chia sẻ → Thêm vào MH chính → Thêm. Open the ShuoBa icon from the home screen: it shows the login screen with no install guide. The guide is also reachable at `/install`. Once you tap "Bỏ qua, dùng trên trình duyệt", S11 stops showing on that browser; clear the site data to see it again.
 
 **Capacitor test builds (AD-13):** GitHub Actions jobs "Capacitor Android test build" and "Capacitor iOS test build" generate the native projects (`cap add`), build them unsigned, open the app in an Android emulator and an iOS simulator, and attach a screenshot (artifacts `capacitor-android`, `capacitor-ios`; the Android one also holds the screen text and log). They need no Apple or Google account and no secrets. The native folders are not committed. To try locally you need Node 24, then in `apps/learner`: `pnpm build && pnpm exec cap add android && pnpm exec cap sync android` and open the `android` folder in Android Studio (iOS: the same with `ios` on a Mac with Xcode).
+
+## Monthly password-reset count (OKR-6)
+
+Run in the Supabase SQL editor. It counts distinct learners whose password a teacher reset, per calendar month:
+
+```sql
+select date_trunc('month', created_at) as month, count(distinct target_account_id) as learners_reset
+from public.audit_log
+where action = 'password_reset'
+group by 1
+order by 1 desc;
+```

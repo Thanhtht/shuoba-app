@@ -44,3 +44,28 @@ describe('Session ended by a login on another phone (E01-REQ-10, E01-REQ-11, E01
     expect(screen.queryByText(OTHER_PHONE)).not.toBeInTheDocument();
   });
 });
+
+describe('Account locked by a teacher (E01-REQ-46)', () => {
+  const LOCKED = 'Tài khoản đã bị tạm khoá. Hãy liên hệ giáo viên.';
+
+  it('shows the locked message when a data request is refused as locked', async () => {
+    const api = makeApi({
+      restoreSession: vitest.fn().mockResolvedValue(lan),
+      getMyCourses: vitest.fn().mockRejectedValue(new ApiError('ACCOUNT_LOCKED')),
+    });
+    renderApp(api, '/');
+    expect(await screen.findByRole('heading', { name: 'Đăng nhập' })).toBeInTheDocument();
+    expect(screen.getByRole('alert')).toHaveTextContent(LOCKED);
+    expect(screen.queryByText(OTHER_PHONE)).not.toBeInTheDocument();
+  });
+
+  it('shows the locked message when signing in is refused', async () => {
+    const api = makeApi({ login: vitest.fn().mockRejectedValue(new ApiError('ACCOUNT_LOCKED')) });
+    renderApp(api, '/login');
+    const user = userEvent.setup();
+    await user.type(await screen.findByLabelText('Tên đăng nhập hoặc số điện thoại'), 'lan.nguyen');
+    await user.type(screen.getByLabelText('Mật khẩu'), 'Pass1234');
+    await user.click(screen.getByRole('button', { name: 'Đăng nhập' }));
+    expect(await screen.findByRole('alert')).toHaveTextContent(LOCKED);
+  });
+});

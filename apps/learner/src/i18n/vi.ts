@@ -111,6 +111,8 @@ export const vi = {
     accessEnd: 'Học đến {date}',
     expiredBadge: 'Hết hạn',
     expiredOn: 'Đã hết hạn {date}',
+    expiredClosed: 'Khoá học đã hết hạn ngày {date}. Hãy liên hệ giáo viên để gia hạn.',
+    endingSoon: 'Khoá học hết hạn ngày {date}. Hãy báo giáo viên nếu cần gia hạn.',
     empty: 'Bạn chưa có khoá học nào. Hãy liên hệ giáo viên.',
     loadFailed: 'Không tải được khoá học. Hãy thử lại.',
     logout: 'Đăng xuất',

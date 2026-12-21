@@ -52,3 +52,32 @@ describe('S03 course list (E01-REQ-13, E01-REQ-14)', () => {
     expect(api.logout).toHaveBeenCalled();
   });
 });
+
+describe('access dates (E01-REQ-15, E01-REQ-16)', () => {
+  const soon = (days: number) => makeCourse({ days_left: days, access_end_date: '2027-01-05' });
+  const listWith = (course: ReturnType<typeof makeCourse>) =>
+    makeApi({ restoreSession: signedIn(), getMyCourses: vitest.fn().mockResolvedValue([course]) });
+
+  it('shows the yellow reminder 7 days before the end date', async () => {
+    renderApp(listWith(soon(7)), '/');
+    const card = await screen.findByRole('listitem', { name: 'Tiếng Trung nhà máy' });
+    expect(within(card).getByText('Khoá học hết hạn ngày 05/01/2027. Hãy báo giáo viên nếu cần gia hạn.')).toBeInTheDocument();
+  });
+
+  it('shows the reminder on the last day too, but not 8 days before', async () => {
+    const { unmount } = renderApp(listWith(soon(0)), '/');
+    expect(await screen.findByText(/Khoá học hết hạn ngày/)).toBeInTheDocument();
+    unmount();
+    renderApp(listWith(soon(8)), '/');
+    await screen.findByRole('listitem', { name: 'Tiếng Trung nhà máy' });
+    expect(screen.queryByText(/Khoá học hết hạn ngày/)).not.toBeInTheDocument();
+  });
+
+  it('opening an expired course explains that it is closed', async () => {
+    const expired = makeCourse({ is_expired: true, days_left: 0, access_end_date: '2026-11-30' });
+    renderApp(listWith(expired), '/');
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: /Tiếng Trung nhà máy/ }));
+    expect(screen.getByText('Khoá học đã hết hạn ngày 30/11/2026. Hãy liên hệ giáo viên để gia hạn.')).toBeInTheDocument();
+  });
+});
