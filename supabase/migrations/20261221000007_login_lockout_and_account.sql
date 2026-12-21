@@ -13,6 +13,8 @@ create index login_attempts_identifier_created_idx on public.login_attempts (ide
 create index login_attempts_created_idx on public.login_attempts (created_at); -- for the 1-day purge
 alter table public.login_attempts enable row level security;
 revoke all on public.login_attempts from public, anon, authenticated;
+-- An explicit deny-all policy (AD-2: every table has a policy). Only the service role reads and writes this table.
+create policy login_attempts_no_app_access on public.login_attempts for all to anon, authenticated using (false) with check (false);
 
 -- Records one attempt and deletes rows older than 1 day (arch-epic: purge rows older than 1 day).
 create function public.record_login_attempt(p_identifier text, p_succeeded boolean) returns void
