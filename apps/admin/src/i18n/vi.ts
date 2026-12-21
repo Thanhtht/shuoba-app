@@ -27,6 +27,8 @@ export const vi = {
     groupLearners: 'Học viên',
     cohorts: 'Lớp',
     logout: 'Đăng xuất',
+    groupAccount: 'Tài khoản',
+    changePassword: 'Đổi mật khẩu',
   },
   common: {
     cancel: 'Huỷ',
@@ -92,6 +94,18 @@ export const vi = {
     accessEndFollowsCohort: '{date} (theo lớp)',
     noCohorts: 'Chưa có lớp nào. Hãy tạo lớp trước.',
     submit: 'Tạo tài khoản',
+  },
+  changePassword: {
+    title: 'Đổi mật khẩu',
+    subtitle: 'Mật khẩu mới phải khác mật khẩu hiện tại.',
+    current: 'Mật khẩu hiện tại',
+    next: 'Mật khẩu mới',
+    confirm: 'Nhập lại mật khẩu mới',
+    mismatch: 'Hai mật khẩu mới chưa giống nhau.',
+    required: 'Hãy nhập mật khẩu hiện tại.',
+    submit: 'Đổi mật khẩu',
+    submitting: 'Đang đổi...',
+    done: 'Đã đổi mật khẩu.',
   },
   oneTimePassword: {
     title: 'Tài khoản đã được tạo',

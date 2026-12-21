@@ -8,6 +8,7 @@ interface AuthState {
   account: AdminAccount | null;
   login(identifier: string, password: string): Promise<void>;
   logout(): Promise<void>;
+  changePassword(currentPassword: string, newPassword: string): Promise<void>;
 }
 
 const ApiContext = createContext<AdminApi | null>(null);
@@ -63,7 +64,17 @@ export function AuthProvider({ api, children }: { api: AdminApi; children: React
     setStatus('signedOut');
   }, [api, queryClient]);
 
-  const value = useMemo(() => ({ status, account, login, logout }), [status, account, login, logout]);
+  const changePassword = useCallback(
+    async (currentPassword: string, newPassword: string) => {
+      setAccount(await api.changePassword(currentPassword, newPassword));
+    },
+    [api],
+  );
+
+  const value = useMemo(
+    () => ({ status, account, login, logout, changePassword }),
+    [status, account, login, logout, changePassword],
+  );
   return (
     <ApiContext.Provider value={api}>
       <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
