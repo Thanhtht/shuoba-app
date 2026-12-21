@@ -44,6 +44,7 @@ export function AuthProvider({ api, children }: { api: LearnerApi; children: Rea
   const [account, setAccount] = useState<LearnerAccount | null>(null);
   // The one-time password typed at login. Kept in memory only, never stored, dropped after S02 or logout.
   const loginPassword = useRef<string | null>(null);
+  const loginIdentifier = useRef<string | null>(null);
   const [hasCurrentPassword, setHasCurrentPassword] = useState(false);
 
   useEffect(() => {
@@ -70,6 +71,7 @@ export function AuthProvider({ api, children }: { api: LearnerApi; children: Rea
       track('login_succeeded', { account_id: signedIn.id });
       if (signedIn.must_set_password) {
         loginPassword.current = password;
+        loginIdentifier.current = identifier;
         setHasCurrentPassword(true);
       }
       setAccount(signedIn);
@@ -83,17 +85,32 @@ export function AuthProvider({ api, children }: { api: LearnerApi; children: Rea
       const current = currentPassword ?? loginPassword.current;
       if (current === null) throw new Error('Current password missing');
       await api.setPassword(current, newPassword);
+      // Changing the password can end the sessions of the account on the server, so sign in again with the
+      // new password to get a fresh session before the app reads any data.
+      const identifier = loginIdentifier.current;
       loginPassword.current = null;
+      loginIdentifier.current = null;
       setHasCurrentPassword(false);
-      setAccount((prev) => (prev ? { ...prev, must_set_password: false } : prev));
+      if (!identifier) {
+        // The page was reloaded after the first login, so the login name is unknown: end the session and
+        // let the learner sign in again with the new password.
+        await api.logout();
+        queryClient.clear();
+        setAccount(null);
+        setStatus('signedOut');
+        return;
+      }
+      const refreshed = await api.login(identifier, newPassword);
+      setAccount({ ...refreshed, must_set_password: false });
       setStatus('signedIn');
     },
-    [api],
+    [api, queryClient],
   );
 
   const logout = useCallback(async () => {
     await api.logout();
     loginPassword.current = null;
+    loginIdentifier.current = null;
     setHasCurrentPassword(false);
     queryClient.clear();
     setAccount(null);
