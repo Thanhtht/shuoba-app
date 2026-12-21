@@ -97,6 +97,8 @@ jobs:
           pnpm exec cap add android
           pnpm exec cap sync android
           cd android && ./gradlew assembleDebug
+      - name: Free disk space (the emulator needs room for its data partition)
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost /opt/hostedtoolcache/CodeQL
       - name: Allow the emulator to use hardware acceleration
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
@@ -108,6 +110,7 @@ jobs:
           api-level: 34
           arch: x86_64
           target: google_apis
+          disk-size: 2048M
           working-directory: apps/learner
           script: bash ../../scripts/capacitor-android-check.sh capacitor-android-artifacts
       - if: always()
