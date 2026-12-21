@@ -3,7 +3,7 @@ title: 'A learner installs the app from a Zalo link'
 type: feature
 ticket: 'story-a-learner-installs-the-app-from-a-zalo-link'
 created: '2026-12-21'
-status: built
+status: done
 baseline_revision: '55e75ebff2776db9508b1a37b957b6953ed75b7b'
 route: full
 route_source: auto
@@ -95,6 +95,8 @@ context:
 - Capacitor CLI 9.2 needs Node 24, so the two CI jobs use Node 24; the other jobs stay on Node 22. `cap add android` and `cap add ios` were run locally under Node 24 and worked; the emulator and simulator steps could not be run in the cloud container.
 - The app needs `VITE_SUPABASE_*` values to start, so the CI builds use placeholders.
 - Known limit: an iPad that reports a Mac user agent is treated as desktop (goes straight to S01).
+
+- 2026-12-21: Thành tested the Zalo link install flow on a real Android phone and a real iPhone; both OK. Story closed (PR #22).
 
 ## Plan Change Log
 
