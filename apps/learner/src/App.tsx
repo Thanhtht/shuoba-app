@@ -1,5 +1,6 @@
 import { Navigate, Route, Routes } from 'react-router';
 import { useAuth } from './auth/AuthProvider.tsx';
+import { InstallGate } from './components/InstallGate.tsx';
 import { OfflineBar } from './components/ui.tsx';
 import { CourseListPage } from './pages/CourseListPage.tsx';
 import { LoginPage } from './pages/LoginPage.tsx';
@@ -19,11 +20,13 @@ export function App() {
   return (
     <>
       <OfflineBar />
-      <Routes>
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/" element={<RequireLearner />} />
-        <Route path="*" element={<Navigate to="/" replace />} />
-      </Routes>
+      <InstallGate>
+        <Routes>
+          <Route path="/login" element={<LoginPage />} />
+          <Route path="/" element={<RequireLearner />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Routes>
+      </InstallGate>
     </>
   );
 }

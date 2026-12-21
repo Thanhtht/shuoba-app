@@ -9,3 +9,7 @@ supabase/.branches/
 playwright-report/
 test-results/
 *.log
+
+# Capacitor native projects are generated in CI (see .github/workflows/ci.yml); not committed.
+apps/learner/android/
+apps/learner/ios/

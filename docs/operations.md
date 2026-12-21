@@ -121,3 +121,9 @@ Use the development project only: each run leaves a course, a Lớp and a learne
 1. As a teacher on the admin preview: create a course, a Lớp (with an end date), then a learner. Copy the one-time password from the dialog.
 2. On a phone, open the learner preview and log in with the learner's phone number and the one-time password. Only the "Tạo mật khẩu của bạn" screen shows.
 3. Set a personal password. The course list shows the course name, "Lớp ..." and "Học đến ...".
+
+## Test builds and phone install (story 1.2)
+
+**Phone install check (Thành):** send the learner site address to yourself on Zalo and tap it. In Zalo you see "Mở bằng trình duyệt để cài app" (S14). Open it in Chrome (Android) or Safari (iPhone) and the install guide (S11) shows before login. On Android tap "Cài ứng dụng" then "Cài đặt"; on iPhone use Chia sẻ → Thêm vào MH chính → Thêm. Open the ShuoBa icon from the home screen: it shows the login screen with no install guide. The guide is also reachable at `/install`. Once you tap "Bỏ qua, dùng trên trình duyệt", S11 stops showing on that browser; clear the site data to see it again.
+
+**Capacitor test builds (AD-13):** GitHub Actions jobs "Capacitor Android test build" and "Capacitor iOS test build" generate the native projects (`cap add`), build them unsigned, open the app in an Android emulator and an iOS simulator, and attach a screenshot (artifacts `capacitor-android`, `capacitor-ios`; the Android one also holds the screen text and log). They need no Apple or Google account and no secrets. The native folders are not committed. To try locally you need Node 24, then in `apps/learner`: `pnpm build && pnpm exec cap add android && pnpm exec cap sync android` and open the `android` folder in Android Studio (iOS: the same with `ios` on a Mac with Xcode).
