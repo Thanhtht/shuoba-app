@@ -12,11 +12,13 @@ export function OneTimePasswordDialog({
   onClose,
   title = vi.oneTimePassword.title,
   intro = vi.oneTimePassword.intro,
+  closeLabel = vi.oneTimePassword.close,
 }: {
   account: CreatedAccount;
   onClose: () => void;
   title?: string;
   intro?: string;
+  closeLabel?: string;
 }) {
   const [copied, setCopied] = useState(false);
   const shareText = fill(vi.oneTimePassword.shareText, {
@@ -24,10 +26,11 @@ export function OneTimePasswordDialog({
     phone: account.phone ?? '',
     password: account.one_time_password,
   });
+  const shareLines = account.phone ? shareText : shareText.split('\n').filter((line) => !line.includes(vi.oneTimePassword.phone)).join('\n');
 
   async function copy() {
     try {
-      await navigator.clipboard.writeText(shareText);
+      await navigator.clipboard.writeText(shareLines);
       setCopied(true);
     } catch {
       setCopied(false);
@@ -40,8 +43,12 @@ export function OneTimePasswordDialog({
       <dl className="grid grid-cols-[180px_1fr] gap-y-3 rounded-sm bg-admin-canvas p-4">
         <dt className="text-admin-ink-secondary">{vi.oneTimePassword.username}</dt>
         <dd className="font-medium">{account.username}</dd>
-        <dt className="text-admin-ink-secondary">{vi.oneTimePassword.phone}</dt>
-        <dd className="font-medium">{account.phone}</dd>
+        {account.phone && (
+          <>
+            <dt className="text-admin-ink-secondary">{vi.oneTimePassword.phone}</dt>
+            <dd className="font-medium">{account.phone}</dd>
+          </>
+        )}
         <dt className="text-admin-ink-secondary">{vi.oneTimePassword.password}</dt>
         <dd data-testid="one-time-password" className="font-mono text-lg font-semibold tracking-wider">
           {account.one_time_password}
@@ -52,7 +59,7 @@ export function OneTimePasswordDialog({
           {copied ? vi.oneTimePassword.copied : vi.oneTimePassword.copy}
         </button>
         <button type="button" className={primaryButtonClass} onClick={onClose}>
-          {vi.oneTimePassword.close}
+          {closeLabel}
         </button>
       </div>
     </Modal>
