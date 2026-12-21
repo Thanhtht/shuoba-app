@@ -96,6 +96,19 @@ describe('A07 learner detail', () => {
     expect(screen.queryByText('Zq8wT4nB')).not.toBeInTheDocument();
   });
 
+  it('edits the full name after confirmation (QT-10)', async () => {
+    const { api, user } = await open();
+    await user.click(screen.getByRole('button', { name: 'Sửa họ tên' }));
+    const dialog = screen.getByRole('alertdialog');
+    const input = within(dialog).getByLabelText('Họ và tên');
+    expect(input).toHaveValue('Nguyễn Thị Lan');
+    await user.clear(input);
+    expect(within(dialog).getByRole('button', { name: 'Xác nhận' })).toBeDisabled();
+    await user.type(input, '  Nguyễn Lan ');
+    await user.click(within(dialog).getByRole('button', { name: 'Xác nhận' }));
+    expect(api.setFullName).toHaveBeenCalledWith('acc-lan', '  Nguyễn Lan ');
+  });
+
   it('changes the device limit (E01-REQ-33) and refuses 0', async () => {
     const { api, user } = await open();
     await user.click(screen.getByRole('button', { name: 'Đổi số điện thoại' }));

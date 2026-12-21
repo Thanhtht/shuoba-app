@@ -123,6 +123,8 @@ export interface AdminApi {
   removeEnrollment(enrollmentId: string): Promise<void>;
   /** New one-time password, shown once; the learner's sessions end (E01-REQ-32). */
   resetPassword(accountId: string): Promise<ResetResult>;
+  /** Replaces the learner's full name (BRD QT-10). The login name never changes (BR-02a). */
+  setFullName(accountId: string, fullName: string): Promise<void>;
   /** Applies from the learner's next login (E01-REQ-33). */
   setDeviceLimit(accountId: string, limit: number): Promise<void>;
   /** Locks or unlocks; a lock ends the learner's sessions (E01-REQ-34, E01-REQ-45). */
@@ -374,6 +376,13 @@ export function createSupabaseApi(
     async resetPassword(accountId) {
       const result = await invoke<Omit<ResetResult, 'account_id'>>(client, 'admin-reset-password', { account_id: accountId });
       return { account_id: accountId, ...result };
+    },
+
+    async setFullName(accountId, fullName) {
+      const name = fullName.trim();
+      if (!name) throw new ApiError('FULL_NAME_REQUIRED');
+      const { error } = await client.from('accounts').update({ full_name: name }).eq('id', accountId);
+      if (error) throw dbError(error);
     },
 
     async setDeviceLimit(accountId, limit) {
