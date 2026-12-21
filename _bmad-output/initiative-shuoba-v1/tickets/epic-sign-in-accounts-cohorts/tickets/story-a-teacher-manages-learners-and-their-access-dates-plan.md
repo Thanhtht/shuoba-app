@@ -3,7 +3,7 @@ title: "A teacher manages learners and their access dates"
 type: feature
 ticket: 'story-a-teacher-manages-learners-and-their-access-dates'
 created: '2026-12-21'
-status: in-review
+status: done
 baseline_revision: '46da7057ff5c8a31f5156a7edeb3e001e9e73a6d'
 route: full
 route_source: auto
