@@ -39,7 +39,7 @@ supabase functions deploy auth-login
 supabase functions deploy account-set-password
 supabase functions deploy admin-create-account
 # or all at once:
-supabase functions deploy
+supabase functions deploy --yes
 ```
 
 **Secrets:** these three functions need only `SUPABASE_URL`, `SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY`, which Supabase injects into every hosted function automatically. Nothing has to be set by hand. If a later function needs an extra secret, set it with `supabase secrets set NAME=value` or in the dashboard (Edge Functions > Secrets), never in the repo. The service role key never goes into an app, a `VITE_*` variable or a Netlify variable.
