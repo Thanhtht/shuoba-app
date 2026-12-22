@@ -2,10 +2,10 @@
 title: "ShuoBa v1 — Initiative PRD"
 template: prd
 label: "Initiative PRD"
-version: 1.5.0
+version: 1.6.0
 status: final
 created: "2026-12-16"
-updated: "2026-12-17"
+updated: "2026-12-22"
 sources:
   - docs/client-input/shuoba-brd-v1.md
   - docs/client-input/shuoba-brd-v1-process-flow.png
@@ -28,7 +28,7 @@ sources:
 ## Problem and users
 Readers: builders, architects and coding agents who slice ShuoBa v1 into epics. Builds on the client BRD v1 ([shuoba-brd-v1.md](../../../docs/client-input/shuoba-brd-v1.md)) and its process flow; BRD ids (HV-, QT-, BR-, S/A screens) are kept.
 
-**Problem.** A Chinese-language training center prepares Vietnamese workers for factory jobs in Taiwan under labor-export programs. Learners therefore study Taiwanese Mandarin written in Traditional Chinese characters. Classes run in person. Between classes, learners need to review lecture and workplace-situation videos and vocabulary. Today the center can only share videos in Zalo groups, which causes three problems:
+**Problem.** A Chinese-language training center prepares Vietnamese workers for factory jobs in Taiwan under labor-export programs. Learners therefore study Taiwanese Mandarin; the course writes it in Simplified Chinese characters (Dũng, 2026-12-22). Classes run in person. Between classes, learners need to review lecture and workplace-situation videos and vocabulary. Today the center can only share videos in Zalo groups, which causes three problems:
 - Videos leave the center: anyone in a group can forward or download them.
 - With many videos, learners cannot find the one they need again.
 - The center cannot see how many learners study, or how far each one has got.
@@ -78,7 +78,7 @@ Judge of the release: the client, Dũng Khuất Tuấn, accepts or rejects it. U
 - **Learner app** on phones as a PWA: learners only.
 - **Admin website (CMS)** for computers: all QT functions, a learning overview of all learners (progress and last study date), and product analytics (funnel, active users, drop-off points, errors).
 - **Video watermark:** the player overlays the viewer's username on every video.
-- **Taiwan content:** vocabulary in Traditional Chinese characters with pinyin; pronunciation in a Taiwanese Mandarin (zh-TW) voice.
+- **Taiwan content:** vocabulary in Simplified Chinese characters with pinyin (Dũng, 2026-12-22; was Traditional); pronunciation in a Taiwanese Mandarin (zh-TW) voice.
 - **Pre-generated pronunciation audio:** when an admin saves vocabulary, the system creates one zh-TW audio file per word with a cloud text-to-speech service. Every phone plays the same file, so no phone needs a built-in Chinese voice. Cost is within the provider's free monthly allowance at v1 volumes.
 - **Cohorts:** a course is content, the same for every learner. A cohort is a group of learners who enrolled in the same intake and study one course. Admins follow progress by cohort. Courses are never duplicated per cohort.
 - **Login by username or phone number:** each learner has one permanent username and one phone number, linked one to one. Learners log in with either. The username never changes; the learner can change the phone number in the app (for example, after moving to Taiwan). v1 sends no SMS. This also prepares phone sign-up and recovery for the store version.
@@ -104,7 +104,9 @@ Judge of the release: the client, Dũng Khuất Tuấn, accepts or rejects it. U
 | BRD says | PRD says | Why |
 |---|---|---|
 | Admin pages inside the same app, on phone or computer | Separate admin website for computers | Thành: the phone app is for learners only; monitoring and analytics live in the CMS |
-| "Chinese characters" | Traditional Chinese characters, zh-TW voice | Learners go to work in Taiwan |
+| "Chinese characters" | Simplified Chinese characters (decided 2026-12-22, was Traditional), zh-TW voice | Dũng chose the script; the voice matches the accent learners hear in Taiwan |
+| Saving vocabulary replaces the whole list (QT-04) | The teacher chooses "add to the end" or "replace all" | Adding three words must not risk the whole list (Thành, 2026-12-22) |
+| Lessons are visible once created | A lesson is a draft until the teacher publishes it | Learners never meet a half-written lesson (Thành, 2026-12-22) |
 | No watermark | Username watermark on videos | Deters screen-recorded sharing, the main reason to leave Zalo |
 | Device text-to-speech | Pre-generated zh-TW audio files | Many low-cost Android phones have no Chinese voice |
 | Courses only | Courses (content) plus cohorts (learner groups) | Teachers follow learners by intake |
@@ -134,7 +136,7 @@ Every epic inherits these rules. The server enforces each rule, so a modified ap
 - **BR-09 — Server grading:** The system shall store correct answers apart from questions. The server shall grade every quiz. The learner app shall show correct answers only after submission.
 - **BR-10 — Scoring:** The system shall score a quiz as correct answers divided by total questions. The system shall keep every attempt. Lists show the best score.
 - **BR-11 — Completion:** WHEN a learner scores 80% or more on a lesson's quiz, the system shall mark the lesson complete. For a lesson without a quiz, the learner taps "Done". The system shall not let a learner undo completion.
-- **BR-12 — Course progress:** The system shall show course progress as completed lessons divided by all lessons in the course.
+- **BR-12 — Course progress:** The system shall show course progress as completed published lessons divided by all published lessons in the course. *Clarified 2026-12-22:* draft and hidden lessons do not count.
 - **BR-13 — No hard delete of learning data:** *Changed:* IF a course, cohort or learner has learning records, THEN the system shall refuse to delete it. An admin hides or closes it instead. Every hide, close or delete needs confirmation.
 - **BR-14 — Lessons in order:** The system shall always open the first lesson of a course. WHEN a learner completes a lesson, the system shall open the next lesson. Admins see every lesson.
 - **BR-14a — Inserted lessons:** *Changed:* IF an admin inserts a lesson before a lesson the learner completed, THEN the system shall keep the learner's lessons open. IF the inserted lesson is the learner's next lesson, THEN the system shall lock later lessons until the learner completes it.
@@ -144,10 +146,10 @@ Every epic inherits these rules. The server enforces each rule, so a modified ap
 | Noun | What it is | Major states | Record held by |
 |---|---|---|---|
 | **Account** | A learner or admin login: full name, permanent username, phone number (learners), role, device limit | New (must change password) → Active; Password reset → must change password | Backend database |
-| **Course** | Reusable learning content: name, description, order | Draft → Published → Hidden | Backend database |
-| **Lesson** | Ordered unit inside a course | Published, Hidden | Backend database |
+| **Course** | Reusable learning content: name, description, order | Active ↔ Hidden (2026-12-22; no draft) | Backend database |
+| **Lesson** | Ordered unit inside a course | Draft → Published ↔ Hidden (2026-12-22) | Backend database |
 | **Video** | Lecture or situation video of a lesson | Uploading → Ready | Private file storage |
-| **Vocabulary item** | Traditional character, pinyin, Vietnamese meaning, pronunciation audio file | Audio pending → Ready | Database + file storage |
+| **Vocabulary item** | Simplified character, pinyin, Vietnamese meaning, pronunciation audio file | Audio pending → Ready | Database + file storage |
 | **Question** | 2–4 answers, one correct (stored apart) | — | Backend database |
 | **Cohort** | Learners who enrolled in the same intake for one course; has an end date | Open → Ended | Backend database |
 | **Enrollment** | One learner in one cohort; gives access to the cohort's course until its access end date. A learner can hold several enrollments at once, in different courses | Active → Expired / Removed | Backend database |
@@ -246,7 +248,7 @@ No launch date or learner count is set yet (Thành, 2026-12-17), so this PRD has
 | OQ-2 | **Romanization:** pinyin only, or also zhuyin (ㄅㄆㄇ) as used in Taiwan. **Resolved 2026-12-22:** pinyin only (Thành) | Client | Before E02 |
 | OQ-3 | **Providers:** text-to-speech and product analytics services | Architecture (Winston) | Before E02 and E05 |
 | OQ-4 | **Native app path:** how the PWA becomes App Store and Google Play apps | Architecture (Winston) | Before store work; v1 design must not block it |
-| OQ-5 | **Lesson notes format:** plain text, rich text, images | E02 | E02 inception |
+| OQ-5 | **Lesson notes format:** plain text, rich text, images. **Resolved 2026-12-22:** bold, small headings, lists and images (Thành) | E02 | E02 inception |
 | OQ-6 | **Access expiry notice:** whether learners see a warning before their access end date | E04 | E04 inception |
 | OQ-7 | **Video volume:** hours of video in year one (BRD decision 6) | Client | Review after 1–2 months of real use |
 | OQ-8 | **Launch date and starting learner count** | Thành with the client | Before planning E01 delivery |

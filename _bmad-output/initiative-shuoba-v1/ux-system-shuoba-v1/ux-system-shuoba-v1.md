@@ -63,7 +63,7 @@ Tokens live in [DESIGN.md](DESIGN.md). Settled with Thành on 2026-12-18 after c
 
 - **Learner app color option 1, "red as primary"** (Thành chose it over "yellow as primary"): brand red `#C8161D` for primary buttons, progress, the current lesson and active tab; warm yellow tint `#FFF4C7` for "you are here" highlights so red stays small; white and light grey surfaces from the Speaker kit.
 - **Admin website:** template neutrals and layout, brand red only on the primary button, active menu item, links and the modal top line.
-- **Type:** Be Vietnam Pro for both surfaces (Vietnamese diacritics), Noto Sans TC for Traditional Chinese; learner body text at least 16 px, Chinese on word cards at least 38 px.
+- **Type:** Be Vietnam Pro for both surfaces (Vietnamese diacritics), Noto Sans SC for Simplified Chinese (2026-12-22; was Traditional); learner body text at least 16 px, Chinese on word cards at least 38 px.
 - **Shapes:** learner app 12/16 px corners, admin 4/6/8 px corners from the template.
 - **Right and wrong answers:** green and red tints always carry ✓ Đúng or ✗ Sai, because error red sits close to brand red.
 - Every text color pair in DESIGN.md was measured at 4.5:1 or more, except disabled grey, which marks locked items only.
@@ -135,6 +135,6 @@ None blocks the build. Thành confirmed this list on 2026-12-18.
 |---|---|---|---|
 | UX-OQ-1 | **"Lớp" naming** for a cohort is provisional; changing it is a text change only. | Thành | Before admin website launch |
 | UX-OQ-2 | **Pinyin or zhuyin (ㄅㄆㄇ)** on vocabulary cards and quiz (PRD OQ-2). The vocab card layout fits either. **Resolved 2026-12-22:** pinyin only (Thành). | Dũng | Before E02 content work |
-| UX-OQ-3 | **Lesson notes format:** plain text, or text with bold and images (PRD OQ-5). | Thành, Dũng | When E02 slices lesson authoring |
+| UX-OQ-3 | **Lesson notes format:** plain text, or text with bold and images (PRD OQ-5). **Resolved 2026-12-22:** bold, small headings, lists and images (Thành). | Thành, Dũng | When E02 slices lesson authoring |
 | UX-OQ-4 | **Real web address** used in Zalo links and the install guide; mockups show none. | Thành | Before the first deploy |
 | UX-OQ-5 | **Client review of the mockups.** Thành and Dũng both sign off; Thành shares the canvas with Dũng before build. **Resolved 2026-12-22:** Dũng reviewed the mockups (reported by Thành; no change request was passed on). | Thành | Before E01 build starts |
