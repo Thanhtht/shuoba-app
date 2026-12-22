@@ -71,6 +71,34 @@ export function AuthProvider({ api, children }: { api: AdminApi; children: React
     };
   }, [api, status]);
 
+  // A lock, a reset or a newer login ends the session on the server. Check on a timer and when the tab gets focus,
+  // so a locked account leaves the website within a minute instead of working until its token expires (E01-REQ-45).
+  useEffect(() => {
+    if (status !== 'signedIn') return;
+    let stopped = false;
+    const check = () => {
+      api.verifySession().catch((e: unknown) => {
+        if (stopped || !(e instanceof ApiError) || e.code !== 'SESSION_ENDED') return;
+        queryClient.clear();
+        setSessionExpired(true);
+        setAccount(null);
+        setStatus('signedOut');
+      });
+    };
+    const onVisible = () => {
+      if (document.visibilityState === 'visible') check();
+    };
+    const timer = setInterval(check, 30_000);
+    window.addEventListener('focus', check);
+    document.addEventListener('visibilitychange', onVisible);
+    return () => {
+      stopped = true;
+      clearInterval(timer);
+      window.removeEventListener('focus', check);
+      document.removeEventListener('visibilitychange', onVisible);
+    };
+  }, [api, status, queryClient]);
+
   const login = useCallback(
     async (identifier: string, password: string) => {
       setSessionExpired(false);

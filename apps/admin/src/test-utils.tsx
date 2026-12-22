@@ -12,6 +12,7 @@ export const teacher: AdminAccount = {
   role: 'admin',
   full_name: 'Cô Hà',
   username: 'ha.giaovien',
+  must_set_password: false,
 };
 
 export function makeCourse(overrides: Partial<{ id: string; name: string }> = {}) {
@@ -71,6 +72,7 @@ export function makeApi(overrides: Partial<AdminApi> = {}): AdminApi {
     login: vitest.fn().mockResolvedValue(teacher),
     restoreSession: vitest.fn().mockResolvedValue(teacher),
     recordActivity: vitest.fn(),
+    verifySession: vitest.fn().mockResolvedValue(undefined),
     logout: vitest.fn().mockResolvedValue(undefined),
     listCourses: vitest.fn().mockResolvedValue([makeCourse()]),
     createCourse: vitest.fn().mockResolvedValue(makeCourse()),

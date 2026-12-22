@@ -228,6 +228,7 @@ export const vi = {
     submit: 'Tạo tài khoản',
   },
   changePassword: {
+    firstLogin: 'Đây là lần đăng nhập đầu tiên. Hãy đặt mật khẩu riêng của bạn để tiếp tục.',
     title: 'Đổi mật khẩu',
     subtitle: 'Mật khẩu mới phải khác mật khẩu hiện tại.',
     current: 'Mật khẩu hiện tại',

@@ -85,7 +85,8 @@ describe('createSupabaseApi.login', () => {
     const { client, select } = makeClient({ invoke });
     await createSupabaseApi(client as unknown as SupabaseClient).login('ha', 'secret1');
     expect(select).toHaveBeenCalledWith(ACCOUNT_COLUMNS);
-    expect(ACCOUNT_COLUMNS).not.toMatch(/pass|hash|secret/i);
+    // must_set_password is only a yes/no flag, not a secret.
+    expect(ACCOUNT_COLUMNS.replace('must_set_password', '')).not.toMatch(/pass|hash|secret/i);
   });
 });
 
