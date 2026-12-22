@@ -4,6 +4,8 @@ import { MemoryRouter } from 'react-router';
 import { vi as vitest } from 'vitest';
 import { App } from './App.tsx';
 import { AuthProvider } from './auth/AuthProvider.tsx';
+import type { CourseRow, LessonRow } from '@shuoba/shared';
+import type { LessonContent } from '@shuoba/lesson-view';
 import type { AdminAccount, AdminListItem, AdminApi, LearnerDetail, LearnerListItem, LearnerSummary } from './lib/api.ts';
 
 export const teacher: AdminAccount = {
@@ -15,8 +17,43 @@ export const teacher: AdminAccount = {
   must_set_password: false,
 };
 
-export function makeCourse(overrides: Partial<{ id: string; name: string }> = {}) {
-  return { id: 'course-1', center_id: 'center-a', name: 'Tiếng Trung nhà máy', status: 'active' as const, created_at: '', ...overrides };
+export function makeCourse(overrides: Partial<CourseRow> = {}): CourseRow {
+  return {
+    id: 'course-1',
+    center_id: 'center-a',
+    name: 'Tiếng Trung nhà máy',
+    short_description: null,
+    position: 1,
+    status: 'active',
+    created_at: '',
+    ...overrides,
+  };
+}
+
+export function makeLesson(overrides: Partial<LessonRow> = {}): LessonRow {
+  return {
+    id: 'lesson-1',
+    name: 'Chào hỏi đồng nghiệp',
+    short_description: null,
+    position: 1,
+    status: 'draft',
+    first_published_at: null,
+    video_count: 0,
+    word_count: 0,
+    question_count: 0,
+    ...overrides,
+  };
+}
+
+export function makeLessonContent(overrides: Partial<LessonContent> = {}): LessonContent {
+  return {
+    lesson: { id: 'lesson-1', course_id: 'course-1', name: 'Chào hỏi đồng nghiệp', short_description: null, status: 'draft', position: 1 },
+    notes: null,
+    videos: [],
+    vocabulary: [],
+    questions: [],
+    ...overrides,
+  };
 }
 
 export function makeCohortItem(overrides: { id?: string; name?: string; end_date?: string; learner_count?: number } = {}) {
@@ -76,6 +113,19 @@ export function makeApi(overrides: Partial<AdminApi> = {}): AdminApi {
     logout: vitest.fn().mockResolvedValue(undefined),
     listCourses: vitest.fn().mockResolvedValue([makeCourse()]),
     createCourse: vitest.fn().mockResolvedValue(makeCourse()),
+    updateCourse: vitest.fn().mockResolvedValue(undefined),
+    setCourseStatus: vitest.fn().mockResolvedValue(undefined),
+    reorderCourses: vitest.fn().mockResolvedValue(undefined),
+    listLessons: vitest.fn().mockResolvedValue([]),
+    createLesson: vitest.fn().mockResolvedValue('lesson-new'),
+    updateLesson: vitest.fn().mockResolvedValue(undefined),
+    setLessonStatus: vitest.fn().mockResolvedValue(undefined),
+    deleteDraftLesson: vitest.fn().mockResolvedValue(undefined),
+    reorderLessons: vitest.fn().mockResolvedValue(undefined),
+    getLessonContent: vitest.fn().mockResolvedValue(makeLessonContent()),
+    saveLessonNotes: vitest.fn().mockResolvedValue(1),
+    uploadNoteImage: vitest.fn().mockResolvedValue('center-a/lesson-1/img.png'),
+    getFileUrl: vitest.fn().mockResolvedValue('https://files.example/img.png'),
     listCohorts: vitest.fn().mockResolvedValue([makeCohortItem()]),
     createCohort: vitest.fn().mockResolvedValue(makeCohortItem().cohort),
     createLearner: vitest.fn().mockResolvedValue({

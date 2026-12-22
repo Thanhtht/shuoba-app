@@ -1,0 +1,114 @@
+/*
+ * Styles of the shared lesson view (DESIGN.md, learner app). Everything sits under .lesson-view and sets its own
+ * colors and sizes, because the admin website has other base styles (AD-26). Values are the learner tokens of
+ * DESIGN.md. The apps load Be Vietnam Pro themselves.
+ */
+.lesson-view {
+  --lv-red: #c8161d;
+  --lv-ink: #131313;
+  --lv-ink-secondary: #5c5c5c;
+  --lv-surface: #ffffff;
+  --lv-surface-muted: #f8f8f8;
+  --lv-divider: #f2f2f2;
+  box-sizing: border-box;
+  min-height: 100%;
+  background: var(--lv-surface);
+  color: var(--lv-ink);
+  font-family: 'Be Vietnam Pro', 'Noto Sans SC', ui-sans-serif, system-ui, sans-serif;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 400;
+}
+.lesson-view *,
+.lesson-view *::before,
+.lesson-view *::after {
+  box-sizing: border-box;
+}
+.lesson-view .lv-header {
+  padding: 16px 16px 12px;
+}
+.lesson-view .lv-eyebrow {
+  margin: 0;
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--lv-ink-secondary);
+}
+.lesson-view .lv-title {
+  margin: 0 0 12px;
+  font-size: 22px;
+  line-height: 30px;
+  font-weight: 700;
+}
+.lesson-view .lv-chips {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+}
+.lesson-view .lv-chip {
+  flex: none;
+  height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--lv-surface-muted);
+  color: var(--lv-ink);
+  font: inherit;
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.lesson-view .lv-chip-active {
+  background: var(--lv-red);
+  color: #ffffff;
+}
+.lesson-view .lv-body {
+  padding: 8px 16px 24px;
+}
+.lesson-view .lv-empty {
+  margin: 24px 0;
+  color: var(--lv-ink-secondary);
+  text-align: center;
+}
+.lesson-view .lv-notes p {
+  margin: 0 0 12px;
+}
+.lesson-view .lv-notes h3 {
+  margin: 20px 0 8px;
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 700;
+}
+.lesson-view .lv-notes ul,
+.lesson-view .lv-notes ol {
+  margin: 0 0 12px;
+  padding-left: 24px;
+}
+.lesson-view .lv-notes ul {
+  list-style: disc;
+}
+.lesson-view .lv-notes ol {
+  list-style: decimal;
+}
+.lesson-view .lv-notes li p {
+  margin: 0;
+}
+.lesson-view .lv-notes strong {
+  font-weight: 700;
+}
+.lesson-view .lv-note-image {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 0 12px;
+  border-radius: 12px;
+}
+.lesson-view .lv-note-image-placeholder {
+  margin: 0 0 12px;
+  padding: 24px 16px;
+  border-radius: 12px;
+  background: var(--lv-surface-muted);
+  color: var(--lv-ink-secondary);
+  font-size: 14px;
+  text-align: center;
+}

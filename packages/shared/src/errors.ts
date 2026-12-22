@@ -19,6 +19,12 @@ export const ERROR_CODES = [
   'NOT_FOUND',
   'CONFIRMATION_MISMATCH',
   'BAD_REQUEST',
+  'LESSON_EMPTY',
+  'LAST_CONTENT',
+  'LESSON_WAS_PUBLISHED',
+  'ORDER_CHANGED',
+  'NOTES_CHANGED',
+  'COURSE_HIDDEN',
   'INTERNAL_ERROR',
 ] as const;
 
@@ -51,6 +57,12 @@ export const ERROR_MESSAGES_VI: Record<ErrorCode, string> = {
   NOT_FOUND: 'Không tìm thấy dữ liệu.',
   CONFIRMATION_MISMATCH: 'Tên đăng nhập xác nhận không khớp.',
   BAD_REQUEST: 'Yêu cầu không hợp lệ.',
+  LESSON_EMPTY: 'Bài học chưa có nội dung. Hãy thêm video, từ vựng hoặc ghi chú trước khi đăng.',
+  LAST_CONTENT: 'Bài đã đăng cần giữ ít nhất một loại nội dung. Nếu muốn bỏ hết, hãy ẩn bài.',
+  LESSON_WAS_PUBLISHED: 'Bài này đã từng đăng nên không xoá được. Hãy ẩn bài thay vì xoá.',
+  ORDER_CHANGED: 'Danh sách vừa được người khác thay đổi. Hãy tải lại trang rồi sắp xếp lại.',
+  NOTES_CHANGED: 'Giáo viên khác vừa lưu ghi chú của bài này.',
+  COURSE_HIDDEN: 'Khoá học này đang bị ẩn nên không dùng được cho lớp mới.',
   INTERNAL_ERROR: 'Đã có lỗi xảy ra. Hãy thử lại sau.',
 };
 
