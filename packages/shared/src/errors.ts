@@ -31,6 +31,7 @@ export const ERROR_CODES = [
   'VOCABULARY_INVALID',
   'AUDIO_FILE_MISSING',
   'TTS_LIMIT_REACHED',
+  'QUESTION_INVALID',
   'INTERNAL_ERROR',
 ] as const;
 
@@ -75,6 +76,7 @@ export const ERROR_MESSAGES_VI: Record<ErrorCode, string> = {
   VOCABULARY_INVALID: 'Danh sách từ chưa hợp lệ: mỗi từ cần có Hán tự (có chữ Hán), pinyin và nghĩa. Hãy sửa các dòng đỏ rồi lưu lại.',
   AUDIO_FILE_MISSING: 'Chưa thấy tệp ghi âm trên máy chủ. Hãy chọn lại tệp rồi thử lại.',
   TTS_LIMIT_REACHED: 'Đã đủ hạn mức âm thanh tự tạo của tháng này. Các từ vẫn được lưu và chờ tạo âm thanh. Hãy thử lại đầu tháng sau hoặc báo cho quản trị để nâng hạn mức.',
+  QUESTION_INVALID: 'Câu hỏi chưa hợp lệ: cần có nội dung câu hỏi, 2 đến 4 đáp án khác nhau (không để trống) và một đáp án đúng.',
   INTERNAL_ERROR: 'Đã có lỗi xảy ra. Hãy thử lại sau.',
 };
 

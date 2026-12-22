@@ -143,6 +143,10 @@ export function makeApi(overrides: Partial<AdminApi> = {}): AdminApi {
     setWordRecording: vitest.fn().mockResolvedValue(undefined),
     listVoices: vitest.fn().mockResolvedValue({ voices: [{ name: 'cmn-TW-Standard-A', gender: 'FEMALE', kind: 'Standard' }], currentVoice: 'cmn-TW-Standard-A', convertToTraditional: false }),
     makeVoiceSamples: vitest.fn().mockResolvedValue([]),
+    saveQuestion: vitest.fn().mockResolvedValue('question-new'),
+    deleteQuestion: vitest.fn().mockResolvedValue(undefined),
+    reorderQuestions: vitest.fn().mockResolvedValue(undefined),
+    listQuestionKeys: vitest.fn().mockResolvedValue({}),
     listCohorts: vitest.fn().mockResolvedValue([makeCohortItem()]),
     createCohort: vitest.fn().mockResolvedValue(makeCohortItem().cohort),
     createLearner: vitest.fn().mockResolvedValue({

@@ -143,6 +143,13 @@ export interface WordInput {
   meaning: string;
 }
 
+/** One question as the teacher typed it (E02-REQ-53): 2 to 4 answers and the index of the correct one. */
+export interface QuestionInput {
+  text: string;
+  answers: string[];
+  correctIndex: number;
+}
+
 export interface VoiceOption {
   name: string;
   gender: string;
@@ -238,6 +245,14 @@ export interface AdminApi {
   listVoices(): Promise<VoiceChoices>;
   /** E02-REQ-52: audio of sample words in the chosen voice, for a teacher to check. */
   makeVoiceSamples(words: string[], voice: string, convertToTraditional: boolean): Promise<VoiceSample[]>;
+  /** E02-REQ-53, 54, 55: saves a question with its answer key in one step. `questionId` null adds it at the end. Returns its id. */
+  saveQuestion(lessonId: string, questionId: string | null, input: QuestionInput): Promise<string>;
+  /** E02-REQ-55, 59: deletes one question and its key for good. */
+  deleteQuestion(questionId: string): Promise<void>;
+  /** E02-REQ-55: saves the whole order of the lesson's questions. */
+  reorderQuestions(lessonId: string, questionIds: string[]): Promise<void>;
+  /** E02-REQ-56: the correct answer id of each question, keyed by question id. Teachers only; learners get nothing (BR-09). */
+  listQuestionKeys(questionIds: string[]): Promise<Record<string, string>>;
   listCohorts(): Promise<CohortListItem[]>;
   createCohort(input: { name: string; course_id: string; end_date: string }): Promise<CohortRow>;
   createLearner(input: NewLearnerInput): Promise<CreatedAccount>;
@@ -641,6 +656,35 @@ export function createSupabaseApi(
     async reorderWords(lessonId, wordIds) {
       const { error } = await client.rpc('reorder_lesson_items', { p_lesson_id: lessonId, p_kind: 'vocabulary', p_ids: wordIds });
       if (error) throw dbError(error);
+    },
+
+    async saveQuestion(lessonId, questionId, input) {
+      const { data, error } = await client.rpc('save_question', {
+        p_lesson_id: lessonId,
+        p_question_id: questionId,
+        p_text: input.text,
+        p_answers: input.answers,
+        p_correct_index: input.correctIndex,
+      });
+      if (error || typeof data !== 'string') throw dbError(error ?? {});
+      return data;
+    },
+
+    async deleteQuestion(questionId) {
+      const { error } = await client.rpc('delete_question', { p_id: questionId });
+      if (error) throw dbError(error);
+    },
+
+    async reorderQuestions(lessonId, questionIds) {
+      const { error } = await client.rpc('reorder_lesson_items', { p_lesson_id: lessonId, p_kind: 'questions', p_ids: questionIds });
+      if (error) throw dbError(error);
+    },
+
+    async listQuestionKeys(questionIds) {
+      if (questionIds.length === 0) return {};
+      const { data, error } = await client.from('question_answer_keys').select('question_id, correct_answer_id').in('question_id', questionIds);
+      if (error) throw dbError(error);
+      return Object.fromEntries(((data ?? []) as { question_id: string; correct_answer_id: string }[]).map((row) => [row.question_id, row.correct_answer_id]));
     },
 
     async generateWordAudio(wordIds) {

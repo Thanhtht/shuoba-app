@@ -326,3 +326,98 @@
   background: var(--lv-red);
   color: #ffffff;
 }
+
+/* Questions step (mockup S1-quizq): numbered circles, big question, answer cards with a letter. */
+.lesson-view .lv-quiz-count {
+  margin: 0 0 12px;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+}
+.lesson-view .lv-quiz-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.lesson-view .lv-quiz-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: var(--lv-surface-muted);
+  color: var(--lv-ink-secondary);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.lesson-view .lv-quiz-dot-done {
+  background: var(--lv-red);
+  color: #ffffff;
+}
+.lesson-view .lv-quiz-dot-current {
+  border-color: var(--lv-red);
+  background: #fff4c7;
+  color: var(--lv-ink);
+}
+.lesson-view .lv-quiz-text {
+  margin: 0 0 20px;
+  font-size: 22px;
+  line-height: 30px;
+  font-weight: 700;
+}
+.lesson-view .lv-quiz-answers {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lesson-view .lv-quiz-answer {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 56px;
+  padding: 12px 16px;
+  border: 2px solid transparent;
+  border-radius: 16px;
+  background: var(--lv-surface-muted);
+  color: var(--lv-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.lesson-view .lv-quiz-answer-selected {
+  border-color: var(--lv-red);
+  background: #fff4c7;
+}
+.lesson-view .lv-quiz-letter {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--lv-surface);
+  font-size: 15px;
+  font-weight: 700;
+}
+.lesson-view .lv-quiz-answer-selected .lv-quiz-letter {
+  background: var(--lv-red);
+  color: #ffffff;
+}
+.lesson-view .lv-quiz-note {
+  margin: 20px 0 0;
+  color: var(--lv-ink-secondary);
+  font-size: 13px;
+  line-height: 18px;
+  font-style: italic;
+}

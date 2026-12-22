@@ -8,6 +8,7 @@ import { primaryButtonClass, secondaryButtonClass } from '../components/Modal.ts
 import { NotesEditor } from '../components/NotesEditor.tsx';
 import { VideosPanel } from '../components/VideosPanel.tsx';
 import { VocabularyPanel } from '../components/VocabularyPanel.tsx';
+import { QuestionsPanel, ALL_CORRECT_BELOW } from '../components/QuestionsPanel.tsx';
 import { PageHeader, StatusPill } from '../components/page.tsx';
 import { useToast } from '../components/Toast.tsx';
 import { fill, vi } from '../i18n/vi.ts';
@@ -15,7 +16,7 @@ import { fill, vi } from '../i18n/vi.ts';
 type Dialog = 'preview' | 'publish' | 'hide' | 'show' | null;
 const TONE = { draft: 'info', published: 'ok', hidden: 'muted' } as const;
 
-/** A03 lesson detail. Tabs: Video, Từ vựng and Ghi chú; questions arrive with story 4. */
+/** A03 lesson detail. Tabs: Video, Từ vựng, Câu hỏi and Ghi chú. */
 export function LessonDetailPage() {
   const { courseId = '', lessonId = '' } = useParams();
   const api = useApi();
@@ -24,7 +25,7 @@ export function LessonDetailPage() {
   const courses = useQuery({ queryKey: ['courses'], queryFn: () => api.listCourses() });
   const lessons = useQuery({ queryKey: ['lessons', courseId], queryFn: () => api.listLessons(courseId) });
   const [dialog, setDialog] = useState<Dialog>(null);
-  const [tab, setTab] = useState<'video' | 'vocabulary' | 'notes'>('video');
+  const [tab, setTab] = useState<'video' | 'vocabulary' | 'questions' | 'notes'>('video');
   const { show, toast } = useToast();
 
   const course = courses.data?.find((c) => c.id === courseId);
@@ -49,11 +50,21 @@ export function LessonDetailPage() {
     );
   }
 
-  const { lesson: info, notes, videos, vocabulary } = lesson.data;
+  const { lesson: info, notes, videos, vocabulary, questions } = lesson.data;
   const wordsWithoutAudio = vocabulary.filter((w) => w.audio_status !== 'ready').length;
   const index = lessons.data?.findIndex((l) => l.id === lessonId) ?? -1;
   const lessonNumber = index >= 0 ? index + 1 : undefined;
   const note = info.status === 'published' ? vi.lessonDetail.publishedNote : info.status === 'hidden' ? vi.lessonDetail.hiddenNote : vi.lessonDetail.draftNote;
+
+  // E02-REQ-57, 58: the dialog says what the quiz means for learners before the lesson goes live.
+  const publishBody =
+    vi.courseDetail.publishBody +
+    (wordsWithoutAudio > 0 ? fill(vi.lessonDetail.publishNoAudio, { n: String(wordsWithoutAudio) }) : '') +
+    (questions.length === 0
+      ? vi.lessonDetail.publishNoQuiz
+      : questions.length < ALL_CORRECT_BELOW
+        ? fill(vi.lessonDetail.publishFewQuestions, { n: String(questions.length) })
+        : '');
 
   async function changeStatus(status: 'published' | 'hidden', toastText: string) {
     await api.setLessonStatus(lessonId, status);
@@ -100,7 +111,7 @@ export function LessonDetailPage() {
       />
 
       <div role="tablist" className="mb-6 flex gap-6 border-b border-admin-divider">
-        {(['video', 'vocabulary', 'notes'] as const).map((id) => (
+        {(['video', 'vocabulary', 'questions', 'notes'] as const).map((id) => (
           <button
             key={id}
             type="button"
@@ -117,6 +128,10 @@ export function LessonDetailPage() {
       {tab === 'video' && <VideosPanel key={lessonId} lessonId={lessonId} courseId={courseId} videos={videos} onToast={show} />}
 
       {tab === 'vocabulary' && <VocabularyPanel key={lessonId} lessonId={lessonId} courseId={courseId} words={vocabulary} onToast={show} />}
+
+      {tab === 'questions' && (
+        <QuestionsPanel key={lessonId} lessonId={lessonId} courseId={courseId} lessonStatus={info.status} questions={questions} onToast={show} />
+      )}
 
       {tab === 'notes' && (
         <section aria-label={vi.notes.title}>
@@ -140,7 +155,7 @@ export function LessonDetailPage() {
       {dialog === 'publish' && (
         <ConfirmDialog
           title={fill(vi.courseDetail.publishTitle, { name: info.name })}
-          body={vi.courseDetail.publishBody + (wordsWithoutAudio > 0 ? fill(vi.lessonDetail.publishNoAudio, { n: String(wordsWithoutAudio) }) : '')}
+          body={publishBody}
           confirmLabel={vi.courseDetail.publishConfirm}
           onCancel={() => setDialog(null)}
           onConfirm={() => changeStatus('published', vi.courseDetail.toastPublished)}

@@ -1,5 +1,5 @@
 // The shape of `get_lesson_content()` (arch-epic AD-26, AD-29). The same object feeds the admin preview and the learner
-// app. It never holds a correct answer. Later stories fill `videos`, `vocabulary` and `questions`.
+// app. It never holds a correct answer.
 import type { NotesDoc } from './notes.ts';
 
 export type LessonStatus = 'draft' | 'published' | 'hidden';
@@ -31,6 +31,20 @@ export interface LessonWord {
   audio_path: string | null;
 }
 
+export interface LessonAnswer {
+  id: string;
+  text: string;
+}
+
+/** A multiple-choice question. It never holds the correct answer (BR-09, AD-29): that stays on the server. */
+export interface LessonQuestion {
+  id: string;
+  position: number;
+  text: string;
+  /** 2 to 4 answers. */
+  answers: LessonAnswer[];
+}
+
 export interface LessonContent {
   lesson: {
     id: string;
@@ -43,5 +57,5 @@ export interface LessonContent {
   notes: { content: NotesDoc; version: number } | null;
   videos: LessonVideo[];
   vocabulary: LessonWord[];
-  questions: unknown[];
+  questions: LessonQuestion[];
 }
