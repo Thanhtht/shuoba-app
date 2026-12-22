@@ -23,5 +23,6 @@
 - Both apps run on Cloudflare Pages (free plan: 500 builds per month for the whole account, unlimited bandwidth). Netlify was retired on 2026-12-22 after its credits ran out and both sites were paused.
 - Every push to a branch with an open pull request builds BOTH projects (learner and admin), so each push costs 2 builds. Batch changes into fewer pushes and avoid pushing small fixes one by one.
 - Before choosing or adding any paid or metered service, write its free limit and what happens when it runs out into the architecture document, and tell Thành in plain words.
-- When a thread opens a pull request, say how many builds it is likely to use if the month is busy; if the Cloudflare usage page shows more than 300 builds used, warn Thành.
+- When a thread opens a pull request, say how many builds it is likely to use if the month is busy; count the rows in the Deployments tab of both Cloudflare projects for the current month (the dashboard "Usage" panel only counts Workers requests, not builds); if there are more than 300, warn Thành.
 - Production deploy of Supabase (database and functions) is a manual GitHub workflow (`deploy-dev.yml`), not part of hosting builds.
+- GitHub Actions: the repository is public (since 2026-12-22), so Actions minutes are free. The Capacitor Android and iOS test builds do not run on pull requests; they run on pushes to `main` or by hand (Actions > CI > Run workflow).

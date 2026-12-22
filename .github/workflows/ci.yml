@@ -4,6 +4,7 @@ on:
   pull_request:
   push:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -73,6 +74,8 @@ jobs:
   # no store accounts and no signing. The native folders are generated here, not committed.
   # The Capacitor CLI needs Node 24. The Supabase values are placeholders so the app can start; no call is made before login.
   capacitor-android:
+    # Pull requests skip this job to save free Actions minutes (the iOS job runs on macOS, billed 10x). It runs on main and by hand.
+    if: github.event_name != 'pull_request'
     name: Capacitor Android test build
     runs-on: ubuntu-latest
     env:
@@ -120,6 +123,8 @@ jobs:
           path: apps/learner/capacitor-android-artifacts
 
   capacitor-ios:
+    # Pull requests skip this job to save free Actions minutes (the iOS job runs on macOS, billed 10x). It runs on main and by hand.
+    if: github.event_name != 'pull_request'
     name: Capacitor iOS test build
     runs-on: macos-latest
     env:
