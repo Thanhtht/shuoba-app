@@ -1,0 +1,12 @@
+# Cloudflare Pages response headers (same as netlify.toml). Single-page fallback to index.html is automatic
+# on Cloudflare Pages when the build has no 404.html.
+/*
+  X-Content-Type-Options: nosniff
+  Referrer-Policy: strict-origin-when-cross-origin
+
+# The service worker and the manifest must always be re-checked so a new release reaches phones.
+/sw.js
+  Cache-Control: no-cache
+
+/manifest.webmanifest
+  Cache-Control: no-cache

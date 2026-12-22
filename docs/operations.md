@@ -73,6 +73,21 @@ Set them with scope "Deploy Previews" and "Branch deploys" to the **development*
 
 The `netlify.toml` files were written without access to Netlify from the build container. On the first deploy, check that the build finds the workspace (if the install step fails, set the base directory to the repository root in the site settings) and that a deep link such as `/login` opens the app (single-page redirect).
 
+## 4b. Cloudflare Pages (replaces Netlify, decided 2026-12-22)
+
+Netlify's free plan gives 300 credits a month and each production deploy costs 15, so two sites last about 10 merges before Netlify pauses both. Cloudflare Pages (free: 500 builds a month, unlimited bandwidth) replaces it. `apps/*/public/_headers` carries the response headers; single-page fallback is automatic because the builds have no `404.html`.
+
+Create **two Pages projects** (Cloudflare dashboard > Workers & Pages > Create > Pages > Connect to Git), both from the GitHub repository:
+
+| Project | Build command | Build output directory |
+|---|---|---|
+| `shuoba-app-learner` | `pnpm install --frozen-lockfile && pnpm --filter learner build` | `apps/learner/dist` |
+| `shuoba-app-admin` | `pnpm install --frozen-lockfile && pnpm --filter admin build` | `apps/admin/dist` |
+
+Leave **Root directory** empty (the build runs from the repository root). Production branch: `main`. Environment variables (Settings > Variables and Secrets), set for both Production and Preview: `NODE_VERSION` = `22`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (same rules as the Netlify table above; public values only).
+
+After the first deploy, check that a deep link such as `/login` opens the app, and update every saved link (Zalo messages, the install guide, e2e `E2E_*_BASE_URL`).
+
 ## 5. Seed script and the first `super_admin`
 
 There is no screen to create the first center or the first `super_admin` (arch-epic, migration step 7). The ShuoBa team runs a script once per project, from a terminal. It reads the service role key from the environment, writes it nowhere, and prints the one-time password once.
