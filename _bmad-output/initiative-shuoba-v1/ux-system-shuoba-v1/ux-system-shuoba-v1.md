@@ -134,7 +134,7 @@ None blocks the build. Thành confirmed this list on 2026-12-18.
 | # | Question | Owner | Revisit when |
 |---|---|---|---|
 | UX-OQ-1 | **"Lớp" naming** for a cohort is provisional; changing it is a text change only. | Thành | Before admin website launch |
-| UX-OQ-2 | **Pinyin or zhuyin (ㄅㄆㄇ)** on vocabulary cards and quiz (PRD OQ-2). The vocab card layout fits either. | Dũng | Before E02 content work |
+| UX-OQ-2 | **Pinyin or zhuyin (ㄅㄆㄇ)** on vocabulary cards and quiz (PRD OQ-2). The vocab card layout fits either. **Resolved 2026-12-22:** pinyin only (Thành). | Dũng | Before E02 content work |
 | UX-OQ-3 | **Lesson notes format:** plain text, or text with bold and images (PRD OQ-5). | Thành, Dũng | When E02 slices lesson authoring |
 | UX-OQ-4 | **Real web address** used in Zalo links and the install guide; mockups show none. | Thành | Before the first deploy |
-| UX-OQ-5 | **Client review of the mockups.** Thành and Dũng both sign off; Thành shares the canvas with Dũng before build. | Thành | Before E01 build starts |
+| UX-OQ-5 | **Client review of the mockups.** Thành and Dũng both sign off; Thành shares the canvas with Dũng before build. **Resolved 2026-12-22:** Dũng reviewed the mockups (reported by Thành; no change request was passed on). | Thành | Before E01 build starts |
