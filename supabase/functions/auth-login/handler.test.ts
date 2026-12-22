@@ -44,6 +44,12 @@ function call(body: unknown, deps: AuthLoginDeps, method = 'POST') {
 }
 
 describe('auth-login', () => {
+  it.each(['0912 345 678', '0912.345.678', '+84 912 345 678'])('E01-REQ-05: signs in by phone typed as %s', async (identifier) => {
+    const deps = makeDeps();
+    const res = await call({ identifier, password: 'Pass1234', app: 'learner' }, deps);
+    expect(res.status).toBe(200);
+  });
+
   it('E01-REQ-05: signs in by phone number, normalizing 0... to +84...', async () => {
     const deps = makeDeps();
     const res = await call({ identifier: '0912345678', password: 'Pass1234', app: 'learner' }, deps);

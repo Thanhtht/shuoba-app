@@ -2,7 +2,9 @@
 # It replaces installing the Supabase CLI on a laptop. Keys come from repository secrets, never from the repo.
 # Required secrets (Settings > Secrets and variables > Actions):
 #   DEV_SUPABASE_PROJECT_REF, DEV_SUPABASE_ACCESS_TOKEN, DEV_SUPABASE_DB_PASSWORD
-# Only for the seed step: DEV_SUPABASE_SERVICE_ROLE_KEY
+# Only for the seed and super_admin reset jobs: DEV_SUPABASE_SERVICE_ROLE_KEY, SUPER_ADMIN_USERNAME,
+# SUPER_ADMIN_ONE_TIME_PASSWORD; the seed also needs SUPER_ADMIN_FULL_NAME and SUPER_ADMIN_PHONE.
+# Job logs may be public: personal details and passwords come from secrets, which GitHub masks, never from inputs.
 name: Deploy to development
 
 on:
@@ -19,15 +21,10 @@ on:
       center_name:
         description: "Seed: center name"
         default: "ShuoBa"
-      full_name:
-        description: "Seed: full name of the first super_admin"
-        required: false
-      username:
-        description: "Seed: username of the first super_admin (a-z 0-9 . _ -)"
-        required: false
-      phone:
-        description: "Seed: phone number of the first super_admin"
-        required: false
+      reset_super_admin:
+        description: "Reset the super_admin password to the secret SUPER_ADMIN_ONE_TIME_PASSWORD"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -67,15 +64,35 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      # The one-time password is printed once in this job's log (private repository, development project only).
-      # Copy it, sign in, then replace it (docs/operations.md section 5).
+      # The one-time password is the secret's value and is not printed (docs/operations.md section 5).
       - env:
           SUPABASE_URL: https://${{ secrets.DEV_SUPABASE_PROJECT_REF }}.supabase.co
           SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.DEV_SUPABASE_SERVICE_ROLE_KEY }}
           CENTER_NAME: ${{ inputs.center_name }}
-          FULL_NAME: ${{ inputs.full_name }}
-          USERNAME: ${{ inputs.username }}
-          PHONE: ${{ inputs.phone }}
+          FULL_NAME: ${{ secrets.SUPER_ADMIN_FULL_NAME }}
+          USERNAME: ${{ secrets.SUPER_ADMIN_USERNAME }}
+          PHONE: ${{ secrets.SUPER_ADMIN_PHONE }}
+          SUPER_ADMIN_ONE_TIME_PASSWORD: ${{ secrets.SUPER_ADMIN_ONE_TIME_PASSWORD }}
         run: |
           pnpm --filter @shuoba/supabase seed -- \
             --center-name "$CENTER_NAME" --full-name "$FULL_NAME" --username "$USERNAME" --phone "$PHONE"
+
+  reset-super-admin:
+    name: Reset the super_admin password
+    if: ${{ always() && inputs.reset_super_admin && needs.deploy.result != 'failure' && needs.deploy.result != 'cancelled' }}
+    needs: [deploy]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - env:
+          SUPABASE_URL: https://${{ secrets.DEV_SUPABASE_PROJECT_REF }}.supabase.co
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.DEV_SUPABASE_SERVICE_ROLE_KEY }}
+          SUPER_ADMIN_USERNAME: ${{ secrets.SUPER_ADMIN_USERNAME }}
+          SUPER_ADMIN_ONE_TIME_PASSWORD: ${{ secrets.SUPER_ADMIN_ONE_TIME_PASSWORD }}
+        run: pnpm --filter @shuoba/supabase reset-super-admin
