@@ -49,7 +49,7 @@ colors:
   status-muted-bg: '#F0F1F3'
   status-muted-ink: '#5A6270'
 typography:
-  # Learner app (Be Vietnam Pro for Latin/Vietnamese, Noto Sans TC for Chinese)
+  # Learner app (Be Vietnam Pro for Latin/Vietnamese, Noto Sans SC for Chinese)
   screen-title: { fontFamily: 'Be Vietnam Pro', fontSize: 22px, fontWeight: 700, lineHeight: 30px }
   section-title: { fontFamily: 'Be Vietnam Pro', fontSize: 18px, fontWeight: 700, lineHeight: 24px }
   item-title: { fontFamily: 'Be Vietnam Pro', fontSize: 17px, fontWeight: 600, lineHeight: 24px }
@@ -58,9 +58,9 @@ typography:
   label: { fontFamily: 'Be Vietnam Pro', fontSize: 14px, fontWeight: 600, lineHeight: 20px }
   caption: { fontFamily: 'Be Vietnam Pro', fontSize: 13px, fontWeight: 400, lineHeight: 18px }
   tab-label: { fontFamily: 'Be Vietnam Pro', fontSize: 12px, fontWeight: 500, lineHeight: 16px }
-  hanzi-card: { fontFamily: 'Noto Sans TC', fontSize: 38px, fontWeight: 700, lineHeight: 44px }
-  hanzi-sentence: { fontFamily: 'Noto Sans TC', fontSize: 30px, fontWeight: 700, lineHeight: 40px }
-  hanzi-inline: { fontFamily: 'Noto Sans TC', fontSize: 16px, fontWeight: 500, lineHeight: 24px }
+  hanzi-card: { fontFamily: 'Noto Sans SC', fontSize: 38px, fontWeight: 700, lineHeight: 44px }
+  hanzi-sentence: { fontFamily: 'Noto Sans SC', fontSize: 30px, fontWeight: 700, lineHeight: 40px }
+  hanzi-inline: { fontFamily: 'Noto Sans SC', fontSize: 16px, fontWeight: 500, lineHeight: 24px }
   pinyin: { fontFamily: 'Be Vietnam Pro', fontSize: 17px, fontWeight: 600, lineHeight: 22px }
   # Admin website
   admin-page-title: { fontFamily: 'Be Vietnam Pro', fontSize: 34px, fontWeight: 600, lineHeight: 44px }
@@ -135,7 +135,7 @@ ShuoBa takes its colors from its logo (deep red, yellow, white) and its layouts 
 ## Typography
 
 - **Be Vietnam Pro** is the only Latin typeface in both surfaces. It is designed for Vietnamese diacritics and resembles the templates' SF Pro and Poppins. Poppins has no Vietnamese character set, and SF Pro is not on Android.
-- **Noto Sans TC** renders all Chinese text (Traditional characters, zh-TW). Chinese on a word card is at least 38 px; Chinese in a quiz question is at least 30 px.
+- **Noto Sans SC** renders all Chinese text (Simplified characters; Dũng, 2026-12-22). Chinese on a word card is at least 38 px; Chinese in a quiz question is at least 30 px.
 - Learner app body text is never below 16 px (BRD); captions at 13 px are for secondary labels only; the tab label is 12 px under a 24 px icon.
 - Admin website body is 14 px, table head 13 px, page title 34 px.
 

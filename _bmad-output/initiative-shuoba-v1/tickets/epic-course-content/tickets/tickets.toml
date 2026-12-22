@@ -1,0 +1,57 @@
+# E02 stories. Table order is build order. One lane: every story edits the same lesson page.
+
+[[entry]]
+id = 1
+type = "story"
+title = "A teacher writes a course with lessons and notes and previews it"
+description = "A teacher creates and orders lessons in a course, writes notes with images, previews a lesson as a learner, and publishes or hides it. The lesson view built for the preview is the one the learner app reuses later."
+verify = "A teacher creates a lesson, writes notes with an image, previews it, publishes it, then hides it; an empty lesson cannot be published and a published lesson cannot be deleted."
+covers = ["E02-REQ-01", "E02-REQ-02", "E02-REQ-03", "E02-REQ-04", "E02-REQ-05", "E02-REQ-06", "E02-REQ-07", "E02-REQ-08", "E02-REQ-09", "E02-REQ-10", "E02-REQ-11", "E02-REQ-12", "E02-REQ-13", "E02-REQ-14", "E02-REQ-15", "E02-REQ-16", "E02-REQ-17", "E02-REQ-18", "E02-REQ-19", "E02-REQ-20", "E02-REQ-21", "E02-REQ-22", "E02-REQ-23", "E02-REQ-24", "E02-REQ-60", "E02-REQ-61"]
+okrs = ["OKR-1"]
+invariants = ["BR-06", "BR-13", "BR-14a"]
+after = ["epic-sign-in-accounts-cohorts"]
+hitl = false
+risk = "high"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "A teacher uploads lesson videos that play on every phone"
+description = "A teacher uploads, previews, replaces and deletes lecture and situation videos, and files that cheap phones cannot play are refused with a clear reason."
+verify = "A teacher uploads a video, loses the network halfway and sees it continue, plays it in the preview, replaces its file, and sees an iPhone HEVC file and an oversize file refused with reasons."
+covers = ["E02-REQ-25", "E02-REQ-26", "E02-REQ-27", "E02-REQ-28", "E02-REQ-29", "E02-REQ-30", "E02-REQ-31", "E02-REQ-32", "E02-REQ-33", "E02-REQ-34", "E02-REQ-35", "E02-REQ-36", "E02-REQ-37"]
+okrs = ["OKR-1"]
+invariants = ["BR-07", "BR-08"]
+after = [1]
+hitl = false
+risk = "high"
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "A teacher adds vocabulary that reads itself aloud"
+description = "A teacher pastes a word list, fixes marked rows, and each word gets audio in a Taiwanese Mandarin voice that the teacher can replace with an own recording. Thành opens the Google Cloud account with billing first."
+verify = "A teacher pastes 20 words from Excel, fixes a red row, saves, hears each word, replaces one with a recording, then adds 3 more words without losing the first 20."
+covers = ["E02-REQ-38", "E02-REQ-39", "E02-REQ-40", "E02-REQ-41", "E02-REQ-42", "E02-REQ-43", "E02-REQ-44", "E02-REQ-45", "E02-REQ-46", "E02-REQ-47", "E02-REQ-48", "E02-REQ-49", "E02-REQ-50", "E02-REQ-51", "E02-REQ-52"]
+okrs = ["OKR-1"]
+invariants = ["BR-13"]
+after = [1]
+hitl = true
+risk = "medium"
+refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "A teacher writes the quiz and finishes a full lesson"
+description = "A teacher writes multiple-choice questions, sees what they mean for passing, and previews a complete lesson with video, vocabulary, questions and notes."
+verify = "A teacher writes 5 questions, previews the full lesson and publishes it; a question with two equal answers is refused, and a learner account cannot read the correct answers."
+covers = ["E02-REQ-53", "E02-REQ-54", "E02-REQ-55", "E02-REQ-56", "E02-REQ-57", "E02-REQ-58", "E02-REQ-59", "E02-REQ-62"]
+okrs = ["OKR-1"]
+invariants = ["BR-09"]
+after = [1, 2, 3]
+hitl = false
+risk = "medium"
+refine = true

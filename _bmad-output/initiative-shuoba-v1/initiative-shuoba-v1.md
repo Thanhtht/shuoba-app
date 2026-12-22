@@ -18,7 +18,7 @@ risk: medium
 
 ## Description
 
-ShuoBa v1 replaces Zalo video sharing at a Chinese-language training center with a learner phone app (PWA) and an admin website on one Supabase backend. Learners preparing for factory jobs in Taiwan review protected videos, Traditional Chinese vocabulary with zh-TW audio, and quizzes between in-person classes; the center controls access and follows progress. Inputs: [PRD](prd-shuoba-v1/prd-shuoba-v1.md), [architecture spine](arch-spine-shuoba-v1/arch-spine-shuoba-v1.md), [UX system](ux-system-shuoba-v1/ux-system-shuoba-v1.md), [client BRD](../../docs/client-input/shuoba-brd-v1.md).
+ShuoBa v1 replaces Zalo video sharing at a Chinese-language training center with a learner phone app (PWA) and an admin website on one Supabase backend. Learners preparing for factory jobs in Taiwan review protected videos, Simplified Chinese vocabulary with zh-TW audio, and quizzes between in-person classes; the center controls access and follows progress. Inputs: [PRD](prd-shuoba-v1/prd-shuoba-v1.md), [architecture spine](arch-spine-shuoba-v1/arch-spine-shuoba-v1.md), [UX system](ux-system-shuoba-v1/ux-system-shuoba-v1.md), [client BRD](../../docs/client-input/shuoba-brd-v1.md).
 
 ## Outcome
 
@@ -74,7 +74,7 @@ IDs verbatim from the [PRD Invariants](prd-shuoba-v1/prd-shuoba-v1.md#invariants
 - **BR-09 — Server grading:** The server shall grade every quiz from answers stored apart and reveal correct answers to the learner only after submission.
 - **BR-10 — Scoring:** The system shall score a quiz as correct answers divided by total questions and keep every attempt.
 - **BR-11 — Completion:** WHEN a learner scores 80% or more, or taps "Done" on a lesson without a quiz, the system shall mark the lesson complete permanently.
-- **BR-12 — Course progress:** The system shall show course progress as completed lessons divided by all lessons in the course.
+- **BR-12 — Course progress:** The system shall show course progress as completed published lessons divided by all published lessons in the course.
 - **BR-13 — No hard delete of learning data:** IF a course, cohort or learner has learning records, THEN the system shall refuse to delete it.
 - **BR-14 — Lessons in order:** The system shall open a course's first lesson and open the next lesson WHEN the learner completes one.
 - **BR-14a — Inserted lessons:** IF an inserted lesson is the learner's next lesson, THEN the system shall lock later uncompleted lessons until the learner completes it.
@@ -119,8 +119,11 @@ IDs verbatim from the [PRD Invariants](prd-shuoba-v1/prd-shuoba-v1.md#invariants
 - Decision: 2026-12-18 — Locked lessons can be tapped and show a hint; the server still blocks their content (UX system; changes BRD "cannot be tapped").
 - Decision: 2026-12-18 — PRD OQ-6 closed: learners see a warning 7 days before their access end date (UX system).
 - Decision: 2026-12-22 — PRD OQ-2 / UX-OQ-2 closed: vocabulary and quizzes show pinyin only, no zhuyin (Thành).
-- Open question: Lesson notes format (PRD OQ-5 / UX-OQ-3) — owner Thành and Dũng; needed at E02 refinement.
-- Open question: TTS voice, Google or Azure by ear (arch OQ-A) — owner Thành or a teacher; needed before E02.
+- Decision: 2026-12-22 — PRD OQ-5 / UX-OQ-3 closed: lesson notes hold bold, small headings, lists and images (Thành).
+- Decision: 2026-12-22 — Arch OQ-A closed: Google Cloud TTS with a Mandarin (Taiwan) voice (Thành).
+- Decision: 2026-12-22 — Chinese text uses Simplified characters, not Traditional (Dũng, reported by Thành). Existing mockups may still show Traditional sample text.
+- Decision: 2026-12-22 — Lessons are Draft, Published or Hidden. Learners see only published lessons. Draft and hidden lessons do not count in progress and do not block the next lesson; binds E03 and E04 (Thành).
+- Decision: 2026-12-22 — Hiding a course stops new Lớp only; learners already enrolled keep access until their end date (Thành).
 - Decision: 2026-12-22 — UX-OQ-5 closed: Dũng reviewed the mockups (reported by Thành; no change request was passed on).
 - Open question: Real web address for Zalo links and the install guide (UX-OQ-4) — owner Thành; needed before the first deploy.
 - Open question: Launch date and starting learner count (PRD OQ-8) — owner Thành with Dũng.

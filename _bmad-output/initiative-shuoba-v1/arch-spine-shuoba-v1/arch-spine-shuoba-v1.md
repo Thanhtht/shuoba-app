@@ -2,10 +2,10 @@
 title: "ShuoBa v1 — Architecture Spine"
 template: arch-spine
 label: "Architecture Spine"
-version: 1.0.0
+version: 1.1.0
 status: final
 created: "2026-12-17"
-updated: "2026-12-17"
+updated: "2026-12-22"
 sources:
   - _bmad-output/initiative-shuoba-v1/initiative-shuoba-v1.md
   - _bmad-output/initiative-shuoba-v1/prd-shuoba-v1/prd-shuoba-v1.md
@@ -166,7 +166,8 @@ flowchart LR
 - **Binds:** E02, E03
 - **Prevents:** relying on the phone's Chinese voice; different apps calling different TTS providers.
 - **Rule:** WHEN an admin saves a vocabulary item, the `tts-generate` Edge Function creates one MP3 with a zh-TW voice and stores it. The item shows "Audio pending" until the file exists. The provider and voice name are configuration, not code. Default provider: Google Cloud Text-to-Speech, Mandarin (Taiwan) voice.
-- **Voice choice:** before E02, the team generates the same 20 words with Google and Microsoft Azure zh-TW voices; Thành or a teacher picks by ear (Thành, 2026-12-17).
+- **Voice choice:** Google, Mandarin (Taiwan) voice (Thành, 2026-12-22; replaces the planned 20-word comparison with Azure). The text sent is Simplified Chinese, so E02 tests that the voice reads Simplified characters correctly before real use.
+- **Teacher recording:** a teacher can replace the generated file with an own recording when the voice reads a word wrong (Thành, 2026-12-22).
 - **Why:** Google's Standard and WaveNet voices are free up to 4 million characters a month; ShuoBa needs a few thousand.
 
 ### AD-9 — Completion and unlock are written only by the database
@@ -239,7 +240,7 @@ flowchart LR
 | Errors to the apps | `{ code, message }`; `code` is a stable string (`ACCESS_EXPIRED`, `SESSION_ENDED`); apps map codes to Vietnamese text |
 | UI text | All screen text comes from one message file per language (`vi` in v1); no text is written inside screens. Ready for more languages (Thành, 2026-12-17) |
 | Vocabulary meanings | A vocabulary item stores meanings per language code (`vi` in v1), so later Indonesian, Thai or English meanings need no data rework |
-| Chinese text | Traditional characters (zh-TW); romanization field named `pinyin`; no zhuyin (OQ-2 resolved 2026-12-22) |
+| Chinese text | Simplified characters (Dũng, 2026-12-22; was Traditional); romanization field named `pinyin`; no zhuyin (OQ-2 resolved 2026-12-22) |
 | Files in storage | `{center_id}/videos/{course_id}/{lesson_id}/{video_id}.mp4`, `{center_id}/audio/{vocabulary_item_id}.mp3`, `{center_id}/notes/{lesson_id}/{file}` |
 | Mutations | Learner app changes data only through SQL functions; admin website writes tables directly under admin policies, or through Edge Functions for accounts |
 | Logging | Edge Functions log JSON lines; never log passwords or tokens |
@@ -285,7 +286,7 @@ Both start on Thành's accounts (Thành, 2026-12-17) and may move to Dũng's acc
 |---|---|---|---|
 | Supabase | 0 | 25 USD/month (Pro) | Pro includes 100 GB storage, 250 GB video traffic, daily backups kept 7 days |
 | Video traffic above 250 GB | — | 0.09 USD per GB (≈ 9 USD per 100 GB) | A 10-minute 720p video ≈ 80 MB; 300 learners × 10 such plays a month ≈ 240 GB. Video length is not known yet (OQ-B) |
-| Google TTS | 0 | 0 | Free up to 4 million characters a month; 10,000 words ≈ 40,000 characters |
+| Google TTS | 0 | 0 | Standard and WaveNet voices: free up to 4 million characters a month; 10,000 words ≈ 40,000 characters. Needs a billing card; above the limit Google charges about 4 USD per 1 million characters instead of stopping (checked 2026-12-22) |
 | PostHog | 0 | 0 | Free up to 1 million events a month; 300 learners × 30 events × 30 days ≈ 270,000 |
 | Cloudflare Pages | 0 | 0 | Free plan: 500 builds a month for the whole account, unlimited bandwidth. At the limit new builds stop; live sites should stay up (expected, not stated in Cloudflare's limits page). Only app files; videos come from Supabase |
 | **Total** | **0** | **about 25 USD/month (≈ 650,000 VND)** | Rises only with heavy video use |
@@ -358,7 +359,6 @@ erDiagram
 | Deferred | Owner | Revisit when |
 |---|---|---|
 | Table columns, Edge Function payloads | Each epic's `arch-epic` | Epic inception |
-| Lesson notes format (PRD OQ-5) | E02 | E02 inception |
 | How analytics shows inside the admin website (embed or link) | E05 | E05 inception |
 | Offline cache of audio and app shell | E03 | E03 inception |
 | Adaptive video streaming (HLS) | Later | Playback errors above 5% or videos above 200 MB |
@@ -368,7 +368,7 @@ erDiagram
 | Screen for creating centers; sharing courses between centers (OQ-C) | Later | A second center joins |
 
 ## Open questions
-- **OQ-A — TTS voice:** Thành or a teacher listens to 20 sample words from Google and Azure and picks one. Needed by E02.
+- **OQ-A — TTS voice:** closed 2026-12-22: Google, Mandarin (Taiwan) voice (Thành).
 - **OQ-B — Video length:** typical minutes per video is not known yet; it depends on the lesson. Re-check video traffic cost after the first month of real use (PRD OQ-7). Thành and Dũng.
 - **OQ-C — Shared courses between centers:** can one center's course be sold or shared to another center? Dũng. Needed before a second center joins.
 - PRD OQ-2 closed 2026-12-22: pinyin only (Thành). PRD OQ-8 (launch date) stays open.
