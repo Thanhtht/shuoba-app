@@ -51,6 +51,7 @@ export function LearnerFormDialog({
       api.createLearner(input),
     onSuccess: async (account) => {
       await queryClient.invalidateQueries({ queryKey: ['cohorts'] });
+      await queryClient.invalidateQueries({ queryKey: ['learners'] });
       onCreated(account);
     },
     onError: (error) => {

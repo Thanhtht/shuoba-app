@@ -38,7 +38,10 @@ export function LoginPage() {
   return (
     <div className="flex min-h-screen items-center justify-center p-6">
       <form onSubmit={submit} noValidate className="w-full max-w-[420px] rounded-lg border-t-4 border-brand-red bg-surface p-8 shadow-[0_12px_32px_rgba(25,42,62,0.16)]">
-        <div className="mb-2 text-xl font-semibold text-brand-red">{vi.appName}</div>
+        <div className="mb-3 flex items-center gap-3">
+          <img src="/logo.png" alt="" width={40} height={40} className="rounded-full" />
+          <span className="text-xl font-semibold text-brand-red">{vi.appName}</span>
+        </div>
         <h1 className="mb-6 text-2xl font-semibold">{vi.login.title}</h1>
         {expired && <p role="status" className="mb-4 rounded-sm bg-status-warn-bg p-3 text-status-warn-ink">{vi.login.sessionExpired}</p>}
         <div className="space-y-4">

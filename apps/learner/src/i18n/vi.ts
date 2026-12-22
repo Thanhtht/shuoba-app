@@ -15,7 +15,7 @@ export const lockedOutMessage = 'Bạn đã nhập sai quá nhiều lần. Hãy 
 
 export const vi = {
   appName: 'ShuoBa',
-  tagline: '說吧 • Học tiếng Trung đi làm',
+  tagline: '说吧 • Học tiếng Trung đi làm',
   common: {
     loading: 'Đang tải...',
     retry: 'Thử lại',

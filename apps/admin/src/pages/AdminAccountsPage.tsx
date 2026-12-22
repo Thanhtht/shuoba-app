@@ -5,6 +5,7 @@ import { AdminFormDialog } from '../components/AdminFormDialog.tsx';
 import { ConfirmDialog } from '../components/ConfirmDialog.tsx';
 import { primaryButtonClass } from '../components/Modal.tsx';
 import { OneTimePasswordDialog } from '../components/OneTimePasswordDialog.tsx';
+import { PageHeader, StatusPill, TableCard } from '../components/page.tsx';
 import { fill, vi } from '../i18n/vi.ts';
 import type { AdminListItem, CreatedAccount } from '../lib/api.ts';
 
@@ -42,15 +43,15 @@ export function AdminAccountsPage() {
 
   return (
     <div>
-      <div className="mb-6 flex items-start justify-between gap-4">
-        <div>
-          <h1 className="text-[34px] font-semibold leading-[44px]">{vi.admins.title}</h1>
-          <p className="text-admin-ink-secondary">{vi.admins.subtitle}</p>
-        </div>
-        <button type="button" className={primaryButtonClass} onClick={() => setDialog({ kind: 'create' })}>
-          {vi.admins.create}
-        </button>
-      </div>
+      <PageHeader
+        title={vi.admins.title}
+        subtitle={vi.admins.subtitle}
+        actions={
+          <button type="button" className={primaryButtonClass} onClick={() => setDialog({ kind: 'create' })}>
+            {vi.admins.create}
+          </button>
+        }
+      />
 
       {admins.isPending && <p className="text-admin-ink-secondary">{vi.common.loading}</p>}
       {admins.isError && (
@@ -63,7 +64,7 @@ export function AdminAccountsPage() {
       )}
       {admins.isSuccess && admins.data.length === 0 && <p className="rounded-sm bg-surface p-8 text-center">{vi.admins.empty}</p>}
       {admins.isSuccess && admins.data.length > 0 && (
-        <div className="overflow-x-auto rounded-xs bg-surface">
+        <TableCard>
           <table className="w-full text-left">
             <thead>
               <tr className="text-[13px] font-normal text-admin-ink-table-head">
@@ -80,7 +81,11 @@ export function AdminAccountsPage() {
                   <td className="px-5 py-4 font-medium text-admin-ink">{admin.full_name}</td>
                   <td className="px-5 py-4">{admin.username}</td>
                   <td className="px-5 py-4">{vi.roles[admin.role]}</td>
-                  <td className="px-5 py-4">{vi.admins.status[admin.status] ?? admin.status}</td>
+                  <td className="px-5 py-4">
+                    <StatusPill tone={admin.status === 'active' ? 'ok' : admin.status === 'locked' ? 'warn' : 'muted'}>
+                      {vi.admins.status[admin.status] ?? admin.status}
+                    </StatusPill>
+                  </td>
                   <td className="px-5 py-4 text-right">
                     {admin.id !== account?.id && admin.status !== 'anonymized' && (
                       <span className="flex justify-end gap-4">
@@ -118,7 +123,7 @@ export function AdminAccountsPage() {
               ))}
             </tbody>
           </table>
-        </div>
+        </TableCard>
       )}
 
       {dialog?.kind === 'create' && (

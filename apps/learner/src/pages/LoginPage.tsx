@@ -40,7 +40,7 @@ export function LoginPage() {
         <p className="mt-3 text-sm font-medium text-ink-secondary">{vi.tagline}</p>
       </div>
       <form onSubmit={submit} noValidate className="mt-8 flex flex-1 flex-col">
-        <h1 className="mb-6 text-[22px] font-bold leading-[30px]">{vi.login.title}</h1>
+        <h1 className="mb-6 text-[26px] font-bold leading-[34px]">{vi.login.title}</h1>
         <div className="space-y-5">
           <Field id="login-identifier" label={vi.login.identifier}>
             <input
@@ -58,19 +58,6 @@ export function LoginPage() {
             <PasswordInput id="login-password" value={password} onChange={setPassword} autoComplete="current-password" />
           </Field>
         </div>
-        <button
-          type="button"
-          aria-expanded={showForgot}
-          onClick={() => setShowForgot((v) => !v)}
-          className="mt-4 min-h-11 self-start text-sm font-semibold text-brand-red"
-        >
-          {vi.login.forgot}
-        </button>
-        {showForgot && (
-          <p role="status" className="mt-1 rounded-md bg-surface-muted p-4">
-            {vi.login.forgotHelp}
-          </p>
-        )}
         <p className="mt-5 rounded-md bg-tint-yellow p-4">{vi.login.firstTimeHint}</p>
         {sessionNotice && !error && (
           <p role="alert" className="mt-4 rounded-md bg-error-tint p-4 text-error-ink">
@@ -85,6 +72,19 @@ export function LoginPage() {
         <button type="submit" disabled={busy} className={`${primaryButtonClass} mt-6`}>
           {busy ? vi.login.submitting : vi.login.submit}
         </button>
+        <button
+          type="button"
+          aria-expanded={showForgot}
+          onClick={() => setShowForgot((v) => !v)}
+          className="mt-2 min-h-11 self-center text-base font-semibold text-brand-red underline"
+        >
+          {vi.login.forgot}
+        </button>
+        {showForgot && (
+          <p role="status" className="mt-1 rounded-md bg-surface-muted p-4">
+            {vi.login.forgotHelp}
+          </p>
+        )}
       </form>
     </main>
   );
