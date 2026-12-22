@@ -65,13 +65,13 @@ grant all on ids to public;
 
 select plan(48);
 
+-- BR-08: the bucket is private, MP4 only, 50 MB on the free plan. (Read as the database owner: app roles cannot read bucket rows.)
+select is((select public from storage.buckets where id = 'lesson-videos'), false, 'BR-07: the video bucket is private');
+select is((select allowed_mime_types from storage.buckets where id = 'lesson-videos'), array['video/mp4'], 'BR-08: only MP4 is allowed');
+
 select pg_temp.as_ha();
 insert into ids select 'l1', public.create_lesson('c1000000-0000-0000-0000-000000000001', 'Bai 1');
 insert into ids select 'l2', public.create_lesson('c1000000-0000-0000-0000-000000000001', 'Bai 2');
-
--- BR-08: the bucket is private, MP4 only, 50 MB on the free plan.
-select is((select public from storage.buckets where id = 'lesson-videos'), false, 'BR-07: the video bucket is private');
-select is((select allowed_mime_types from storage.buckets where id = 'lesson-videos'), array['video/mp4'], 'BR-08: only MP4 is allowed');
 select is(public.get_video_size_limit(), 52428800::bigint, 'BR-08: the limit is 50 MB on the free plan');
 
 -- E02-REQ-29: the server refuses a file above the limit and a bad request.
