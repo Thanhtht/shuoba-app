@@ -212,7 +212,7 @@ flowchart LR
 ### AD-16 — Separate development and production projects
 - **Binds:** all
 - **Prevents:** tests that touch real learners' data.
-- **Rule:** One free Supabase project for development and tests. One Pro project for real learners, created before the first real cohort. Each app has a test site and a production site on Netlify.
+- **Rule:** One free Supabase project for development and tests. One Pro project for real learners, created before teachers enter real course content (Thành, 2026-12-22; was "before the first real cohort"). Each app has a test site and a production site on Cloudflare Pages.
 
 ### AD-17 — Multi-center ready from day one
 - **Binds:** all
@@ -241,8 +241,8 @@ flowchart LR
 | UI text | All screen text comes from one message file per language (`vi` in v1); no text is written inside screens. Ready for more languages (Thành, 2026-12-17) |
 | Vocabulary meanings | A vocabulary item stores meanings per language code (`vi` in v1), so later Indonesian, Thai or English meanings need no data rework |
 | Chinese text | Simplified characters (Dũng, 2026-12-22; was Traditional); romanization field named `pinyin`; no zhuyin (OQ-2 resolved 2026-12-22) |
-| Files in storage | `{center_id}/videos/{course_id}/{lesson_id}/{video_id}.mp4`, `{center_id}/audio/{vocabulary_item_id}.mp3`, `{center_id}/notes/{lesson_id}/{file}` |
-| Mutations | Learner app changes data only through SQL functions; admin website writes tables directly under admin policies, or through Edge Functions for accounts |
+| Files in storage | Three private buckets (`lesson-videos`, `lesson-audio`, `lesson-images`); paths start with `{center_id}` and hold the lesson id; every upload gets a new file name ([E02 design](../tickets/epic-course-content/arch-epic-course-content/arch-epic-course-content.md), AD-31) |
+| Mutations | Learner app changes data only through SQL functions; admin website writes tables directly under admin policies, through SQL functions where a content rule applies (AD-28, E02 design), or through Edge Functions for accounts |
 | Logging | Edge Functions log JSON lines; never log passwords or tokens |
 | Config | Environment variables named `VITE_*` in apps (public only), secrets only in Edge Functions |
 
@@ -284,7 +284,7 @@ Both start on Thành's accounts (Thành, 2026-12-17) and may move to Dũng's acc
 
 | Item | During build | With real learners | Notes |
 |---|---|---|---|
-| Supabase | 0 | 25 USD/month (Pro) | Pro includes 100 GB storage, 250 GB video traffic, daily backups kept 7 days |
+| Supabase | 0 | 25 USD/month (Pro) | Free plan: 1 GB files (about 20 videos of 50 MB) and 5 GB traffic a month, sample content only (checked 2026-12-22). Pro includes 100 GB storage, 250 GB video traffic, daily backups kept 7 days |
 | Video traffic above 250 GB | — | 0.09 USD per GB (≈ 9 USD per 100 GB) | A 10-minute 720p video ≈ 80 MB; 300 learners × 10 such plays a month ≈ 240 GB. Video length is not known yet (OQ-B) |
 | Google TTS | 0 | 0 | Standard and WaveNet voices: free up to 4 million characters a month; 10,000 words ≈ 40,000 characters. Needs a billing card; above the limit Google charges about 4 USD per 1 million characters instead of stopping (checked 2026-12-22) |
 | PostHog | 0 | 0 | Free up to 1 million events a month; 300 learners × 30 events × 30 days ≈ 270,000 |
@@ -310,6 +310,7 @@ apps/
   admin/          admin website
 packages/
   shared/         types, Supabase client, validation, analytics events
+  lesson-view/    the one lesson screen, used by both apps (AD-26, E02 design)
 supabase/
   migrations/     SQL schema, policies, functions
   functions/      Edge Functions (auth-login, admin-create-account, tts-generate)
@@ -344,6 +345,7 @@ erDiagram
 | Generated database types | Planned | E01 | `packages/shared/src/db/types.ts` |
 | Analytics event list | Planned | E01 starts, E05 completes | `packages/shared/src/analytics/events.ts` |
 | Error codes | Planned | E01 | `packages/shared/src/errors.ts` |
+| Lesson content shape (`get_lesson_content()`) and lesson view | Planned | E02; used by E03, E04 | [E02 design](../tickets/epic-course-content/arch-epic-course-content/arch-epic-course-content.md#story-seam-contracts) |
 | Edge Function inputs and outputs | Planned | E01 (auth, accounts), E02 (TTS) | each epic's `arch-epic` folder |
 
 ## Capability map

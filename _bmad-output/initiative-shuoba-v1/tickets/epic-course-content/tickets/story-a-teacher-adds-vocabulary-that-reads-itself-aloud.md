@@ -3,11 +3,12 @@ id: 3
 type: story
 title: "A teacher adds vocabulary that reads itself aloud"
 parent: epic-course-content
-covers: [E02-REQ-38, E02-REQ-39, E02-REQ-40, E02-REQ-41, E02-REQ-42, E02-REQ-43, E02-REQ-44, E02-REQ-45, E02-REQ-46, E02-REQ-47, E02-REQ-48, E02-REQ-49, E02-REQ-50, E02-REQ-51, E02-REQ-52]
+covers: [E02-REQ-38, E02-REQ-39, E02-REQ-40, E02-REQ-41, E02-REQ-42, E02-REQ-43, E02-REQ-44, E02-REQ-45, E02-REQ-46, E02-REQ-47, E02-REQ-48, E02-REQ-49, E02-REQ-50, E02-REQ-51, E02-REQ-52, E02-REQ-65]
 okrs: [OKR-1]
 invariants: [BR-13]
 context:
   - _bmad-output/initiative-shuoba-v1/tickets/epic-course-content/epic-course-content.md
+  - _bmad-output/initiative-shuoba-v1/tickets/epic-course-content/arch-epic-course-content/arch-epic-course-content.md
   - _bmad-output/initiative-shuoba-v1/arch-spine-shuoba-v1/arch-spine-shuoba-v1.md
   - _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/DESIGN.md
   - _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/EXPERIENCE.md
@@ -45,6 +46,7 @@ A teacher pastes a word list, fixes marked rows, and each word gets audio in a T
 - **E02-REQ-50 — Listen:** WHEN a teacher taps a word's audio button, the admin website shall play its audio file.
 - **E02-REQ-51 — Own recording:** WHEN a teacher uploads a recording for a word, the system shall use it instead of the generated audio.
 - **E02-REQ-52 — Voice check:** WHEN the voice is first set up, a teacher shall confirm it reads a sample list of Simplified words correctly.
+- **E02-REQ-65 — Monthly audio limit:** IF a request would pass the configured monthly character limit, THEN the system shall keep the words, leave their audio pending and say why.
 
 ## Invariants & Boundaries
 
@@ -65,6 +67,7 @@ A teacher pastes a word list, fixes marked rows, and each word gets audio in a T
 | E02-REQ-48 | Google returns an error for one word | That word shows the failure and "Tạo lại"; others play | Negative test |
 | E02-REQ-51 | Upload a recording, then edit the meaning | The recording still plays | Automated test |
 | E02-REQ-52 | A sample list of Simplified words, some with several readings | A teacher signs off the list; wrong words are noted | Manual check |
+| E02-REQ-65 | Set the limit to 5 characters, save 3 words | Words are kept, audio stays pending, the reason shows; no further request to Google | Negative test |
 
 Verify: Thành pastes a real word list from Excel, listens to the words in the phone frame, replaces one with a recording and adds three more words.
 
@@ -72,13 +75,13 @@ Verify: Thành pastes a real word list from Excel, listens to the words in the p
 
 - parent — _bmad-output/initiative-shuoba-v1/tickets/epic-course-content/epic-course-content.md, section Requirements
 - architecture — _bmad-output/initiative-shuoba-v1/arch-spine-shuoba-v1/arch-spine-shuoba-v1.md (AD-3, AD-8)
+- technical design — _bmad-output/initiative-shuoba-v1/tickets/epic-course-content/arch-epic-course-content/arch-epic-course-content.md (AD-31, AD-33)
 - design — _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/EXPERIENCE.md#information-architecture, #component-patterns, #state-patterns, #key-flows (Cô Hà prepares a course)
 - design — _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/DESIGN.md
 - design — _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/mockups/Admin-form.png, S1-vocab.png
 
 ## Notes
 
-- Unknown: the arch-epic for this epic (tables, storage rules, shared lesson view, Edge Function payloads) must be final before this story starts.
 - Decision: 2026-12-22 — Google Cloud Text-to-Speech, Mandarin (Taiwan) voice, Simplified text (Thành; script confirmed by Dũng).
 - Prerequisite: Thành opens a Google Cloud account with a billing card, and a budget alert at 5 USD a month is set (arch spine, Spend caps). Free limit: 4 million characters a month for Standard and WaveNet voices; above it Google charges.
-- Assumption: the Taiwan voice reads Simplified text correctly. If the voice check fails, stop and ask Thành.
+- Assumption: the Taiwan voice reads Simplified text correctly. Run the voice check before building the word list. If it fails, convert the text to Traditional before the Google call and check again; if that fails too, stop and ask Thành (E02 design).

@@ -3,11 +3,12 @@ id: 1
 type: story
 title: "A teacher writes a course with lessons and notes and previews it"
 parent: epic-course-content
-covers: [E02-REQ-01, E02-REQ-02, E02-REQ-03, E02-REQ-04, E02-REQ-05, E02-REQ-06, E02-REQ-07, E02-REQ-08, E02-REQ-09, E02-REQ-10, E02-REQ-11, E02-REQ-12, E02-REQ-13, E02-REQ-14, E02-REQ-15, E02-REQ-16, E02-REQ-17, E02-REQ-18, E02-REQ-19, E02-REQ-20, E02-REQ-21, E02-REQ-22, E02-REQ-23, E02-REQ-24, E02-REQ-60, E02-REQ-61]
+covers: [E02-REQ-01, E02-REQ-02, E02-REQ-03, E02-REQ-04, E02-REQ-05, E02-REQ-06, E02-REQ-07, E02-REQ-08, E02-REQ-09, E02-REQ-10, E02-REQ-11, E02-REQ-12, E02-REQ-13, E02-REQ-14, E02-REQ-15, E02-REQ-16, E02-REQ-17, E02-REQ-18, E02-REQ-19, E02-REQ-20, E02-REQ-21, E02-REQ-22, E02-REQ-23, E02-REQ-24, E02-REQ-60, E02-REQ-61, E02-REQ-63]
 okrs: [OKR-1]
 invariants: [BR-06, BR-13, BR-14a]
 context:
   - _bmad-output/initiative-shuoba-v1/tickets/epic-course-content/epic-course-content.md
+  - _bmad-output/initiative-shuoba-v1/tickets/epic-course-content/arch-epic-course-content/arch-epic-course-content.md
   - _bmad-output/initiative-shuoba-v1/arch-spine-shuoba-v1/arch-spine-shuoba-v1.md
   - _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/DESIGN.md
   - _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/EXPERIENCE.md
@@ -54,6 +55,7 @@ A teacher creates and orders lessons in a course, writes notes with images, prev
 - **E02-REQ-19 — Paste from Word:** WHEN a teacher pastes formatted text, the notes editor shall keep the supported formats and drop all others.
 - **E02-REQ-20 — Notes images:** WHEN a teacher adds a JPG or PNG image, the admin website shall shrink it for phone screens before storing it.
 - **E02-REQ-21 — Wrong image:** IF an image is not JPG or PNG, THEN the admin website shall refuse it and say why.
+- **E02-REQ-63 — Notes changed by another teacher:** IF another teacher saved the notes after this teacher opened them, THEN the admin website shall offer to view the newer notes or overwrite them.
 
 **Preview**
 - **E02-REQ-22 — Preview as learner:** WHEN a teacher taps "Xem như học viên", the admin website shall show the lesson in a phone frame as learners will see it.
@@ -84,6 +86,7 @@ A teacher creates and orders lessons in a course, writes notes with images, prev
 | E02-REQ-24 | Preview a draft lesson to the end | No learning record exists | Database test |
 | E02-REQ-60 | A teacher of center B reads or edits center A lessons | Nothing returned; change refused | Database test |
 | E02-REQ-61 | Publish then hide a lesson | Two rows name the teacher and action | Database test |
+| E02-REQ-63 | Two teachers open the same notes; the second saves after the first | The second sees the warning and both choices; nothing is lost silently | Automated test |
 
 Verify: Thành, as a teacher, adds two lessons to a course, writes notes with a picture, previews them in the phone frame, publishes the first, swaps their order, then hides one and sees each status in the list.
 
@@ -91,12 +94,12 @@ Verify: Thành, as a teacher, adds two lessons to a course, writes notes with a 
 
 - parent — _bmad-output/initiative-shuoba-v1/tickets/epic-course-content/epic-course-content.md, section Requirements
 - architecture — _bmad-output/initiative-shuoba-v1/arch-spine-shuoba-v1/arch-spine-shuoba-v1.md (AD-6, AD-10, AD-15, AD-17)
+- technical design — _bmad-output/initiative-shuoba-v1/tickets/epic-course-content/arch-epic-course-content/arch-epic-course-content.md (AD-26, AD-27, AD-28, AD-31, AD-32)
 - design — _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/EXPERIENCE.md#information-architecture, #component-patterns, #state-patterns, #key-flows (Cô Hà prepares a course)
 - design — _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/DESIGN.md
 - design — _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/mockups/Admin-list.png, Admin-form.png, Main.png
 
 ## Notes
 
-- Unknown: the arch-epic for this epic (tables, storage rules, shared lesson view, Edge Function payloads) must be final before this story starts.
 - Decision: 2026-12-22 — No new screen design step: A01–A03 are built from EXPERIENCE.md, DESIGN.md and the admin mockups (Thành approved the split).
 - High-risk extra check: run the learner-access database tests again after every later story of this epic.
