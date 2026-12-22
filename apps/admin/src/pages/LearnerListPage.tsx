@@ -6,7 +6,7 @@ import { useApi } from '../auth/AuthProvider.tsx';
 import { LearnerFormDialog } from '../components/LearnerFormDialog.tsx';
 import { primaryButtonClass } from '../components/Modal.tsx';
 import { OneTimePasswordDialog } from '../components/OneTimePasswordDialog.tsx';
-import { EditIcon, PageHeader, SearchIcon, StatusPill, TableCard } from '../components/page.tsx';
+import { EditIcon, PageHeader, SearchStrip, StatusPill, TableCard } from '../components/page.tsx';
 import { fill, formatPhone, vi } from '../i18n/vi.ts';
 import type { CreatedAccount } from '../lib/api.ts';
 
@@ -44,19 +44,7 @@ export function LearnerListPage() {
     <div>
       <PageHeader title={vi.learners.title} />
 
-      <div className="-mx-6 mb-6 flex h-14 items-center gap-3 bg-surface px-6 md:-mx-12 md:px-12">
-        <span className="text-admin-icon">
-          <SearchIcon />
-        </span>
-        <input
-          type="search"
-          aria-label={vi.learners.search}
-          placeholder={vi.learners.search}
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className="h-full flex-1 bg-transparent text-[15px] placeholder:text-admin-ink-secondary focus:outline-none"
-        />
-      </div>
+      <SearchStrip value={search} onChange={setSearch} label={vi.learners.search} />
 
       <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
         <button type="button" className={primaryButtonClass} onClick={() => setDialog(true)}>

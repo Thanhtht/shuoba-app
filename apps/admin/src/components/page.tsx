@@ -66,3 +66,22 @@ export function SearchIcon() {
     </svg>
   );
 }
+
+/** Full-width white search strip under the page header (DESIGN.md "admin-search-strip"). */
+export function SearchStrip({ value, onChange, label }: { value: string; onChange: (value: string) => void; label: string }) {
+  return (
+    <div className="-mx-6 mb-6 flex h-14 items-center gap-3 bg-surface px-6 md:-mx-12 md:px-12">
+      <span className="text-admin-icon">
+        <SearchIcon />
+      </span>
+      <input
+        type="search"
+        aria-label={label}
+        placeholder={label}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="h-full flex-1 bg-transparent text-[15px] placeholder:text-admin-ink-secondary focus:outline-none"
+      />
+    </div>
+  );
+}

@@ -40,7 +40,7 @@ export function LoginPage() {
         <p className="mt-3 text-sm font-medium text-ink-secondary">{vi.tagline}</p>
       </div>
       <form onSubmit={submit} noValidate className="mt-8 flex flex-1 flex-col">
-        <h1 className="mb-6 text-[26px] font-bold leading-[34px]">{vi.login.title}</h1>
+        <h1 className="mb-6 text-[22px] font-bold leading-[30px]">{vi.login.title}</h1>
         <div className="space-y-5">
           <Field id="login-identifier" label={vi.login.identifier}>
             <input

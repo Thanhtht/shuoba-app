@@ -9,6 +9,9 @@
 /* Tokens from DESIGN.md (admin website). */
 @theme {
   --font-sans: 'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif;
+  /* DESIGN.md "rounded": xs 4, sm 6. md (6) and lg (8) stay at the Tailwind values the admin components use. */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
   --color-brand-red: #c8161d;
   --color-tint-red: #fdecec;
   --color-tint-yellow: #fff4c7;
