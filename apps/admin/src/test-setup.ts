@@ -1,8 +1,11 @@
 import '@testing-library/jest-dom/vitest';
-import { cleanup } from '@testing-library/react';
+import { cleanup, configure } from '@testing-library/react';
 import { afterEach } from 'vitest';
 
 afterEach(() => cleanup());
+
+// The lesson page loads lazily (editor, video tools). The first test that opens it waits for that code on a slow machine.
+configure({ asyncUtilTimeout: 5000 });
 
 // ProseMirror (the notes editor) measures text with browser APIs that jsdom does not have.
 if (typeof Range !== 'undefined') {
