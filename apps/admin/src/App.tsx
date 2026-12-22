@@ -1,4 +1,4 @@
-import { Navigate, Route, Routes } from 'react-router';
+import { Navigate, Route, Routes, useLocation } from 'react-router';
 import { useAuth } from './auth/AuthProvider.tsx';
 import { Layout } from './components/Layout.tsx';
 import { AdminAccountsPage } from './pages/AdminAccountsPage.tsx';
@@ -17,9 +17,12 @@ function RequireSuperAdmin() {
 }
 
 function RequireAdmin() {
-  const { status } = useAuth();
+  const { status, account } = useAuth();
+  const location = useLocation();
   if (status === 'loading') return <p className="p-8 text-admin-ink-secondary">{vi.common.loading}</p>;
   if (status === 'signedOut') return <Navigate to="/login" replace />;
+  // BR-04: a new account sets its own password before using anything else.
+  if (account?.must_set_password && location.pathname !== '/password') return <Navigate to="/password" replace />;
   return <Layout />;
 }
 

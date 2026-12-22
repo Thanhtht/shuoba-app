@@ -27,6 +27,8 @@ export interface AdminAccount {
   role: 'admin' | 'super_admin';
   full_name: string;
   username: string;
+  /** True until the account sets a personal password (BR-04): the website then shows only the password screen. */
+  must_set_password: boolean;
 }
 
 export interface CohortListItem {
@@ -112,6 +114,11 @@ export interface AdminApi {
    * 7 days or the server no longer knows it (E01-REQ-22); the stored session is cleared first.
    */
   restoreSession(): Promise<AdminAccount | null>;
+  /**
+   * Checks with the server that the stored session still exists (a lock, a reset or a newer login ends it).
+   * Throws SESSION_ENDED and clears the stored session when it ended. Does not count as use (E01-REQ-22).
+   */
+  verifySession(): Promise<void>;
   /** Remembers that the teacher is using the website now (E01-REQ-22). */
   recordActivity(): void;
   logout(): Promise<void>;
@@ -153,7 +160,7 @@ export interface AdminApi {
 }
 
 /** Columns the website reads from `accounts`. It never asks for a password or hash (BR-05); none exists. */
-export const ACCOUNT_COLUMNS = 'id, center_id, role, full_name, username, status';
+export const ACCOUNT_COLUMNS = 'id, center_id, role, full_name, username, status, must_set_password';
 const LEARNER_COLUMNS = 'id, full_name, username, phone, status, device_limit';
 
 function isAdminRole(role: AccountRole): role is 'admin' | 'super_admin' {
@@ -207,7 +214,14 @@ export function createSupabaseApi(
     if (error || !data) return null;
     const row = data as AdminAccount & { role: AccountRole; status: string };
     if (!isAdminRole(row.role) || row.status !== 'active') return null;
-    return { id: row.id, center_id: row.center_id, role: row.role, full_name: row.full_name, username: row.username };
+    return {
+      id: row.id,
+      center_id: row.center_id,
+      role: row.role,
+      full_name: row.full_name,
+      username: row.username,
+      must_set_password: row.must_set_password,
+    };
   }
 
   async function requireAccount(): Promise<AdminAccount> {
@@ -255,6 +269,17 @@ export function createSupabaseApi(
       // Opening the website counts as use; this also starts the clock for sessions stored before this rule.
       else markActive(clock.store, clock.now());
       return account;
+    },
+
+    async verifySession() {
+      const { data } = await client.auth.getSession();
+      if (!data.session) return;
+      const { data: active, error } = await client.rpc('is_session_active');
+      // A network error is not proof that the session ended: keep the teacher signed in.
+      if (error || active !== false) return;
+      await client.auth.signOut({ scope: 'local' });
+      clearActive(clock.store);
+      throw new ApiError('SESSION_ENDED');
     },
 
     recordActivity() {

@@ -7,7 +7,7 @@ import { errorText } from '../lib/errorText.ts';
 
 /** The signed-in teacher or super_admin replaces their own password (BR-03, BR-04). */
 export function ChangePasswordPage() {
-  const { changePassword } = useAuth();
+  const { changePassword, account } = useAuth();
   const [current, setCurrent] = useState('');
   const [next, setNext] = useState('');
   const [confirm, setConfirm] = useState('');
@@ -51,7 +51,9 @@ export function ChangePasswordPage() {
   return (
     <div className="max-w-[480px]">
       <h1 className="text-2xl font-semibold">{vi.changePassword.title}</h1>
-      <p className="mb-6 mt-1 text-admin-ink-secondary">{vi.changePassword.subtitle}</p>
+      <p className="mb-6 mt-1 text-admin-ink-secondary">
+        {account?.must_set_password ? vi.changePassword.firstLogin : vi.changePassword.subtitle}
+      </p>
       <form onSubmit={submit} noValidate className="space-y-5">
         <Field id="pw-current" label={vi.changePassword.current}>
           <input id="pw-current" type="password" autoComplete="current-password" className={inputClass} value={current} onChange={(e) => setCurrent(e.target.value)} />
