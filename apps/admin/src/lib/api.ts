@@ -8,7 +8,10 @@ import {
   type CohortRow,
   type CourseRow,
   type EnrollmentStatus,
+  type LessonRow,
+  type LessonStatus,
 } from '@shuoba/shared';
+import type { LessonContent, NotesDoc } from '@shuoba/lesson-view';
 import type { ApiErrorCode } from '../i18n/vi.ts';
 import { browserStore, clearActive, isIdleExpired, markActive, type ActivityStore } from './idle.ts';
 
@@ -106,6 +109,11 @@ export interface AuditEntry {
   details: Record<string, unknown>;
 }
 
+export interface CourseInput {
+  name: string;
+  short_description: string | null;
+}
+
 export interface AdminApi {
   /** Signs in through `auth-login` with `app: "admin"`; refuses learner accounts (INV-3). */
   login(identifier: string, password: string): Promise<AdminAccount>;
@@ -124,6 +132,30 @@ export interface AdminApi {
   logout(): Promise<void>;
   listCourses(): Promise<CourseRow[]>;
   createCourse(name: string): Promise<CourseRow>;
+  /** E02-REQ-02: applies the new name and short description at once. */
+  updateCourse(courseId: string, input: CourseInput): Promise<void>;
+  /** E02-REQ-03: hides a course from new Lớp, or shows it again. Learners keep access (E02-REQ-04). Never a delete (BR-13). */
+  setCourseStatus(courseId: string, status: 'active' | 'hidden'): Promise<void>;
+  /** E02-REQ-02: saves the whole display order of the center's courses. */
+  reorderCourses(courseIds: string[]): Promise<void>;
+  /** A02: the lessons of a course in order, with counts (E02-REQ-07). */
+  listLessons(courseId: string): Promise<LessonRow[]>;
+  /** E02-REQ-06: adds a draft lesson at the end of the course; returns its id. */
+  createLesson(courseId: string, input: CourseInput): Promise<string>;
+  updateLesson(lessonId: string, input: CourseInput): Promise<void>;
+  /** E02-REQ-09, 11: publishes a draft, hides a published lesson, or shows a hidden one. */
+  setLessonStatus(lessonId: string, status: Exclude<LessonStatus, 'draft'>): Promise<void>;
+  /** E02-REQ-13: deletes a lesson that was never published, then removes its files. */
+  deleteDraftLesson(lessonId: string): Promise<void>;
+  reorderLessons(courseId: string, lessonIds: string[]): Promise<void>;
+  /** One content shape for the preview and the learner app (AD-26). */
+  getLessonContent(lessonId: string): Promise<LessonContent>;
+  /** E02-REQ-18, 63: saves the notes; `expectedVersion` is the version the teacher opened (0 = none). Returns the new version. */
+  saveLessonNotes(lessonId: string, doc: NotesDoc, expectedVersion: number): Promise<number>;
+  /** E02-REQ-20: stores an already-shrunk image and returns its storage path. */
+  uploadNoteImage(lessonId: string, image: Blob, extension: 'jpg' | 'png'): Promise<string>;
+  /** A link to a stored file that works for 3 hours (BR-07). */
+  getFileUrl(bucket: 'lesson-images', path: string): Promise<string>;
   listCohorts(): Promise<CohortListItem[]>;
   createCohort(input: { name: string; course_id: string; end_date: string }): Promise<CohortRow>;
   createLearner(input: NewLearnerInput): Promise<CreatedAccount>;
@@ -292,7 +324,11 @@ export function createSupabaseApi(
     },
 
     async listCourses() {
-      const { data, error } = await client.from('courses').select('*').order('created_at', { ascending: true });
+      const { data, error } = await client
+        .from('courses')
+        .select('*')
+        .order('position', { ascending: true })
+        .order('created_at', { ascending: true });
       if (error) throw dbError(error);
       return (data ?? []) as CourseRow[];
     },
@@ -306,6 +342,102 @@ export function createSupabaseApi(
         .single();
       if (error || !data) throw dbError(error ?? {});
       return data as CourseRow;
+    },
+
+    async updateCourse(courseId, input) {
+      const name = input.name.trim();
+      if (!name) throw new ApiError('BAD_REQUEST');
+      const { error } = await client
+        .from('courses')
+        .update({ name, short_description: input.short_description?.trim() || null })
+        .eq('id', courseId);
+      if (error) throw dbError(error);
+    },
+
+    async setCourseStatus(courseId, status) {
+      const { error } = await client.from('courses').update({ status }).eq('id', courseId);
+      if (error) throw dbError(error);
+    },
+
+    async reorderCourses(courseIds) {
+      const { error } = await client.rpc('reorder_courses', { p_ids: courseIds });
+      if (error) throw dbError(error);
+    },
+
+    async listLessons(courseId) {
+      const { data, error } = await client.rpc('list_course_lessons', { p_course_id: courseId });
+      if (error) throw dbError(error);
+      return (data ?? []) as LessonRow[];
+    },
+
+    async createLesson(courseId, input) {
+      const { data, error } = await client.rpc('create_lesson', {
+        p_course_id: courseId,
+        p_name: input.name,
+        p_short_description: input.short_description,
+      });
+      if (error || typeof data !== 'string') throw dbError(error ?? {});
+      return data;
+    },
+
+    async updateLesson(lessonId, input) {
+      const name = input.name.trim();
+      if (!name) throw new ApiError('BAD_REQUEST');
+      const { error } = await client
+        .from('lessons')
+        .update({ name, short_description: input.short_description?.trim() || null })
+        .eq('id', lessonId);
+      if (error) throw dbError(error);
+    },
+
+    async setLessonStatus(lessonId, status) {
+      const { error } = await client.rpc('set_lesson_status', { p_lesson_id: lessonId, p_status: status });
+      if (error) throw dbError(error);
+    },
+
+    async deleteDraftLesson(lessonId) {
+      const { error } = await client.rpc('delete_draft_lesson', { p_lesson_id: lessonId });
+      if (error) throw dbError(error);
+      // The files of the lesson wait in a queue; this call removes them. A failure here leaves them for the next call.
+      await client.functions.invoke('content-cleanup', { body: {} }).catch(() => undefined);
+    },
+
+    async reorderLessons(courseId, lessonIds) {
+      const { error } = await client.rpc('reorder_lessons', { p_course_id: courseId, p_ids: lessonIds });
+      if (error) throw dbError(error);
+    },
+
+    async getLessonContent(lessonId) {
+      const { data, error } = await client.rpc('get_lesson_content', { p_lesson_id: lessonId });
+      if (error || !data) throw dbError(error ?? {});
+      return data as LessonContent;
+    },
+
+    async saveLessonNotes(lessonId, doc, expectedVersion) {
+      const { data, error } = await client.rpc('save_lesson_notes', {
+        p_lesson_id: lessonId,
+        p_content: doc,
+        p_expected_version: expectedVersion,
+      });
+      if (error || typeof data !== 'number') throw dbError(error ?? {});
+      return data;
+    },
+
+    async uploadNoteImage(lessonId, image, extension) {
+      const account = await requireAccount();
+      // Every upload gets a new file name, so a replaced picture never shows an old cached copy (AD-31).
+      const path = `${account.center_id}/${lessonId}/${crypto.randomUUID()}.${extension}`;
+      const { error } = await client.storage
+        .from('lesson-images')
+        .upload(path, image, { contentType: extension === 'png' ? 'image/png' : 'image/jpeg', upsert: false });
+      if (error) throw new ApiError('INTERNAL_ERROR');
+      return path;
+    },
+
+    async getFileUrl(bucket, path) {
+      const { data, error } = await client.storage.from(bucket).createSignedUrl(path, 10_800);
+      if (error || !data) throw new ApiError('INTERNAL_ERROR');
+      return data.signedUrl;
     },
 
     async listCohorts() {

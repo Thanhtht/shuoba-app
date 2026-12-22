@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { NavLink, Outlet } from 'react-router';
+import { NavLink, Outlet, useLocation } from 'react-router';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { vi } from '../i18n/vi.ts';
 import { secondaryButtonClass } from './Modal.tsx';
@@ -50,6 +50,11 @@ function NavItem({ to, end, dot, children }: { to: string; end?: boolean; dot: D
 /** Admin shell: left sidebar (DESIGN.md "admin-sidebar") and the page content. */
 export function Layout() {
   const { account, logout } = useAuth();
+  const { pathname } = useLocation();
+  // The group of the page the teacher is on turns red (mockups Admin-list, Admin-cohort).
+  const inContent = pathname.startsWith('/courses');
+  const inSystem = pathname.startsWith('/admins') || pathname.startsWith('/audit') || pathname.startsWith('/password');
+  const inLearners = !inContent && !inSystem;
   return (
     <div className="flex min-h-screen flex-col md:flex-row">
       <aside className="flex w-full shrink-0 flex-col bg-surface shadow-[6px_0_18px_rgba(0,0,0,0.06)] md:w-64">
@@ -71,7 +76,7 @@ export function Layout() {
         <nav aria-label={vi.nav.groupLearners} className="flex-1 px-3">
           <NavGroup
             title={vi.nav.groupLearners}
-            active
+            active={inLearners}
             icon={
               <GroupIcon>
                 <circle cx="9" cy="8" r="3.5" />
@@ -88,8 +93,22 @@ export function Layout() {
             </NavItem>
           </NavGroup>
           <NavGroup
+            title={vi.nav.groupContent}
+            active={inContent}
+            icon={
+              <GroupIcon>
+                <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H11v16H5.5A1.5 1.5 0 0 1 4 18.5v-13z" />
+                <path d="M20 5.5A1.5 1.5 0 0 0 18.5 4H13v16h5.5a1.5 1.5 0 0 0 1.5-1.5v-13z" />
+              </GroupIcon>
+            }
+          >
+            <NavItem to="/courses" dot="yellow">
+              {vi.nav.courses}
+            </NavItem>
+          </NavGroup>
+          <NavGroup
             title={vi.nav.groupSystem}
-            active={false}
+            active={inSystem}
             icon={
               <GroupIcon>
                 <circle cx="12" cy="12" r="3" />

@@ -27,8 +27,26 @@ export interface CourseRow {
   id: string;
   center_id: string;
   name: string;
+  short_description: string | null;
+  /** Display order within the center (E02-REQ-02). */
+  position: number;
   status: ActiveHidden;
   created_at: string;
+}
+
+export type LessonStatus = 'draft' | 'published' | 'hidden';
+
+/** A02: one lesson of a course with its counts (E02-REQ-07). */
+export interface LessonRow {
+  id: string;
+  name: string;
+  short_description: string | null;
+  position: number;
+  status: LessonStatus;
+  first_published_at: string | null;
+  video_count: number;
+  word_count: number;
+  question_count: number;
 }
 
 export interface CohortRow {

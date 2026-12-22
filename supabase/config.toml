@@ -48,3 +48,6 @@ verify_jwt = true
 
 [functions.admin-anonymize-account]
 verify_jwt = true
+
+[functions.content-cleanup]
+verify_jwt = true

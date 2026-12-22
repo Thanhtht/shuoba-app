@@ -55,3 +55,44 @@ body {
   background-position: right 12px center;
   background-size: 16px;
 }
+
+/* Notes editor (A03): the editing surface draws the same shapes as the lesson view (small heading, lists, bold, images). */
+.notes-editor .notes-prose {
+  min-height: 260px;
+  outline: none;
+  font-size: 16px;
+  line-height: 24px;
+}
+.notes-editor .notes-prose p {
+  margin: 0 0 12px;
+}
+.notes-editor .notes-prose h3 {
+  margin: 20px 0 8px;
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: 600;
+}
+.notes-editor .notes-prose ul,
+.notes-editor .notes-prose ol {
+  margin: 0 0 12px;
+  padding-left: 24px;
+}
+.notes-editor .notes-prose ul {
+  list-style: disc;
+}
+.notes-editor .notes-prose ol {
+  list-style: decimal;
+}
+.notes-editor .notes-prose li p {
+  margin: 0;
+}
+.notes-editor .notes-prose img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 0 0 12px;
+  border-radius: 6px;
+}
+.notes-editor .notes-prose img.ProseMirror-selectednode {
+  outline: 2px solid var(--color-brand-red);
+}
