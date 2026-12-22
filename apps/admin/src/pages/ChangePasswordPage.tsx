@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import { validatePassword } from '@shuoba/shared';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { Field, inputClass, primaryButtonClass } from '../components/Modal.tsx';
+import { PageHeader } from '../components/page.tsx';
 import { errorMessages, vi } from '../i18n/vi.ts';
 import { errorText } from '../lib/errorText.ts';
 
@@ -49,12 +50,9 @@ export function ChangePasswordPage() {
   }
 
   return (
-    <div className="max-w-[480px]">
-      <h1 className="text-2xl font-semibold">{vi.changePassword.title}</h1>
-      <p className="mb-6 mt-1 text-admin-ink-secondary">
-        {account?.must_set_password ? vi.changePassword.firstLogin : vi.changePassword.subtitle}
-      </p>
-      <form onSubmit={submit} noValidate className="space-y-5">
+    <div>
+      <PageHeader title={vi.changePassword.title} subtitle={account?.must_set_password ? vi.changePassword.firstLogin : vi.changePassword.subtitle} />
+      <form onSubmit={submit} noValidate className="max-w-[520px] space-y-5 rounded-xs bg-surface p-8 shadow-[0_1px_4px_rgba(25,42,62,0.08)]">
         <Field id="pw-current" label={vi.changePassword.current}>
           <input id="pw-current" type="password" autoComplete="current-password" className={inputClass} value={current} onChange={(e) => setCurrent(e.target.value)} />
         </Field>

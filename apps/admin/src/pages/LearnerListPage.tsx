@@ -3,8 +3,12 @@ import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router';
 import type { AccountStatus } from '@shuoba/shared';
 import { useApi } from '../auth/AuthProvider.tsx';
-import { inputClass } from '../components/Modal.tsx';
-import { vi } from '../i18n/vi.ts';
+import { LearnerFormDialog } from '../components/LearnerFormDialog.tsx';
+import { primaryButtonClass } from '../components/Modal.tsx';
+import { OneTimePasswordDialog } from '../components/OneTimePasswordDialog.tsx';
+import { EditIcon, PageHeader, SearchStrip, StatusPill, TableCard } from '../components/page.tsx';
+import { fill, formatPhone, vi } from '../i18n/vi.ts';
+import type { CreatedAccount } from '../lib/api.ts';
 
 /** Removes accents and case so "nguyen" finds "Nguyễn". */
 function fold(text: string): string {
@@ -19,6 +23,9 @@ export function LearnerListPage() {
   const [search, setSearch] = useState('');
   const [cohortId, setCohortId] = useState('');
   const [status, setStatus] = useState<'' | AccountStatus>('');
+  const [dialog, setDialog] = useState(false);
+  // Held only in memory: the one-time password is shown once (BR-05).
+  const [created, setCreated] = useState<CreatedAccount | null>(null);
 
   const items = learners.data ?? [];
   const shown = useMemo(() => {
@@ -31,41 +38,46 @@ export function LearnerListPage() {
     });
   }, [items, search, cohortId, status]);
 
+  const filterSelect = 'cursor-pointer appearance-none bg-transparent font-medium text-brand-red focus:outline-none';
+
   return (
     <div>
-      <div className="mb-6">
-        <h1 className="text-[34px] font-semibold leading-[44px]">{vi.learners.title}</h1>
-        <p className="text-admin-ink-secondary">{vi.learners.subtitle}</p>
-      </div>
+      <PageHeader title={vi.learners.title} />
 
-      <div className="mb-4 flex flex-wrap gap-3">
-        <input
-          type="search"
-          aria-label={vi.learners.search}
-          placeholder={vi.learners.search}
-          value={search}
-          onChange={(e) => setSearch(e.target.value)}
-          className={`${inputClass} max-w-[360px]`}
-        />
-        <select aria-label={vi.learners.columns.cohorts} value={cohortId} onChange={(e) => setCohortId(e.target.value)} className={`${inputClass} max-w-[220px]`}>
-          <option value="">{vi.learners.allCohorts}</option>
-          {(cohorts.data ?? []).map(({ cohort }) => (
-            <option key={cohort.id} value={cohort.id}>
-              {cohort.name}
-            </option>
-          ))}
-        </select>
-        <select
-          aria-label={vi.learners.columns.status}
-          value={status}
-          onChange={(e) => setStatus(e.target.value as '' | AccountStatus)}
-          className={`${inputClass} max-w-[220px]`}
-        >
-          <option value="">{vi.learners.allStatuses}</option>
-          <option value="active">{vi.learners.status.active}</option>
-          <option value="locked">{vi.learners.status.locked}</option>
-          <option value="anonymized">{vi.learners.status.anonymized}</option>
-        </select>
+      <SearchStrip value={search} onChange={setSearch} label={vi.learners.search} />
+
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+        <button type="button" className={primaryButtonClass} onClick={() => setDialog(true)}>
+          {vi.learners.add}
+        </button>
+        <div className="flex items-center gap-2 text-admin-ink-secondary">
+          <label>
+            {vi.learners.filterCohort}:{' '}
+            <select aria-label={vi.learners.columns.cohorts} value={cohortId} onChange={(e) => setCohortId(e.target.value)} className={filterSelect}>
+              <option value="">{vi.learners.allCohorts}</option>
+              {(cohorts.data ?? []).map(({ cohort }) => (
+                <option key={cohort.id} value={cohort.id}>
+                  {cohort.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <span aria-hidden="true">·</span>
+          <label>
+            {vi.learners.filterStatus}:{' '}
+            <select
+              aria-label={vi.learners.columns.status}
+              value={status}
+              onChange={(e) => setStatus(e.target.value as '' | AccountStatus)}
+              className={filterSelect}
+            >
+              <option value="">{vi.learners.allStatuses}</option>
+              <option value="active">{vi.learners.status.active}</option>
+              <option value="locked">{vi.learners.status.locked}</option>
+              <option value="anonymized">{vi.learners.status.anonymized}</option>
+            </select>
+          </label>
+        </div>
       </div>
 
       {learners.isPending && <p className="text-admin-ink-secondary">{vi.common.loading}</p>}
@@ -82,35 +94,55 @@ export function LearnerListPage() {
         <p className="rounded-sm bg-surface p-8 text-center">{vi.learners.noMatch}</p>
       )}
       {shown.length > 0 && (
-        <div className="overflow-x-auto rounded-xs bg-surface">
+        <TableCard footer={fill(vi.learners.count, { count: String(shown.length) })}>
           <table className="w-full text-left">
             <thead>
               <tr className="text-[13px] font-normal text-admin-ink-table-head">
                 <th className="px-5 py-4 font-normal">{vi.learners.columns.name}</th>
-                <th className="px-5 py-4 font-normal">{vi.learners.columns.username}</th>
                 <th className="px-5 py-4 font-normal">{vi.learners.columns.phone}</th>
                 <th className="px-5 py-4 font-normal">{vi.learners.columns.cohorts}</th>
                 <th className="px-5 py-4 font-normal">{vi.learners.columns.status}</th>
+                <th className="px-5 py-4 text-center font-normal">{vi.learners.edit}</th>
               </tr>
             </thead>
             <tbody className="text-admin-ink-table">
               {shown.map(({ learner, cohorts: own }) => (
                 <tr key={learner.id} className="border-t border-admin-divider">
-                  <td className="px-5 py-4 font-medium text-admin-ink">
-                    <Link to={`/learners/${learner.id}`} className="text-brand-red">
+                  <td className="px-5 py-3">
+                    <Link to={`/learners/${learner.id}`} className="block font-medium text-admin-ink">
                       {learner.full_name}
                     </Link>
+                    <div className="text-xs text-admin-ink-secondary">{learner.username}</div>
                   </td>
-                  <td className="px-5 py-4">{learner.username}</td>
-                  <td className="px-5 py-4">{learner.phone ?? '—'}</td>
-                  <td className="px-5 py-4">{own.length ? own.map((c) => c.name).join(', ') : vi.learners.noCohort}</td>
-                  <td className="px-5 py-4">{vi.learners.status[learner.status]}</td>
+                  <td className="whitespace-nowrap px-5 py-3">{formatPhone(learner.phone)}</td>
+                  <td className="px-5 py-3">{own.length ? own.map((c) => c.name).join(', ') : vi.learners.noCohort}</td>
+                  <td className="px-5 py-3">
+                    <StatusPill tone={learner.status === 'active' ? 'ok' : learner.status === 'locked' ? 'warn' : 'muted'}>
+                      {vi.learners.status[learner.status]}
+                    </StatusPill>
+                  </td>
+                  <td className="px-5 py-3 text-center text-admin-icon">
+                    <Link to={`/learners/${learner.id}`} aria-label={`${vi.learners.edit} ${learner.full_name}`} className="inline-flex p-1">
+                      <EditIcon />
+                    </Link>
+                  </td>
                 </tr>
               ))}
             </tbody>
           </table>
-        </div>
+        </TableCard>
       )}
+
+      {dialog && (
+        <LearnerFormDialog
+          onClose={() => setDialog(false)}
+          onCreated={(account) => {
+            setDialog(false);
+            setCreated(account);
+          }}
+        />
+      )}
+      {created && <OneTimePasswordDialog account={created} onClose={() => setCreated(null)} />}
     </div>
   );
 }

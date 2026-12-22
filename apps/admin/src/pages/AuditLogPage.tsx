@@ -1,5 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useApi } from '../auth/AuthProvider.tsx';
+import { PageHeader, TableCard } from '../components/page.tsx';
 import { formatDateTime, vi } from '../i18n/vi.ts';
 
 /** Read-only list of the latest actions of teachers (E01-REQ-37). */
@@ -8,10 +9,7 @@ export function AuditLogPage() {
   const audit = useQuery({ queryKey: ['audit'], queryFn: () => api.listAuditLog() });
   return (
     <div>
-      <div className="mb-6">
-        <h1 className="text-[34px] font-semibold leading-[44px]">{vi.audit.title}</h1>
-        <p className="text-admin-ink-secondary">{vi.audit.subtitle}</p>
-      </div>
+      <PageHeader title={vi.audit.title} subtitle={vi.audit.subtitle} />
       {audit.isPending && <p className="text-admin-ink-secondary">{vi.common.loading}</p>}
       {audit.isError && (
         <div role="alert" className="rounded-sm bg-error-tint p-4 text-error-ink">
@@ -23,7 +21,7 @@ export function AuditLogPage() {
       )}
       {audit.isSuccess && audit.data.length === 0 && <p className="rounded-sm bg-surface p-8 text-center">{vi.audit.empty}</p>}
       {audit.isSuccess && audit.data.length > 0 && (
-        <div className="overflow-x-auto rounded-xs bg-surface">
+        <TableCard>
           <table className="w-full text-left">
             <thead>
               <tr className="text-[13px] font-normal text-admin-ink-table-head">
@@ -44,7 +42,7 @@ export function AuditLogPage() {
               ))}
             </tbody>
           </table>
-        </div>
+        </TableCard>
       )}
     </div>
   );

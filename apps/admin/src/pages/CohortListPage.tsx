@@ -7,6 +7,7 @@ import { ConfirmDialog } from '../components/ConfirmDialog.tsx';
 import { LearnerFormDialog } from '../components/LearnerFormDialog.tsx';
 import { primaryButtonClass, secondaryButtonClass } from '../components/Modal.tsx';
 import { OneTimePasswordDialog } from '../components/OneTimePasswordDialog.tsx';
+import { PageHeader, TableCard } from '../components/page.tsx';
 import { fill, formatDate, vi } from '../i18n/vi.ts';
 import type { CohortListItem, CreatedAccount } from '../lib/api.ts';
 
@@ -36,23 +37,23 @@ export function CohortListPage() {
 
   return (
     <div>
-      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <h1 className="text-[34px] font-semibold leading-[44px]">{vi.cohorts.title}</h1>
-          <p className="text-admin-ink-secondary">{vi.cohorts.subtitle}</p>
-        </div>
-        <div className="flex gap-3">
-          <button type="button" className={secondaryButtonClass} onClick={() => setDialog('course')}>
-            {vi.cohorts.createCourse}
-          </button>
-          <button type="button" className={secondaryButtonClass} onClick={() => setDialog('cohort')}>
-            {vi.cohorts.createCohort}
-          </button>
-          <button type="button" className={primaryButtonClass} onClick={() => setDialog('learner')}>
-            {vi.cohorts.addLearner}
-          </button>
-        </div>
-      </div>
+      <PageHeader
+        title={vi.cohorts.title}
+        subtitle={vi.cohorts.subtitle}
+        actions={
+          <>
+            <button type="button" className={secondaryButtonClass} onClick={() => setDialog('course')}>
+              {vi.cohorts.createCourse}
+            </button>
+            <button type="button" className={secondaryButtonClass} onClick={() => setDialog('cohort')}>
+              {vi.cohorts.createCohort}
+            </button>
+            <button type="button" className={primaryButtonClass} onClick={() => setDialog('learner')}>
+              {vi.cohorts.addLearner}
+            </button>
+          </>
+        }
+      />
 
       {cohorts.isPending && <p className="text-admin-ink-secondary">{vi.common.loading}</p>}
       {cohorts.isError && (
@@ -72,7 +73,7 @@ export function CohortListPage() {
         </div>
       )}
       {cohorts.isSuccess && items.length > 0 && (
-        <div className="overflow-x-auto rounded-xs bg-surface">
+        <TableCard>
           <table className="w-full text-left">
             <thead>
               <tr className="text-[13px] font-normal text-admin-ink-table-head">
@@ -102,7 +103,7 @@ export function CohortListPage() {
               })}
             </tbody>
           </table>
-        </div>
+        </TableCard>
       )}
 
       <section className="mt-8">

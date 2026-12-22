@@ -11,6 +11,11 @@
 /* Tokens from DESIGN.md (learner app). Light mode only in v1. */
 @theme {
   --font-sans: 'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif;
+  /* DESIGN.md "rounded" scale. */
+  --radius-xs: 4px;
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
   --color-brand-red: #c8161d;
   --color-tint-red: #fdecec;
   --color-tint-yellow: #fff4c7;

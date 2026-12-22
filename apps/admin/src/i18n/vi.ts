@@ -33,7 +33,7 @@ export const vi = {
     audit: 'Nhật ký thao tác',
     admins: 'Tài khoản quản trị',
     logout: 'Đăng xuất',
-    groupAccount: 'Tài khoản',
+    groupSystem: 'Hệ thống',
     changePassword: 'Đổi mật khẩu',
   },
   common: {
@@ -71,10 +71,15 @@ export const vi = {
   learners: {
     title: 'Danh sách học viên',
     subtitle: 'Tìm học viên, xem quyền học và quản lý tài khoản',
-    search: 'Tìm theo tên, tên đăng nhập hoặc số điện thoại',
+    search: 'Tên, tên đăng nhập hoặc số điện thoại',
+    add: 'Thêm học viên',
+    filterCohort: 'Lớp',
+    filterStatus: 'Trạng thái',
+    count: '{count} học viên',
+    edit: 'Sửa',
     allCohorts: 'Tất cả lớp',
     allStatuses: 'Mọi trạng thái',
-    columns: { name: 'Họ và tên', username: 'Tên đăng nhập', phone: 'Số điện thoại', cohorts: 'Lớp', status: 'Trạng thái' },
+    columns: { name: 'Học viên', username: 'Tên đăng nhập', phone: 'Số điện thoại', cohorts: 'Lớp', status: 'Trạng thái' },
     status: { active: 'Đang học', locked: 'Đã khoá', anonymized: 'Đã xoá' },
     empty: 'Chưa có học viên nào.',
     noMatch: 'Không có học viên nào khớp.',
@@ -279,4 +284,11 @@ export function formatDateTime(isoTimestamp: string): string {
 export function formatDate(isoDate: string): string {
   const [year, month, day] = isoDate.slice(0, 10).split('-');
   return year && month && day ? `${day}/${month}/${year}` : isoDate;
+}
+
+/** Shows a stored +84 number the way teachers write it: 0912 345 678 (mockup Admin-list). Other numbers stay as stored. */
+export function formatPhone(phone: string | null): string {
+  if (!phone) return '—';
+  const local = phone.startsWith('+84') ? `0${phone.slice(3)}` : phone;
+  return /^0\d{9}$/.test(local) ? `${local.slice(0, 4)} ${local.slice(4, 7)} ${local.slice(7)}` : phone;
 }

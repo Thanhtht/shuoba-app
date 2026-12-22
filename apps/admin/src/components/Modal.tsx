@@ -1,8 +1,11 @@
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
 import { vi } from '../i18n/vi.ts';
 
+// Focus (mockup Admin-form): the label turns red (see Field) and a red line sits under the box.
 export const inputClass =
-  'h-11 w-full rounded-md border border-admin-field-border bg-surface px-3 text-[15px] text-admin-ink focus:border-brand-red focus:outline-none';
+  'h-11 w-full rounded-md border border-admin-field-border bg-surface px-3 text-[15px] text-admin-ink focus:outline-none focus:shadow-[0_2px_0_0_var(--color-brand-red)]';
+/** Drop-down with the quiet chevron of the mockup instead of the browser arrow. */
+export const selectClass = `${inputClass} appearance-none pr-10 select-chevron`;
 export const primaryButtonClass =
   'inline-flex h-[42px] items-center justify-center rounded-xs bg-brand-red px-5 font-medium text-white shadow-[0_4px_10px_rgba(200,22,29,0.24)] disabled:opacity-60';
 export const secondaryButtonClass =
@@ -104,8 +107,8 @@ export function Field({
   children: ReactNode;
 }) {
   return (
-    <div>
-      <label htmlFor={id} className="mb-1 block text-xs font-medium text-admin-ink-secondary">
+    <div className="group">
+      <label htmlFor={id} className="mb-1 block text-xs font-medium text-admin-ink-secondary group-focus-within:text-brand-red">
         {label}
       </label>
       {children}

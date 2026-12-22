@@ -3,9 +3,10 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router';
 import { useApi } from '../auth/AuthProvider.tsx';
 import { ConfirmDialog } from '../components/ConfirmDialog.tsx';
-import { inputClass, secondaryButtonClass } from '../components/Modal.tsx';
+import { inputClass, secondaryButtonClass, selectClass } from '../components/Modal.tsx';
 import { OneTimePasswordDialog } from '../components/OneTimePasswordDialog.tsx';
-import { fill, formatDate, vi } from '../i18n/vi.ts';
+import { PageHeader, StatusPill, TableCard } from '../components/page.tsx';
+import { fill, formatDate, formatPhone, vi } from '../i18n/vi.ts';
 import type { LearnerEnrollment, ResetResult } from '../lib/api.ts';
 import { errorText } from '../lib/errorText.ts';
 
@@ -65,10 +66,10 @@ export function LearnerDetailPage() {
     setToast(vi.learnerDetail.toastDone);
   }
 
-  if (detail.isPending) return <p className="text-admin-ink-secondary">{vi.common.loading}</p>;
+  if (detail.isPending) return <p className="mt-8 text-admin-ink-secondary">{vi.common.loading}</p>;
   if (detail.isError) {
     return (
-      <div role="alert" className="rounded-sm bg-error-tint p-4 text-error-ink">
+      <div role="alert" className="mt-8 rounded-sm bg-error-tint p-4 text-error-ink">
         {errorText(detail.error) === vi.common.loadFailed ? vi.common.loadFailed : vi.learnerDetail.notFound}{' '}
         <Link to="/learners" className="font-medium underline">
           {vi.learnerDetail.back}
@@ -102,20 +103,28 @@ export function LearnerDetailPage() {
 
   return (
     <div>
-      <Link to="/learners" className="text-sm text-brand-red">
-        {vi.learnerDetail.back}
-      </Link>
-      <h1 className="mb-6 mt-2 text-[34px] font-semibold leading-[44px]">{learner.full_name}</h1>
+      <PageHeader
+        title={learner.full_name}
+        back={
+          <Link to="/learners" className="text-sm text-brand-red">
+            {vi.learnerDetail.back}
+          </Link>
+        }
+      />
 
-      <section className="mb-8 rounded-sm bg-surface p-6">
+      <section className="mb-8 rounded-xs bg-surface p-6 shadow-[0_1px_4px_rgba(25,42,62,0.08)]">
         <h2 className="mb-4 text-lg font-semibold">{vi.learnerDetail.info}</h2>
         <dl className="grid grid-cols-[260px_1fr] gap-y-3">
           <dt className="text-admin-ink-secondary">{vi.learnerDetail.username}</dt>
           <dd className="font-medium">{learner.username}</dd>
           <dt className="text-admin-ink-secondary">{vi.learnerDetail.phone}</dt>
-          <dd className="font-medium">{learner.phone ?? '—'}</dd>
+          <dd className="font-medium">{formatPhone(learner.phone)}</dd>
           <dt className="text-admin-ink-secondary">{vi.learnerDetail.status}</dt>
-          <dd className="font-medium">{vi.learners.status[learner.status]}</dd>
+          <dd>
+            <StatusPill tone={learner.status === 'active' ? 'ok' : learner.status === 'locked' ? 'warn' : 'muted'}>
+              {vi.learners.status[learner.status]}
+            </StatusPill>
+          </dd>
           <dt className="text-admin-ink-secondary">{vi.learnerDetail.deviceLimit}</dt>
           <dd className="font-medium">{learner.device_limit}</dd>
         </dl>
@@ -126,7 +135,7 @@ export function LearnerDetailPage() {
         {enrollments.length === 0 ? (
           <p className="rounded-sm bg-surface p-6">{vi.learnerDetail.noEnrollments}</p>
         ) : (
-          <div className="overflow-x-auto rounded-xs bg-surface">
+          <TableCard>
             <table className="w-full text-left">
               <thead>
                 <tr className="text-[13px] font-normal text-admin-ink-table-head">
@@ -167,7 +176,7 @@ export function LearnerDetailPage() {
                 ))}
               </tbody>
             </table>
-          </div>
+          </TableCard>
         )}
 
         {!anonymized && (
@@ -180,7 +189,7 @@ export function LearnerDetailPage() {
                 id="enroll-cohort"
                 value={pickedCohort}
                 onChange={(e) => setPickedCohort(e.target.value)}
-                className={`${inputClass} min-w-[260px]`}
+                className={`${selectClass} min-w-[260px]`}
               >
                 <option value="">{vi.learnerDetail.pickCohort}</option>
                 {availableCohorts.map(({ cohort, course_name }) => (

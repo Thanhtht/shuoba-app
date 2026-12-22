@@ -9,7 +9,7 @@ describe('A05 learner list (E01-REQ-28)', () => {
     renderApp(makeApi(), '/learners');
     const row = (await screen.findByRole('link', { name: 'Nguyễn Thị Lan' })).closest('tr')!;
     expect(within(row).getByText('lan.nguyen')).toBeInTheDocument();
-    expect(within(row).getByText('+84912345678')).toBeInTheDocument();
+    expect(within(row).getByText('0912 345 678')).toBeInTheDocument();
     expect(within(row).getByText('K1')).toBeInTheDocument();
     expect(within(row).getByText('Đang học')).toBeInTheDocument();
   });
@@ -18,10 +18,10 @@ describe('A05 learner list (E01-REQ-28)', () => {
     renderApp(makeApi({ listCohorts: vitest.fn().mockResolvedValue([makeCohortItem({ id: 'cohort-1', name: 'K1' }), makeCohortItem({ id: 'cohort-2', name: 'K2' })]) }), '/learners');
     const user = userEvent.setup();
     await screen.findByRole('link', { name: 'Nguyễn Thị Lan' });
-    await user.type(screen.getByLabelText('Tìm theo tên, tên đăng nhập hoặc số điện thoại'), 'tran van');
+    await user.type(screen.getByLabelText('Tên, tên đăng nhập hoặc số điện thoại'), 'tran van');
     expect(screen.queryByRole('link', { name: 'Nguyễn Thị Lan' })).not.toBeInTheDocument();
     expect(screen.getByRole('link', { name: 'Trần Văn Minh' })).toBeInTheDocument();
-    await user.clear(screen.getByLabelText('Tìm theo tên, tên đăng nhập hoặc số điện thoại'));
+    await user.clear(screen.getByLabelText('Tên, tên đăng nhập hoặc số điện thoại'));
     await user.selectOptions(screen.getByLabelText('Lớp'), 'cohort-1');
     expect(screen.getByRole('link', { name: 'Nguyễn Thị Lan' })).toBeInTheDocument();
     expect(screen.queryByRole('link', { name: 'Trần Văn Minh' })).not.toBeInTheDocument();
