@@ -17,7 +17,10 @@ export function normalizeUsername(input: string): string {
 
 export function validateUsername(input: string): Validation<string> {
   const value = normalizeUsername(input);
-  return USERNAME_PATTERN.test(value) ? { ok: true, value } : { ok: false, code: 'USERNAME_INVALID' };
+  // A username that reads as a phone number could never sign in: `auth-login` would look it up as a phone.
+  return USERNAME_PATTERN.test(value) && !isPhoneIdentifier(value)
+    ? { ok: true, value }
+    : { ok: false, code: 'USERNAME_INVALID' };
 }
 
 /**
@@ -48,8 +51,9 @@ export function validatePassword(input: string, options: { oldPassword?: string 
 
 /**
  * `auth-login` treats an identifier as a phone number when it starts with `+` or `0`
- * and holds only digits after that (AD-4).
+ * and holds only digits after that (AD-4), or when it is a complete phone number typed with
+ * spaces, dots, dashes or brackets (`0912 345 678`), as account creation accepts it.
  */
 export function isPhoneIdentifier(identifier: string): boolean {
-  return /^[+0]\d+$/.test(identifier.trim());
+  return /^[+0]\d+$/.test(identifier.trim()) || normalizePhone(identifier) !== null;
 }

@@ -26,4 +26,4 @@ Last updated: 2026-12-22 (epic acceptance, all five stories done). Verdict and f
 
 - HV-03 (change password, log out) and the QT-10 name edit still need a live check by Thành.
 - HV-04 progress bar "Đã học x/y bài" belongs to epic-quizzes-progress-monitoring.
-- HV-01: a phone number typed with spaces or dots is refused at login (retrospective finding F1).
+- HV-01: a phone number typed with spaces or dots was refused at login (retrospective finding F1); fixed on 2026-12-22, live check pending.

@@ -48,11 +48,26 @@ jobs:
       - if: always()
         run: supabase stop --no-backup
 
+  # A job condition cannot read secrets, so this job checks them. Without them the end-to-end job shows as "skipped",
+  # not as passed (docs/operations.md section 6). Pull requests from forks never get secrets.
+  e2e-setup:
+    name: Check end-to-end test settings
+    runs-on: ubuntu-latest
+    outputs:
+      ready: ${{ steps.check.outputs.ready }}
+    steps:
+      - id: check
+        env:
+          READY: ${{ secrets.E2E_SUPABASE_URL != '' && secrets.E2E_SUPABASE_ANON_KEY != '' && secrets.E2E_ADMIN_USERNAME != '' && secrets.E2E_ADMIN_PASSWORD != '' }}
+        run: |
+          echo "ready=$READY" >> "$GITHUB_OUTPUT"
+          if [ "$READY" != "true" ]; then echo "::warning::End-to-end test NOT RUN: the E2E_* repository secrets are not set."; fi
+
   e2e:
     name: End-to-end test (needs a development Supabase project)
+    needs: e2e-setup
+    if: needs.e2e-setup.outputs.ready == 'true'
     runs-on: ubuntu-latest
-    # Secrets are not available to pull requests from forks, and the project may not be set up yet:
-    # without them this job skips its steps and the Playwright test reports itself as skipped (see docs/operations.md).
     env:
       VITE_SUPABASE_URL: ${{ secrets.E2E_SUPABASE_URL }}
       VITE_SUPABASE_ANON_KEY: ${{ secrets.E2E_SUPABASE_ANON_KEY }}
@@ -66,8 +81,7 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - if: env.VITE_SUPABASE_URL != ''
-        run: pnpm --filter learner exec playwright install --with-deps chromium
+      - run: pnpm --filter learner exec playwright install --with-deps chromium
       - run: pnpm --filter admin --filter learner exec playwright test
 
   # AD-13: proof that the learner app wraps into Android and iOS apps with Capacitor. Test builds only:

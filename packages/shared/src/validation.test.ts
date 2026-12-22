@@ -62,6 +62,15 @@ describe('isPhoneIdentifier (AD-4)', () => {
     expect(isPhoneIdentifier('0912345678')).toBe(true);
     expect(isPhoneIdentifier('+84912345678')).toBe(true);
   });
+  it('is true for a complete phone number typed with separators', () => {
+    for (const typed of ['0912 345 678', '0912.345.678', '0912-345-678', '+84 912 345 678', '+886 912 345 678']) {
+      expect(isPhoneIdentifier(typed)).toBe(true);
+    }
+  });
+  it('keeps such a value from becoming a username', () => {
+    expect(validateUsername('0912.345.678')).toEqual({ ok: false, code: 'USERNAME_INVALID' });
+    expect(validateUsername('lan.0912').ok).toBe(true);
+  });
   it('is false for usernames', () => {
     expect(isPhoneIdentifier('lan.nguyen')).toBe(false);
     expect(isPhoneIdentifier('0lan')).toBe(false);

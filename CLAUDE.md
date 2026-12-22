@@ -19,9 +19,13 @@
 - Thành reviews the **content** only (what a change does or what a document says), not the GitHub mechanics.
 - Once Thành has approved the content of a change, Claude merges the pull request into `main` without asking a second time. Changes whose content Thành has not seen or approved still need their approval first.
 
+- Before opening a pull request for a story, check the build against every decision in the epic's Notes, not only against the requirement list.
+- Before asking Thành to test, deploy the backend part to the development project first (`deploy-dev.yml`).
+- Report a check that was skipped as "not run", never as passed.
+
 ## Hosting and free-plan limits
 - Both apps run on Cloudflare Pages (free plan: 500 builds per month for the whole account, unlimited bandwidth). Netlify was retired on 2026-12-22 after its credits ran out and both sites were paused.
-- Every push to a branch with an open pull request builds BOTH projects (learner and admin), so each push costs 2 builds. Batch changes into fewer pushes and avoid pushing small fixes one by one.
+- Pull request previews are off (since 2026-12-22): a push to a pull request costs no build. Each merge to `main` builds BOTH projects (learner and admin), so it costs 2 builds. Batch small changes into fewer merges.
 - Before choosing or adding any paid or metered service, write its free limit and what happens when it runs out into the architecture document, and tell Thành in plain words.
 - When a thread opens a pull request, say how many builds it is likely to use if the month is busy; count the rows in the Deployments tab of both Cloudflare projects for the current month (the dashboard "Usage" panel only counts Workers requests, not builds); if there are more than 300, warn Thành.
 - Production deploy of Supabase (database and functions) is a manual GitHub workflow (`deploy-dev.yml`), not part of hosting builds.

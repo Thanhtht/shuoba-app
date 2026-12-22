@@ -104,18 +104,25 @@ pnpm --filter @shuoba/supabase seed -- \
 - Run it on the development project first, then on production.
 - Copy the printed one-time password at once; it is not shown again. The account starts with `must_set_password = true`.
 - The `super_admin` signs in on the **admin website** with the username (or phone) and the one-time password, then creates teacher accounts (`admin` role) and learner accounts.
-- **Known gap (story 1):** the admin website has no "set new password" screen yet, so a `super_admin` or teacher keeps the one-time password until one is added. Until then, replace it once with this call (it works for any signed-in account). Type the passwords into your shell without saving them in history:
+- At the first login the admin website asks for a personal password before anything else.
 
-```
-read -rs OLD; read -rs NEW
-TOKEN=$(curl -s "$URL/functions/v1/auth-login" -H "apikey: $ANON" -H "content-type: application/json" \
-  -d "{\"identifier\":\"<username>\",\"password\":\"$OLD\",\"app\":\"admin\"}" | jq -r .access_token)
-curl -s "$URL/functions/v1/account-set-password" -H "apikey: $ANON" -H "authorization: Bearer $TOKEN" \
-  -H "content-type: application/json" -d "{\"current_password\":\"$OLD\",\"new_password\":\"$NEW\"}"
-```
+**From GitHub, without a terminal** (development project): add these repository secrets (Settings > Secrets and variables > Actions), then run Actions > "Deploy to development" with only "Create the first center and super_admin" ticked. Job logs may be public, so names, phone numbers and passwords go in secrets, never in the form.
 
-  (`URL` is the project URL, `ANON` the public anon key.) A new password must have 6 or more characters and differ from the old one.
-- A `super_admin` who forgets the password gets a reset from a repo script run by the ShuoBa team (arch-epic); that script belongs to a later story.
+| Secret | Value |
+|---|---|
+| `DEV_SUPABASE_SERVICE_ROLE_KEY` | The project's service role key |
+| `SUPER_ADMIN_USERNAME` | Username of the `super_admin` |
+| `SUPER_ADMIN_ONE_TIME_PASSWORD` | A temporary password you choose, 8 or more characters |
+| `SUPER_ADMIN_FULL_NAME`, `SUPER_ADMIN_PHONE` | Seed only |
+
+### A `super_admin` forgot the password
+
+1. Set the secrets `SUPER_ADMIN_USERNAME` and `SUPER_ADMIN_ONE_TIME_PASSWORD` (a new temporary password).
+2. Run Actions > "Deploy to development" with only "Reset the super_admin password" ticked.
+3. Sign in on the admin website with the temporary password and set a personal one.
+4. Delete the secret `SUPER_ADMIN_ONE_TIME_PASSWORD`.
+
+The reset ends every session of the account and appears in the audit log. From a terminal, for any project: `SUPABASE_URL=... SUPABASE_SERVICE_ROLE_KEY=... SUPER_ADMIN_USERNAME=... pnpm --filter @shuoba/supabase reset-super-admin` prints a new one-time password once. A locked account stays locked.
 
 ## 6. End-to-end test
 
@@ -134,7 +141,7 @@ pnpm --filter learner exec playwright install chromium   # once per machine
 pnpm --filter admin --filter learner exec playwright test
 ```
 
-Use the development project only: each run leaves a course, a Lớp and a learner behind (nothing is ever hard-deleted, BR-13). In GitHub Actions the job "End-to-end test" reads the same values from repository secrets `E2E_SUPABASE_URL`, `E2E_SUPABASE_ANON_KEY`, `E2E_ADMIN_USERNAME` and `E2E_ADMIN_PASSWORD`; without them the job passes and the test is skipped. Set the secrets in GitHub (Settings > Secrets and variables > Actions), never in the repo.
+Use the development project only: each run leaves a course, a Lớp and a learner behind (nothing is ever hard-deleted, BR-13). In GitHub Actions the job "End-to-end test" reads the same values from repository secrets `E2E_SUPABASE_URL`, `E2E_SUPABASE_ANON_KEY`, `E2E_ADMIN_USERNAME` and `E2E_ADMIN_PASSWORD`; without them the job shows as "skipped" with a warning that the test did not run. Set the secrets in GitHub (Settings > Secrets and variables > Actions), never in the repo.
 
 ## 7. Manual check on the preview sites
 
