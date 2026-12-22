@@ -81,7 +81,11 @@ Nothing to follow: this is the first epic, so no earlier file exists.
 
 ## Action items
 
-All are proposed; none is applied by this document.
+Status on 2026-12-22, after Thành approved this document:
+- **Done:** A1, A2 and A3 in #37; A5, live checks passed by Thành. The A3 reset job has not been run on the real project.
+- **Partly done:** A4. The job now shows "skipped" when it does not run; the test account and the four secrets are still missing, so the end-to-end test is still not run.
+- **Open:** A6.
+- **Process rules:** L1, L2, L3 and L5 are in `CLAUDE.md` (#37).
 
 | # | Action | Owner |
 |---|---|---|
