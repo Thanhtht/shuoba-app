@@ -118,10 +118,10 @@ IDs verbatim from the [PRD Invariants](prd-shuoba-v1/prd-shuoba-v1.md#invariants
 - Decision: 2026-12-17 — PRD OQ-3 closed: Google Cloud TTS (zh-TW) and PostHog (AD-8, AD-12). PRD OQ-4 closed: Capacitor wraps the learner app later (AD-13).
 - Decision: 2026-12-18 — Locked lessons can be tapped and show a hint; the server still blocks their content (UX system; changes BRD "cannot be tapped").
 - Decision: 2026-12-18 — PRD OQ-6 closed: learners see a warning 7 days before their access end date (UX system).
-- Open question: Pinyin only, or also zhuyin (PRD OQ-2 / UX-OQ-2) — owner Dũng; needed before E02.
+- Decision: 2026-12-22 — PRD OQ-2 / UX-OQ-2 closed: vocabulary and quizzes show pinyin only, no zhuyin (Thành).
 - Open question: Lesson notes format (PRD OQ-5 / UX-OQ-3) — owner Thành and Dũng; needed at E02 refinement.
 - Open question: TTS voice, Google or Azure by ear (arch OQ-A) — owner Thành or a teacher; needed before E02.
-- Open question: Client review of the mockups (UX-OQ-5) — owner Thành with Dũng; needed before E01 build starts.
+- Decision: 2026-12-22 — UX-OQ-5 closed: Dũng reviewed the mockups (reported by Thành; no change request was passed on).
 - Open question: Real web address for Zalo links and the install guide (UX-OQ-4) — owner Thành; needed before the first deploy.
 - Open question: Launch date and starting learner count (PRD OQ-8) — owner Thành with Dũng.
 - Open question: Video length and volume (PRD OQ-7 / arch OQ-B) — owner Thành and Dũng; review after the first month of real use.

@@ -90,7 +90,7 @@ Cross-epic signals found in the PRD (no epic tickets exist yet):
 
 ```mermaid
 flowchart LR
-  subgraph Netlify
+  subgraph CF[Cloudflare Pages]
     LA[Learner app PWA]
     AW[Admin website]
   end
@@ -239,7 +239,7 @@ flowchart LR
 | Errors to the apps | `{ code, message }`; `code` is a stable string (`ACCESS_EXPIRED`, `SESSION_ENDED`); apps map codes to Vietnamese text |
 | UI text | All screen text comes from one message file per language (`vi` in v1); no text is written inside screens. Ready for more languages (Thành, 2026-12-17) |
 | Vocabulary meanings | A vocabulary item stores meanings per language code (`vi` in v1), so later Indonesian, Thai or English meanings need no data rework |
-| Chinese text | Traditional characters (zh-TW); romanization field named `pinyin` [OQ-2 may add zhuyin] |
+| Chinese text | Traditional characters (zh-TW); romanization field named `pinyin`; no zhuyin (OQ-2 resolved 2026-12-22) |
 | Files in storage | `{center_id}/videos/{course_id}/{lesson_id}/{video_id}.mp4`, `{center_id}/audio/{vocabulary_item_id}.mp3`, `{center_id}/notes/{lesson_id}/{file}` |
 | Mutations | Learner app changes data only through SQL functions; admin website writes tables directly under admin policies, or through Edge Functions for accounts |
 | Logging | Edge Functions log JSON lines; never log passwords or tokens |
@@ -265,16 +265,16 @@ Versions checked on npm on 2026-12-17. Builders pin the latest patch of these ma
 | ExcelJS (admin export) | 4.4 |
 | Capacitor (later, store apps) | 9.x |
 | Google Cloud Text-to-Speech | API v1, Mandarin (Taiwan) voice |
-| Hosting | Netlify (static sites) |
+| Hosting | Cloudflare Pages (static sites; replaced Netlify on 2026-12-22) |
 
 Test tools (Vitest, Playwright, pgTAP through `supabase test db`) are chosen by E01 when the first tests are written.
 
 ## Structural seed and operations
 **Environments**
 
-| Environment | Supabase | Netlify | Who uses it |
+| Environment | Supabase | Cloudflare Pages | Who uses it |
 |---|---|---|---|
-| Development | Free project (pauses after 1 week idle) | Preview sites per pull request | Builders, Thành's tests |
+| Development | Free project (pauses after 1 week idle) | `shuoba-app` and `shuoba-app-admin`, built from `main`; pull request previews are off to save builds | Builders, Thành's tests |
 | Production | Pro project | `learner` site and `admin` site | Real learners and the center |
 
 Both start on Thành's accounts (Thành, 2026-12-17) and may move to Dũng's accounts later (PRD risk "Account ownership transfer"). Each service is opened as an organization or team named ShuoBa, not as a personal space, so a later change of owner means adding the new owner as a member. AD-15 keeps any move a copy, not a rebuild. Store developer accounts (Apple, Google Play) are opened later in the business's name, because moving published apps between accounts is hard.
@@ -287,7 +287,7 @@ Both start on Thành's accounts (Thành, 2026-12-17) and may move to Dũng's acc
 | Video traffic above 250 GB | — | 0.09 USD per GB (≈ 9 USD per 100 GB) | A 10-minute 720p video ≈ 80 MB; 300 learners × 10 such plays a month ≈ 240 GB. Video length is not known yet (OQ-B) |
 | Google TTS | 0 | 0 | Free up to 4 million characters a month; 10,000 words ≈ 40,000 characters |
 | PostHog | 0 | 0 | Free up to 1 million events a month; 300 learners × 30 events × 30 days ≈ 270,000 |
-| Netlify | 0 | 0 | Free plan; only app files, videos come from Supabase |
+| Cloudflare Pages | 0 | 0 | Free plan: 500 builds a month for the whole account, unlimited bandwidth. At the limit new builds stop; live sites should stay up (expected, not stated in Cloudflare's limits page). Only app files; videos come from Supabase |
 | **Total** | **0** | **about 25 USD/month (≈ 650,000 VND)** | Rises only with heavy video use |
 | Later, store apps | — | Apple 99 USD/year, Google 25 USD once | Opened in the center's name |
 
@@ -371,4 +371,4 @@ erDiagram
 - **OQ-A — TTS voice:** Thành or a teacher listens to 20 sample words from Google and Azure and picks one. Needed by E02.
 - **OQ-B — Video length:** typical minutes per video is not known yet; it depends on the lesson. Re-check video traffic cost after the first month of real use (PRD OQ-7). Thành and Dũng.
 - **OQ-C — Shared courses between centers:** can one center's course be sold or shared to another center? Dũng. Needed before a second center joins.
-- PRD OQ-2 (pinyin or zhuyin) stays open with Dũng, needed by E02. PRD OQ-8 (launch date) stays open.
+- PRD OQ-2 closed 2026-12-22: pinyin only (Thành). PRD OQ-8 (launch date) stays open.

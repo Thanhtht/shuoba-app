@@ -258,4 +258,4 @@ The arch spine [Stack](../../../arch-spine-shuoba-v1/arch-spine-shuoba-v1.md#sta
 ## Open questions
 - **TQ-1 — `refreshed_at` column:** Does `auth.sessions` in the live Supabase project keep `refreshed_at` for the 7-day admin idle check (AD-5)? Owner: builder of story 1. IF the column is missing, THEN `is_session_active()` uses the session's `updated_at`.
 - **Inherited UX-OQ-4 — Web address** for Zalo links and the install guide. Owner: Thành. Needed before the first deploy.
-- **Inherited UX-OQ-5 — Client review of the mockups.** Owner: Thành with Dũng. Needed before build starts.
+- **Inherited UX-OQ-5 — Client review of the mockups.** Resolved 2026-12-22: Dũng reviewed the mockups (reported by Thành).

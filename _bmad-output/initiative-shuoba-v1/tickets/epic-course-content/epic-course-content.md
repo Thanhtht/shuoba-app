@@ -56,6 +56,6 @@ Inherited from the [initiative Invariants](../../initiative-shuoba-v1.md#invaria
 
 ## Notes
 
-- Open question: Pinyin only, or also zhuyin (PRD OQ-2) — owner Dũng; needed before this epic.
+- Decision: 2026-12-22 — Pinyin only, no zhuyin (Thành; closes PRD OQ-2).
 - Open question: Lesson notes format (PRD OQ-5) — owner Thành and Dũng; needed at refinement.
 - Open question: TTS voice, Google or Azure by ear (arch OQ-A) — owner Thành or a teacher.

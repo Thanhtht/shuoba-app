@@ -243,7 +243,7 @@ No launch date or learner count is set yet (Thành, 2026-12-17), so this PRD has
 | ID | Decision or question | Owner | Needed by |
 |---|---|---|---|
 | OQ-1 | **Client sign-off on BRD changes:** the client confirms the "Changes from the client BRD" table. **Resolved 2026-12-17:** Dũng accepted the table (reported by Thành) | Thành with the client | Before E01 build starts |
-| OQ-2 | **Romanization:** pinyin only, or also zhuyin (ㄅㄆㄇ) as used in Taiwan | Client | Before E02 |
+| OQ-2 | **Romanization:** pinyin only, or also zhuyin (ㄅㄆㄇ) as used in Taiwan. **Resolved 2026-12-22:** pinyin only (Thành) | Client | Before E02 |
 | OQ-3 | **Providers:** text-to-speech and product analytics services | Architecture (Winston) | Before E02 and E05 |
 | OQ-4 | **Native app path:** how the PWA becomes App Store and Google Play apps | Architecture (Winston) | Before store work; v1 design must not block it |
 | OQ-5 | **Lesson notes format:** plain text, rich text, images | E02 | E02 inception |

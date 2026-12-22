@@ -135,5 +135,5 @@ Derived from the [PRD](../../prd-shuoba-v1/prd-shuoba-v1.md) (CAP-1, CAP-2, UJ-1
 - Decision: 2026-12-18 — Account lock ends a learner's sessions at once with its own message, and a super_admin resets admin passwords like learner resets (Thành, during the E01 arch-epic with Winston).
 - Decision: 2026-12-18 — This epic lets admins create a course with a name only so cohorts can exist; epic-course-content adds lessons and content (Thành).
 - Decision: 2026-12-18 — Thành chose an `arch-epic` for this epic with Winston in a separate thread before build (tables, `auth-login` and account Edge Function payloads); no `ux-epic` needed because the ux-system covers these screens.
-- Open question: Client review of the mockups (UX-OQ-5) — owner Thành with Dũng; needed before build starts.
+- Decision: 2026-12-22 — UX-OQ-5 closed: Dũng reviewed the mockups (reported by Thành; no change request was passed on).
 - Open question: Real web address for Zalo links and the install guide (UX-OQ-4) — owner Thành; needed before the first deploy.
