@@ -25,6 +25,9 @@ export const ERROR_CODES = [
   'ORDER_CHANGED',
   'NOTES_CHANGED',
   'COURSE_HIDDEN',
+  'UPLOAD_IN_PROGRESS',
+  'VIDEO_TOO_LARGE',
+  'VIDEO_FILE_MISSING',
   'INTERNAL_ERROR',
 ] as const;
 
@@ -63,6 +66,9 @@ export const ERROR_MESSAGES_VI: Record<ErrorCode, string> = {
   ORDER_CHANGED: 'Danh sách vừa được người khác thay đổi. Hãy tải lại trang rồi sắp xếp lại.',
   NOTES_CHANGED: 'Giáo viên khác vừa lưu ghi chú của bài này.',
   COURSE_HIDDEN: 'Khoá học này đang bị ẩn nên không dùng được cho lớp mới.',
+  UPLOAD_IN_PROGRESS: 'Bài học đang có video tải lên dở dang. Hãy đợi tải xong, hoặc huỷ video đó, rồi mới đăng bài.',
+  VIDEO_TOO_LARGE: 'Video lớn hơn dung lượng cho phép. Hãy nén video bằng HandBrake (xem hướng dẫn cạnh nút tải lên) rồi tải lại.',
+  VIDEO_FILE_MISSING: 'Chưa thấy tệp video trên máy chủ. Hãy chọn lại đúng tệp đó rồi bấm "Tải tiếp".',
   INTERNAL_ERROR: 'Đã có lỗi xảy ra. Hãy thử lại sau.',
 };
 

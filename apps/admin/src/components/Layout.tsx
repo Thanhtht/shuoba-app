@@ -3,6 +3,7 @@ import { NavLink, Outlet, useLocation } from 'react-router';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { vi } from '../i18n/vi.ts';
 import { secondaryButtonClass } from './Modal.tsx';
+import { UploadsProvider } from './UploadsProvider.tsx';
 
 type Dot = 'yellow' | 'green' | 'grey';
 const DOT_CLASS: Record<Dot, string> = {
@@ -137,7 +138,9 @@ export function Layout() {
         </div>
       </aside>
       <main className="flex-1 px-6 pb-12 md:px-12">
-        <Outlet />
+        <UploadsProvider>
+          <Outlet />
+        </UploadsProvider>
       </main>
     </div>
   );

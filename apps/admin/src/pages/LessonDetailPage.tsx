@@ -6,6 +6,7 @@ import { ConfirmDialog } from '../components/ConfirmDialog.tsx';
 import { LessonPreviewDialog } from '../components/LessonPreviewDialog.tsx';
 import { primaryButtonClass, secondaryButtonClass } from '../components/Modal.tsx';
 import { NotesEditor } from '../components/NotesEditor.tsx';
+import { VideosPanel } from '../components/VideosPanel.tsx';
 import { PageHeader, StatusPill } from '../components/page.tsx';
 import { useToast } from '../components/Toast.tsx';
 import { fill, vi } from '../i18n/vi.ts';
@@ -13,7 +14,7 @@ import { fill, vi } from '../i18n/vi.ts';
 type Dialog = 'preview' | 'publish' | 'hide' | 'show' | null;
 const TONE = { draft: 'info', published: 'ok', hidden: 'muted' } as const;
 
-/** A03 lesson detail. This story builds the notes tab and the preview; video, words and questions arrive with later stories. */
+/** A03 lesson detail. Tabs: Video and Ghi chú; words and questions arrive with later stories. */
 export function LessonDetailPage() {
   const { courseId = '', lessonId = '' } = useParams();
   const api = useApi();
@@ -22,6 +23,7 @@ export function LessonDetailPage() {
   const courses = useQuery({ queryKey: ['courses'], queryFn: () => api.listCourses() });
   const lessons = useQuery({ queryKey: ['lessons', courseId], queryFn: () => api.listLessons(courseId) });
   const [dialog, setDialog] = useState<Dialog>(null);
+  const [tab, setTab] = useState<'video' | 'notes'>('video');
   const { show, toast } = useToast();
 
   const course = courses.data?.find((c) => c.id === courseId);
@@ -46,7 +48,7 @@ export function LessonDetailPage() {
     );
   }
 
-  const { lesson: info, notes } = lesson.data;
+  const { lesson: info, notes, videos } = lesson.data;
   const index = lessons.data?.findIndex((l) => l.id === lessonId) ?? -1;
   const lessonNumber = index >= 0 ? index + 1 : undefined;
   const note = info.status === 'published' ? vi.lessonDetail.publishedNote : info.status === 'hidden' ? vi.lessonDetail.hiddenNote : vi.lessonDetail.draftNote;
@@ -96,24 +98,37 @@ export function LessonDetailPage() {
       />
 
       <div role="tablist" className="mb-6 flex gap-6 border-b border-admin-divider">
-        <button type="button" role="tab" aria-selected="true" className="-mb-px border-b-2 border-brand-red pb-3 font-medium text-brand-red">
-          {vi.lessonDetail.tabs.notes}
-        </button>
+        {(['video', 'notes'] as const).map((id) => (
+          <button
+            key={id}
+            type="button"
+            role="tab"
+            aria-selected={tab === id}
+            onClick={() => setTab(id)}
+            className={`-mb-px border-b-2 pb-3 ${tab === id ? 'border-brand-red font-medium text-brand-red' : 'border-transparent text-admin-ink-secondary'}`}
+          >
+            {vi.lessonDetail.tabs[id]}
+          </button>
+        ))}
       </div>
 
-      <section aria-label={vi.notes.title}>
-        <h2 className="mb-1 text-lg font-semibold">{vi.notes.title}</h2>
-        <p className="mb-4 text-admin-ink-secondary">{vi.notes.hint}</p>
-        <NotesEditor
-          key={lessonId}
-          lessonId={lessonId}
-          notes={notes}
-          onSaved={() => {
-            show(vi.notes.saved);
-            void queryClient.invalidateQueries({ queryKey: ['lessons', courseId] });
-          }}
-        />
-      </section>
+      {tab === 'video' && <VideosPanel key={lessonId} lessonId={lessonId} courseId={courseId} videos={videos} onToast={show} />}
+
+      {tab === 'notes' && (
+        <section aria-label={vi.notes.title}>
+          <h2 className="mb-1 text-lg font-semibold">{vi.notes.title}</h2>
+          <p className="mb-4 text-admin-ink-secondary">{vi.notes.hint}</p>
+          <NotesEditor
+            key={lessonId}
+            lessonId={lessonId}
+            notes={notes}
+            onSaved={() => {
+              show(vi.notes.saved);
+              void queryClient.invalidateQueries({ queryKey: ['lessons', courseId] });
+            }}
+          />
+        </section>
+      )}
 
       {dialog === 'preview' && (
         <LessonPreviewDialog lessonId={lessonId} {...(lessonNumber !== undefined ? { lessonNumber } : {})} onClose={() => setDialog(null)} />

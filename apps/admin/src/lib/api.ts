@@ -11,9 +11,10 @@ import {
   type LessonRow,
   type LessonStatus,
 } from '@shuoba/shared';
-import type { LessonContent, NotesDoc } from '@shuoba/lesson-view';
+import type { LessonContent, NotesDoc, VideoKind } from '@shuoba/lesson-view';
 import type { ApiErrorCode } from '../i18n/vi.ts';
 import { browserStore, clearActive, isIdleExpired, markActive, type ActivityStore } from './idle.ts';
+import { startTusUpload, type UploadHandle, type UploadStatus } from './videoUpload.ts';
 
 export class ApiError extends Error {
   constructor(
@@ -114,6 +115,27 @@ export interface CourseInput {
   short_description: string | null;
 }
 
+/** An unfinished video upload of a lesson (E02-REQ-64). `file_stored` is true when only the final step is missing. */
+export interface VideoUploadRow {
+  id: string;
+  video_id: string | null;
+  kind: VideoKind;
+  title: string;
+  size_bytes: number;
+  file_path: string;
+  created_at: string;
+  file_stored: boolean;
+}
+
+export interface NewVideoInput {
+  lessonId: string;
+  title: string;
+  kind: VideoKind;
+  sizeBytes: number;
+  /** Set to replace the file of an existing video; title, type and position stay (E02-REQ-33). */
+  videoId?: string;
+}
+
 export interface AdminApi {
   /** Signs in through `auth-login` with `app: "admin"`; refuses learner accounts (INV-3). */
   login(identifier: string, password: string): Promise<AdminAccount>;
@@ -155,7 +177,25 @@ export interface AdminApi {
   /** E02-REQ-20: stores an already-shrunk image and returns its storage path. */
   uploadNoteImage(lessonId: string, image: Blob, extension: 'jpg' | 'png'): Promise<string>;
   /** A link to a stored file that works for 3 hours (BR-07). */
-  getFileUrl(bucket: 'lesson-images', path: string): Promise<string>;
+  getFileUrl(bucket: 'lesson-images' | 'lesson-videos', path: string): Promise<string>;
+  /** The largest video file in bytes: 50 MB on the free plan, 200 MB on Pro (BR-08). */
+  getVideoSizeLimit(): Promise<number>;
+  /** The unfinished uploads of a lesson that are less than 24 hours old (E02-REQ-64). */
+  listVideoUploads(lessonId: string): Promise<VideoUploadRow[]>;
+  /** Step 1 of an upload (E02-REQ-25): the server checks the size and returns the stored file's path. */
+  startVideoUpload(input: NewVideoInput): Promise<{ uploadId: string; filePath: string }>;
+  /** Step 2: sends the file straight to storage in 6 MB parts, resuming after a network drop (E02-REQ-26, 27). */
+  sendVideoFile(filePath: string, file: File, onStatus: (status: UploadStatus) => void): UploadHandle;
+  /** Step 3: adds the video, or swaps the file of a replaced one and removes the old file (E02-REQ-33). */
+  finishVideoUpload(uploadId: string, durationSeconds: number | null): Promise<string>;
+  /** Cancels an upload; a replaced video keeps its old file (E02-REQ-34). */
+  cancelVideoUpload(uploadId: string): Promise<void>;
+  /** E02-REQ-35: deletes the record and the file for good. */
+  deleteVideo(videoId: string): Promise<void>;
+  /** E02-REQ-32: saves the title and type at once. */
+  updateVideo(videoId: string, input: { title: string; kind: VideoKind }): Promise<void>;
+  /** E02-REQ-32: saves the whole order of the lesson's videos. */
+  reorderVideos(lessonId: string, videoIds: string[]): Promise<void>;
   listCohorts(): Promise<CohortListItem[]>;
   createCohort(input: { name: string; course_id: string; end_date: string }): Promise<CohortRow>;
   createLearner(input: NewLearnerInput): Promise<CreatedAccount>;
@@ -237,10 +277,26 @@ export interface ApiClock {
   store: ActivityStore | null;
 }
 
+/** The public values the browser needs to talk to Storage directly (AD-3: no secret). */
+export interface StorageEndpoint {
+  url: string;
+  anonKey: string;
+}
+
+function envStorageEndpoint(): StorageEndpoint {
+  return { url: String(import.meta.env.VITE_SUPABASE_URL ?? ''), anonKey: String(import.meta.env.VITE_SUPABASE_ANON_KEY ?? '') };
+}
+
 export function createSupabaseApi(
   client: SupabaseClient,
   clock: ApiClock = { now: () => Date.now(), store: browserStore() },
+  storageEndpoint: StorageEndpoint = envStorageEndpoint(),
 ): AdminApi {
+  /** Removes the files that SQL queued. A failure leaves them in the queue for the next call (AD-31). */
+  async function runCleanup(): Promise<void> {
+    await client.functions.invoke('content-cleanup', { body: {} }).catch(() => undefined);
+  }
+
   async function loadAccount(userId: string): Promise<AdminAccount | null> {
     const { data, error } = await client.from('accounts').select(ACCOUNT_COLUMNS).eq('id', userId).single();
     if (error || !data) return null;
@@ -399,7 +455,7 @@ export function createSupabaseApi(
       const { error } = await client.rpc('delete_draft_lesson', { p_lesson_id: lessonId });
       if (error) throw dbError(error);
       // The files of the lesson wait in a queue; this call removes them. A failure here leaves them for the next call.
-      await client.functions.invoke('content-cleanup', { body: {} }).catch(() => undefined);
+      await runCleanup();
     },
 
     async reorderLessons(courseId, lessonIds) {
@@ -438,6 +494,78 @@ export function createSupabaseApi(
       const { data, error } = await client.storage.from(bucket).createSignedUrl(path, 10_800);
       if (error || !data) throw new ApiError('INTERNAL_ERROR');
       return data.signedUrl;
+    },
+
+    async getVideoSizeLimit() {
+      const { data, error } = await client.rpc('get_video_size_limit');
+      if (error || typeof data !== 'number') throw dbError(error ?? {});
+      return data;
+    },
+
+    async listVideoUploads(lessonId) {
+      const { data, error } = await client.rpc('list_video_uploads', { p_lesson_id: lessonId });
+      if (error) throw dbError(error);
+      return (data ?? []) as VideoUploadRow[];
+    },
+
+    async startVideoUpload(input) {
+      const { data, error } = await client.rpc('start_video_upload', {
+        p_lesson_id: input.lessonId,
+        p_title: input.title,
+        p_kind: input.kind,
+        p_size_bytes: input.sizeBytes,
+        p_video_id: input.videoId ?? null,
+      });
+      const row = (Array.isArray(data) ? data[0] : data) as { upload_id?: string; file_path?: string } | null;
+      if (error || !row?.upload_id || !row.file_path) throw dbError(error ?? {});
+      return { uploadId: row.upload_id, filePath: row.file_path };
+    },
+
+    sendVideoFile(filePath, file, onStatus) {
+      return startTusUpload(
+        {
+          supabaseUrl: storageEndpoint.url,
+          anonKey: storageEndpoint.anonKey,
+          async getAccessToken() {
+            // A token lives one hour and an upload can take longer: ask for a fresh one before each request.
+            const { data } = await client.auth.getSession();
+            if (!data.session) throw new ApiError('SESSION_ENDED');
+            return data.session.access_token;
+          },
+        },
+        { file, bucket: 'lesson-videos', path: filePath, onStatus },
+      );
+    },
+
+    async finishVideoUpload(uploadId, durationSeconds) {
+      const { data, error } = await client.rpc('finish_video_upload', { p_upload_id: uploadId, p_duration_seconds: durationSeconds });
+      if (error || typeof data !== 'string') throw dbError(error ?? {});
+      await runCleanup(); // a replaced file waits in the queue
+      return data;
+    },
+
+    async cancelVideoUpload(uploadId) {
+      const { error } = await client.rpc('cancel_video_upload', { p_upload_id: uploadId });
+      if (error) throw dbError(error);
+      await runCleanup();
+    },
+
+    async deleteVideo(videoId) {
+      const { error } = await client.rpc('delete_video', { p_video_id: videoId });
+      if (error) throw dbError(error);
+      await runCleanup();
+    },
+
+    async updateVideo(videoId, input) {
+      const title = input.title.trim();
+      if (!title) throw new ApiError('BAD_REQUEST');
+      const { error } = await client.from('videos').update({ title, kind: input.kind }).eq('id', videoId);
+      if (error) throw dbError(error);
+    },
+
+    async reorderVideos(lessonId, videoIds) {
+      const { error } = await client.rpc('reorder_lesson_items', { p_lesson_id: lessonId, p_kind: 'videos', p_ids: videoIds });
+      if (error) throw dbError(error);
     },
 
     async listCohorts() {

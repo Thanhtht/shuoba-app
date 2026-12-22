@@ -1,8 +1,8 @@
-import { render, screen, waitFor } from '@testing-library/react';
+import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { LessonView } from './LessonView.tsx';
 import { notesHaveContent, notesImagePaths, sanitizeNotes, type NotesDoc } from './notes.ts';
-import type { LessonContent } from './types.ts';
+import type { LessonContent, LessonVideo } from './types.ts';
 
 const doc: NotesDoc = {
   type: 'doc',
@@ -93,5 +93,74 @@ describe('notes document rules (AD-32)', () => {
     expect(notesImagePaths(doc)).toEqual(['c/l/a.png']);
     expect(notesHaveContent(doc)).toBe(true);
     expect(notesHaveContent({ type: 'doc', content: [{ type: 'bulletList', content: [{ type: 'listItem', content: [{ type: 'paragraph' }] }] }] })).toBe(false);
+  });
+});
+
+const video = (overrides: Partial<LessonVideo>): LessonVideo => ({
+  id: 'v1',
+  kind: 'lecture',
+  title: 'Chào và xin phép',
+  position: 1,
+  file_path: 'a/b/c/v1.mp4',
+  size_bytes: 1000,
+  duration_seconds: 365,
+  ...overrides,
+});
+
+describe('LessonView videos', () => {
+  const videos = [
+    video({}),
+    video({ id: 'v2', title: 'Nói lý do', position: 2, file_path: 'a/b/c/v2.mp4', duration_seconds: 240 }),
+    video({ id: 'v3', kind: 'situation', title: 'Gặp tổ trưởng', position: 3, file_path: 'a/b/c/v3.mp4', duration_seconds: null }),
+  ];
+
+  it('E02-REQ-23: one chip per kind that has videos, the first step is the lecture, parts are listed with their length', async () => {
+    const getFileUrl = vi.fn().mockResolvedValue('https://files.example/v1.mp4');
+    render(<LessonView content={content({ videos })} getFileUrl={getFileUrl} />);
+    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['Bài giảng', 'Tình huống', 'Ghi chú']);
+    expect(screen.getByRole('tab', { name: 'Bài giảng', selected: true })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Phần 1 · Chào và xin phép/ })).toHaveTextContent('6:05');
+    expect(screen.getByRole('button', { name: /Phần 2 · Nói lý do/ })).toHaveTextContent('4:00');
+    await waitFor(() => expect(getFileUrl).toHaveBeenCalledWith('lesson-videos', 'a/b/c/v1.mp4'));
+    const player = await screen.findByLabelText('Chào và xin phép');
+    expect(player).toHaveAttribute('src', 'https://files.example/v1.mp4');
+    expect(player).not.toHaveAttribute('controls');
+    expect(player).toHaveAttribute('controlslist', expect.stringContaining('nodownload'));
+  });
+
+  it('plays the part the learner taps, and the situation step lists only situation videos', async () => {
+    const getFileUrl = vi.fn(async (_bucket: string, path: string) => `https://files.example/${path}`);
+    render(<LessonView content={content({ videos })} getFileUrl={getFileUrl} />);
+    fireEvent.click(screen.getByRole('button', { name: /Phần 2 · Nói lý do/ }));
+    expect(await screen.findByLabelText('Nói lý do')).toHaveAttribute('src', 'https://files.example/a/b/c/v2.mp4');
+    expect(screen.getByRole('button', { name: /Phần 2/ })).toHaveAttribute('aria-current', 'true');
+    fireEvent.click(screen.getByRole('tab', { name: 'Tình huống' }));
+    expect(screen.queryByRole('button', { name: /Nói lý do/ })).not.toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Phần 1 · Gặp tổ trưởng/ })).toBeInTheDocument();
+  });
+
+  it('BR-07: asks for a new link when the video fails, after the learner taps "Thử lại"', async () => {
+    const getFileUrl = vi.fn().mockResolvedValueOnce('https://files.example/old').mockResolvedValue('https://files.example/new');
+    render(<LessonView content={content({ videos: [video({})] })} getFileUrl={getFileUrl} />);
+    fireEvent.error(await screen.findByLabelText('Chào và xin phép'));
+    expect(await screen.findByText('Không phát được video.')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Thử lại' }));
+    expect(await screen.findByLabelText('Chào và xin phép')).toHaveAttribute('src', 'https://files.example/new');
+    expect(getFileUrl).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps working when the browser reports the length and the position of the video', async () => {
+    render(<LessonView content={content({ videos: [video({ duration_seconds: null })] })} getFileUrl={vi.fn().mockResolvedValue('https://files.example/v1.mp4')} />);
+    const player = await screen.findByLabelText('Chào và xin phép');
+    Object.defineProperty(player, 'duration', { value: 125, configurable: true });
+    fireEvent.loadedMetadata(player);
+    Object.defineProperty(player, 'currentTime', { value: 61, configurable: true });
+    fireEvent.timeUpdate(player);
+    expect(await screen.findByText('1:01 / 2:05')).toBeInTheDocument();
+  });
+
+  it('shows the failure when no link can be made', async () => {
+    render(<LessonView content={content({ videos: [video({})] })} getFileUrl={vi.fn().mockRejectedValue(new Error('x'))} />);
+    expect(await screen.findByText('Không phát được video.')).toBeInTheDocument();
   });
 });

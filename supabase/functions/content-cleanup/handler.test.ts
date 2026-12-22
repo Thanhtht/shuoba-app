@@ -12,6 +12,7 @@ function makeDeps(overrides: Partial<CleanupDeps> = {}, caller: AccountRecord | 
   return {
     authenticate: vi.fn(async (t: string) => (t === 'tok' ? caller : null)),
     queueOrphanImages: vi.fn(async () => {}),
+    queueStaleUploads: vi.fn(async () => {}),
     listQueued: vi.fn(async () => files),
     removeFiles: vi.fn(async () => [] as string[]),
     forgetQueued: vi.fn(async () => {}),
@@ -37,9 +38,16 @@ describe('content-cleanup', () => {
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ deleted: 2, remaining: 0 });
     expect(deps.queueOrphanImages).toHaveBeenCalledWith('cA');
+    expect(deps.queueStaleUploads).toHaveBeenCalledWith('cA');
     expect(deps.listQueued).toHaveBeenCalledWith('cA');
     expect(deps.removeFiles).toHaveBeenCalledWith('lesson-images', ['cA/l1/a.png', 'cA/l1/b.png']);
     expect(deps.forgetQueued).toHaveBeenCalledWith(['1', '2']);
+  });
+
+  it('E02-REQ-33: deletes video files from their own bucket', async () => {
+    const deps = makeDeps({ listQueued: vi.fn(async () => [{ id: '9', bucket: 'lesson-videos', path: 'cA/c1/l1/old.mp4' }]) });
+    expect(await (await call(deps)).json()).toEqual({ deleted: 1, remaining: 0 });
+    expect(deps.removeFiles).toHaveBeenCalledWith('lesson-videos', ['cA/c1/l1/old.mp4']);
   });
 
   it('keeps a failed deletion in the list for the next call', async () => {

@@ -4,7 +4,7 @@ import { sanitizeNotes } from './notes.ts';
 import { lessonViewText } from './vi.ts';
 
 /** Returns a link for a stored file; the link expires, so the view asks again when it needs one (BR-07). */
-export type GetFileUrl = (bucket: 'lesson-images', path: string) => Promise<string>;
+export type GetFileUrl = (bucket: 'lesson-images' | 'lesson-videos', path: string) => Promise<string>;
 
 function NoteImage({ path, alt, getFileUrl }: { path: string; alt?: string; getFileUrl: GetFileUrl }) {
   const [state, setState] = useState<{ url?: string; failed?: boolean }>({});

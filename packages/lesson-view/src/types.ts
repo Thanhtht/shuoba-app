@@ -3,6 +3,18 @@
 import type { NotesDoc } from './notes.ts';
 
 export type LessonStatus = 'draft' | 'published' | 'hidden';
+export type VideoKind = 'lecture' | 'situation';
+
+export interface LessonVideo {
+  id: string;
+  kind: VideoKind;
+  title: string;
+  position: number;
+  /** Storage path in the private `lesson-videos` bucket; the view turns it into a 3-hour link (BR-07). */
+  file_path: string;
+  size_bytes: number;
+  duration_seconds: number | null;
+}
 
 export interface LessonContent {
   lesson: {
@@ -14,7 +26,7 @@ export interface LessonContent {
     position: number;
   };
   notes: { content: NotesDoc; version: number } | null;
-  videos: unknown[];
+  videos: LessonVideo[];
   vocabulary: unknown[];
   questions: unknown[];
 }

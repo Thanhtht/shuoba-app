@@ -12,6 +12,10 @@ Deno.serve((req) =>
       const { error } = await db.rpc('queue_orphan_note_images', { p_center_id: centerId });
       if (error) throw new Error(`orphan queue failed: ${error.code ?? 'unknown'}`);
     },
+    async queueStaleUploads(centerId) {
+      const { error } = await db.rpc('queue_stale_video_uploads', { p_center_id: centerId });
+      if (error) throw new Error(`stale upload queue failed: ${error.code ?? 'unknown'}`);
+    },
     async listQueued(centerId) {
       const { data, error } = await db
         .from('files_to_delete')
