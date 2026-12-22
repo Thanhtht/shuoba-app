@@ -88,7 +88,6 @@ Edits of one plain field (course name, lesson name, video title) stay direct tab
 **Two teachers, one notes page.** `save_lesson_notes` refuses a save made from an old version. The page then says that another teacher changed the notes, and offers to view the newer text or overwrite it (Thành, 2026-12-22).
 
 ## Data schema and migrations
-<!-- open -->
 All tables live in `public`, carry `center_id` (AD-17) and have row-level security on (AD-2). Ids are UUIDs.
 
 ```mermaid
@@ -115,7 +114,7 @@ erDiagram
 | `question_answer_keys` | `question_id` primary key, `correct_answer_id` | Admin roles only (BR-09) |
 | `files_to_delete` | `bucket`, `path`, `queued_at`, `attempts int` | Service role only |
 
-**Words belong to one lesson.** [ASSUMPTION: each lesson stores its own words; there is no shared dictionary. The same word in two lessons is two rows with two meanings and two audio files.]
+**Words belong to one lesson.** Each lesson stores its own words; there is no shared dictionary (Thành, 2026-12-22). The same word in two lessons is two rows, each with its own meaning and audio file.
 
 **Notes format.** `content` stores the editor's JSON document. The allowed node types are paragraph, small heading, bullet list, numbered list, bold and image. The lesson view draws only these types, so pasted code or styles can never run or appear. An image node stores the file path, not a link.
 
@@ -147,6 +146,78 @@ Each story replaces `get_lesson_content()`, the empty-lesson check and the draft
 
 ## Component and state flows
 <!-- open -->
+**Lesson status**
+
+```mermaid
+stateDiagram-v2
+  [*] --> draft: create_lesson
+  draft --> published: publish (has content, no upload in progress)
+  published --> hidden: hide
+  hidden --> published: show
+  draft --> [*]: delete_draft_lesson
+```
+
+**Video upload.** The browser sends the file straight to storage with the resumable (TUS) protocol; no Edge Function carries the file.
+
+```mermaid
+sequenceDiagram
+  participant W as Admin website
+  participant DB as Postgres
+  participant ST as Storage
+  W->>W: check MP4, size, H.264 video, AAC audio
+  W->>DB: start_video_upload(lesson, title, kind, size, video_id or null)
+  DB-->>W: upload_id, file_path
+  loop 6 MB parts
+    W->>ST: send part (fresh access token)
+    ST-->>W: saved position, shown as a percentage
+  end
+  alt network drops
+    W->>ST: ask for the saved position, continue from it
+  else teacher cancels
+    W->>DB: cancel_video_upload (old file stays)
+  end
+  W->>DB: finish_video_upload(upload_id)
+  DB->>DB: check that the stored file exists
+  DB->>DB: insert the video, or swap file_path and queue the old file for deletion
+```
+
+- **Checks:** the browser reads the codec from the file before it sends anything. The storage bucket enforces type and size again on the server (BR-08). The codec check runs in the browser only.
+- **Token:** the browser takes a fresh access token before each part, because a token lives one hour and an upload can take longer.
+- **Closed tab:** the upload row stays. Within 24 hours the lesson page offers "Tải tiếp" (the teacher picks the same file again) or "Huỷ". Supabase keeps an unfinished upload for up to 24 hours ([docs](https://supabase.com/docs/guides/storage/uploads/resumable-uploads), checked 2026-12-22).
+- **Upload in progress (E02-REQ-37)** means a `video_uploads` row younger than 24 hours. An older row no longer blocks publishing, and `content-cleanup` removes it.
+- **File stored but not finished:** IF the tab closes after the last part, THEN the lesson page calls `finish_video_upload` when the teacher opens it again.
+
+**Word audio**
+
+```mermaid
+sequenceDiagram
+  participant W as Admin website
+  participant DB as Postgres
+  participant EF as tts-generate
+  participant G as Google TTS
+  participant ST as Storage
+  W->>DB: save_vocabulary (words appear at once, audio pending)
+  loop up to 20 words per call
+    W->>EF: vocabulary_item_ids
+    EF->>EF: check admin role, session and center
+    EF->>G: characters, configured voice
+    alt Google answers
+      EF->>ST: store a new MP3
+      EF->>DB: set ready, only if the characters are unchanged and no recording exists
+    else error or timeout
+      EF->>DB: set failed
+    end
+    EF-->>W: one result per word
+  end
+```
+
+- **Never lost:** words are saved before any audio is made. WHEN a teacher opens a lesson with `pending` words, the page continues the generation. `failed` words wait for "Tạo lại".
+- **Unchanged characters** keep their audio file, for a generated file and for a recording (E02-REQ-47).
+- **Changed characters** queue the old file for deletion and set `pending`, also when the old file was a recording.
+
+**Deleting files.** SQL cannot delete stored files; only the Storage API can ([docs](https://supabase.com/docs/guides/storage/management/delete-objects), checked 2026-12-22). SQL functions therefore write the path to `files_to_delete`. The website then calls `content-cleanup`, which deletes the files and the rows. A failed deletion stays in the list for the next call. `content-cleanup` also removes note images that no notes page uses after 24 hours.
+
+**Opening files.** The lesson view asks for a signed link valid 10,800 seconds for each file (BR-07). IF a link has expired, THEN the lesson view asks for a new one, and storage checks `can_read_lesson()` again.
 
 ## AI and probabilistic boundaries
 <!-- open -->
