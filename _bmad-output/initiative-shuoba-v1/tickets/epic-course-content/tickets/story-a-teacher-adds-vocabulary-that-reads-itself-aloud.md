@@ -14,7 +14,7 @@ context:
   - _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/mockups/Admin-form.png
   - _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/mockups/S1-vocab.png
 after: [1]
-refined: false
+refined: true
 hitl: true
 risk: medium
 ---
