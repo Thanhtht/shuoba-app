@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { NavLink, Outlet } from 'react-router';
 import { useAuth } from '../auth/AuthProvider.tsx';
 import { vi } from '../i18n/vi.ts';
+import { secondaryButtonClass } from './Modal.tsx';
 
 type Dot = 'yellow' | 'green' | 'grey';
 const DOT_CLASS: Record<Dot, string> = {
@@ -111,7 +112,7 @@ export function Layout() {
         </nav>
         <div className="border-t border-admin-divider px-6 py-4">
           <div className="mb-2 text-xs text-admin-ink-secondary">{account?.username}</div>
-          <button type="button" onClick={() => void logout()} className="text-brand-red">
+          <button type="button" onClick={() => void logout()} className={`${secondaryButtonClass} w-full`}>
             {vi.nav.logout}
           </button>
         </div>
