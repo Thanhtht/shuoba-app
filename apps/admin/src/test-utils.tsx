@@ -4,7 +4,7 @@ import { MemoryRouter } from 'react-router';
 import { vi as vitest } from 'vitest';
 import { App } from './App.tsx';
 import { AuthProvider } from './auth/AuthProvider.tsx';
-import type { AdminAccount, AdminApi, LearnerDetail, LearnerListItem, LearnerSummary } from './lib/api.ts';
+import type { AdminAccount, AdminListItem, AdminApi, LearnerDetail, LearnerListItem, LearnerSummary } from './lib/api.ts';
 
 export const teacher: AdminAccount = {
   id: 'acc-1',
@@ -33,6 +33,12 @@ export function makeCohortItem(overrides: { id?: string; name?: string; end_date
     learner_count: overrides.learner_count ?? 0,
   };
 }
+
+export const owner: AdminAccount = { ...teacher, id: 'acc-owner', role: 'super_admin', full_name: 'Thành', username: 'thanhth' };
+export const adminItems: AdminListItem[] = [
+  { id: 'acc-owner', full_name: 'Thành', username: 'thanhth', role: 'super_admin', status: 'active' },
+  { id: 'acc-1', full_name: 'Cô Hà', username: 'co.ha', role: 'admin', status: 'active' },
+];
 
 export const lan: LearnerSummary = {
   id: 'acc-lan',
@@ -75,6 +81,13 @@ export function makeApi(overrides: Partial<AdminApi> = {}): AdminApi {
       username: 'lan.nguyen',
       phone: '+84912345678',
       one_time_password: 'Xk7mP2qR',
+    }),
+    listAdmins: vitest.fn().mockResolvedValue(adminItems),
+    createAdmin: vitest.fn().mockResolvedValue({
+      account_id: 'acc-new',
+      username: 'co.mai',
+      phone: null,
+      one_time_password: 'Hk3nV9sD',
     }),
     listLearners: vitest.fn().mockResolvedValue([lanItem, minhItem]),
     getLearner: vitest.fn().mockResolvedValue(lanDetail),

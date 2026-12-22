@@ -35,6 +35,16 @@ export function Layout() {
             {vi.nav.learners}
           </NavLink>
           <div className="mt-4 px-3 py-2 text-xs font-medium text-admin-ink-secondary">{vi.nav.groupAccount}</div>
+          {account?.role === 'super_admin' && (
+            <NavLink
+              to="/admins"
+              className={({ isActive }) =>
+                `block rounded-md px-3 py-2 ${isActive ? 'bg-tint-red font-medium text-brand-red' : 'text-admin-ink-table'}`
+              }
+            >
+              {vi.nav.admins}
+            </NavLink>
+          )}
           <NavLink
             to="/audit"
             className={({ isActive }) =>

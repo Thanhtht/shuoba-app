@@ -86,6 +86,15 @@ export interface ResetResult {
   one_time_password: string;
 }
 
+/** A11: one admin account of the center (E01-REQ-36). */
+export interface AdminListItem {
+  id: string;
+  full_name: string;
+  username: string;
+  role: 'admin' | 'super_admin';
+  status: AccountStatus;
+}
+
 export interface AuditEntry {
   id: string;
   created_at: string;
@@ -111,6 +120,10 @@ export interface AdminApi {
   listCohorts(): Promise<CohortListItem[]>;
   createCohort(input: { name: string; course_id: string; end_date: string }): Promise<CohortRow>;
   createLearner(input: NewLearnerInput): Promise<CreatedAccount>;
+  /** A11: the center's admin accounts; only a super_admin can read them (E01-REQ-36). */
+  listAdmins(): Promise<AdminListItem[]>;
+  /** Creates a teacher (admin) account; its one-time password is shown once (E01-REQ-36). */
+  createAdmin(input: { full_name: string; username: string }): Promise<CreatedAccount>;
   /** A05: the center's learners with their Lớp (E01-REQ-28). */
   listLearners(): Promise<LearnerListItem[]>;
   /** A07: one learner with all enrollments (E01-REQ-29). */
@@ -304,6 +317,20 @@ export function createSupabaseApi(
 
     async createLearner(input) {
       return invoke<CreatedAccount>(client, 'admin-create-account', { role: 'learner', ...input });
+    },
+
+    async createAdmin(input) {
+      return invoke<CreatedAccount>(client, 'admin-create-account', { role: 'admin', ...input });
+    },
+
+    async listAdmins() {
+      const { data, error } = await client
+        .from('accounts')
+        .select('id, full_name, username, role, status')
+        .in('role', ['admin', 'super_admin'])
+        .order('full_name', { ascending: true });
+      if (error) throw dbError(error);
+      return (data ?? []) as unknown as AdminListItem[];
     },
 
     async listLearners() {
