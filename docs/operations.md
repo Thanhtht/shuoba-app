@@ -49,7 +49,7 @@ supabase functions deploy --yes
 
 Check after deploy: Edge Functions > Logs shows JSON lines (`auth-login.succeeded`, ...) and never a password or token.
 
-## 4. Netlify
+## 4. Netlify (retired 2026-12-22, kept for reference; see 4b)
 
 Each app is its own Netlify site (arch spine). Create both under the ShuoBa team, from the GitHub repository.
 
@@ -81,10 +81,12 @@ Create **two Pages projects** (Cloudflare dashboard > Workers & Pages > Create >
 
 | Project | Build command | Build output directory |
 |---|---|---|
-| `shuoba-app-learner` | `pnpm install --frozen-lockfile && pnpm --filter learner build` | `apps/learner/dist` |
+| `shuoba-app` (learner app) | `pnpm install --frozen-lockfile && pnpm --filter learner build` | `apps/learner/dist` |
 | `shuoba-app-admin` | `pnpm install --frozen-lockfile && pnpm --filter admin build` | `apps/admin/dist` |
 
 Leave **Root directory** empty (the build runs from the repository root). Production branch: `main`. Environment variables (Settings > Variables and Secrets), set for both Production and Preview: `NODE_VERSION` = `22`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` (same rules as the Netlify table above; public values only).
+
+**Live addresses (verified 2026-12-22):** learner app `https://shuoba-app.pages.dev`, admin website `https://shuoba-app-admin.pages.dev`. The learner project is named `shuoba-app`, not `shuoba-app-learner`.
 
 After the first deploy, check that a deep link such as `/login` opens the app, and update every saved link (Zalo messages, the install guide, e2e `E2E_*_BASE_URL`).
 
