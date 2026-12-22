@@ -245,3 +245,84 @@
   font-size: 14px;
   font-weight: 400;
 }
+/* Vocabulary step (mockup S1-vocab): word cards with a round audio button; the playing card is yellow with a red border. */
+.lesson-view .lv-vocab-hint {
+  margin: 0 0 12px;
+  color: var(--lv-ink-secondary);
+  font-size: 15px;
+  line-height: 22px;
+}
+.lesson-view .lv-words {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lesson-view .lv-word {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 96px;
+  padding: 16px 16px 16px 20px;
+  border: 2px solid transparent;
+  border-radius: 16px;
+  background: var(--lv-surface-muted);
+  cursor: pointer;
+}
+.lesson-view .lv-word-playing {
+  border-color: var(--lv-red);
+  background: #fff4c7;
+}
+.lesson-view .lv-word-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.lesson-view .lv-word-hanzi {
+  font-size: 38px;
+  line-height: 48px;
+  font-weight: 700;
+}
+.lesson-view .lv-word-pinyin {
+  color: var(--lv-red);
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 600;
+}
+.lesson-view .lv-word-meaning {
+  color: var(--lv-ink-secondary);
+  font-size: 15px;
+  line-height: 22px;
+}
+.lesson-view .lv-word-status {
+  margin-top: 4px;
+  color: var(--lv-ink-secondary);
+  font-size: 13px;
+  line-height: 18px;
+  font-style: italic;
+}
+.lesson-view .lv-word-audio {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--lv-surface);
+  color: var(--lv-ink);
+  cursor: pointer;
+}
+.lesson-view .lv-word-audio:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.lesson-view .lv-word-playing .lv-word-audio {
+  background: var(--lv-red);
+  color: #ffffff;
+}

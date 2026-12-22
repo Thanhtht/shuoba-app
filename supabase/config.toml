@@ -51,3 +51,9 @@ verify_jwt = true
 
 [functions.content-cleanup]
 verify_jwt = true
+
+[functions.tts-generate]
+verify_jwt = true
+
+[functions.tts-voice-check]
+verify_jwt = true

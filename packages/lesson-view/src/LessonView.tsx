@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { NotesView, type GetFileUrl } from './NotesView.tsx';
 import { VideoView } from './VideoView.tsx';
+import { VocabularyView } from './VocabularyView.tsx';
 import { notesHaveContent } from './notes.ts';
 import type { LessonContent } from './types.ts';
 import { lessonViewText } from './vi.ts';
@@ -13,7 +14,7 @@ export interface LessonViewProps {
 }
 
 interface Step {
-  id: 'lecture' | 'situation' | 'notes';
+  id: 'lecture' | 'situation' | 'vocabulary' | 'notes';
   label: string;
 }
 
@@ -27,6 +28,7 @@ export function LessonView({ content, getFileUrl, lessonNumber }: LessonViewProp
   const situations = content.videos.filter((v) => v.kind === 'situation');
   if (lectures.length > 0) steps.push({ id: 'lecture', label: lessonViewText.steps.lecture });
   if (situations.length > 0) steps.push({ id: 'situation', label: lessonViewText.steps.situation });
+  if (content.vocabulary.length > 0) steps.push({ id: 'vocabulary', label: lessonViewText.steps.vocabulary });
   if (content.notes && notesHaveContent(content.notes.content)) steps.push({ id: 'notes', label: lessonViewText.steps.notes });
   const [active, setActive] = useState<Step['id'] | undefined>(undefined);
   const current = steps.find((s) => s.id === active) ?? steps[0];
@@ -57,6 +59,7 @@ export function LessonView({ content, getFileUrl, lessonNumber }: LessonViewProp
         {!current && <p className="lv-empty">{lessonViewText.empty}</p>}
         {current?.id === 'lecture' && <VideoView key="lecture" videos={lectures} getFileUrl={getFileUrl} />}
         {current?.id === 'situation' && <VideoView key="situation" videos={situations} getFileUrl={getFileUrl} />}
+        {current?.id === 'vocabulary' && <VocabularyView key="vocabulary" words={content.vocabulary} getFileUrl={getFileUrl} />}
         {current?.id === 'notes' && content.notes && <NotesView doc={content.notes.content} getFileUrl={getFileUrl} />}
       </div>
     </div>

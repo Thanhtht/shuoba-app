@@ -50,6 +50,21 @@ supabase functions deploy --yes
 
 Check after deploy: Edge Functions > Logs shows JSON lines (`auth-login.succeeded`, ...) and never a password or token.
 
+## 3b. Word audio: Google Text-to-Speech (E02 story 3)
+
+The functions `tts-generate` (audio of vocabulary words) and `tts-voice-check` (listening test) call Google Cloud Text-to-Speech. Set these as Edge Function secrets (Supabase dashboard > Edge Functions > Secrets, or `supabase secrets set`), never in the repository (it is public):
+
+| Secret | Value |
+| --- | --- |
+| `GOOGLE_TTS_API_KEY` | API key restricted to the Cloud Text-to-Speech API. Required. |
+| `TTS_VOICE_NAME` | Optional. A Taiwan Mandarin Standard or WaveNet voice, default `cmn-TW-Standard-A`. Never a Neural2, Studio or Chirp voice (smaller free limit). |
+| `TTS_MONTHLY_CHARACTER_LIMIT` | Optional. Our own hard limit of characters per calendar month for the whole project, default `200000` (AD-33). A bad value falls back to the default, never to "no limit". Raise it here when Thành decides. |
+| `TTS_CONVERT_TO_TRADITIONAL` | Optional. `true` converts text to Traditional before the call (fallback if the voice misreads Simplified text). Learners still see Simplified. |
+
+**Free limit and what happens at the limit:** Google gives 4 million characters a month for Standard and WaveNet voices, then charges 4 USD per million; a Google budget alert only sends an email. Our own counter (`tts_usage` table) refuses a request that would pass the limit above: words stay saved with audio "pending" and the admin website says why. The count restarts each calendar month (UTC). Repeat the secrets on the production project when it is created.
+
+**Voice check (E02-REQ-52):** lesson page > Từ vựng > "Kiểm tra giọng đọc". A person who reads Chinese listens to 30 Simplified sample words and marks each right or wrong; "Sao chép kết quả" copies the result. If the voice misreads, try another voice in the list, then the Traditional conversion box; if both fail, stop and ask Thành.
+
 ## 4. Netlify (retired 2026-12-22, kept for reference; see 4b)
 
 Each app is its own Netlify site (arch spine). Create both under the ShuoBa team, from the GitHub repository.

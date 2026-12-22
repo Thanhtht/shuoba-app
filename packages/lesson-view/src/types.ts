@@ -16,6 +16,21 @@ export interface LessonVideo {
   duration_seconds: number | null;
 }
 
+export type WordAudioStatus = 'pending' | 'ready' | 'failed';
+
+export interface LessonWord {
+  id: string;
+  position: number;
+  hanzi: string;
+  pinyin: string;
+  meaning: string;
+  /** `pending`: audio is still being made; `failed`: it could not be made (the teacher can retry). */
+  audio_status: WordAudioStatus;
+  audio_source: 'generated' | 'recorded' | null;
+  /** Storage path in the private `lesson-audio` bucket; the view turns it into a 3-hour link (BR-07). */
+  audio_path: string | null;
+}
+
 export interface LessonContent {
   lesson: {
     id: string;
@@ -27,6 +42,6 @@ export interface LessonContent {
   };
   notes: { content: NotesDoc; version: number } | null;
   videos: LessonVideo[];
-  vocabulary: unknown[];
+  vocabulary: LessonWord[];
   questions: unknown[];
 }
