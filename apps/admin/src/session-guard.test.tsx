@@ -26,7 +26,7 @@ describe('ended session (E01-REQ-45)', () => {
     renderApp(api, '/');
     await screen.findByRole('heading', { name: 'Lớp' });
     await act(async () => {
-      await vitest.advanceTimersByTimeAsync(31_000);
+      await vitest.advanceTimersByTimeAsync(6_000);
     });
     expect(await screen.findByText('Phiên đăng nhập đã hết hạn.')).toBeInTheDocument();
   });
