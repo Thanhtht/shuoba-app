@@ -112,6 +112,7 @@ erDiagram
 | `vocabulary_items` | `lesson_id`, `position int`, `hanzi text`, `pinyin text`, `meanings jsonb` (`{"vi": "…"}`), `audio_status` (`pending`, `ready`, `failed`), `audio_source null` (`generated`, `recorded`), `audio_path null` | `can_read_lesson()` |
 | `questions` | `lesson_id`, `position int`, `text`, `answers jsonb` (2–4 of `{ id, text }`) | `can_read_lesson()` |
 | `question_answer_keys` | `question_id` primary key, `correct_answer_id` | Admin roles only (BR-09) |
+| `tts_usage` | `month date` primary key, `characters int` | Service role only |
 | `files_to_delete` | `bucket`, `path`, `queued_at`, `attempts int` | Service role only |
 
 **Words belong to one lesson.** Each lesson stores its own words; there is no shared dictionary (Thành, 2026-12-22). The same word in two lessons is two rows, each with its own meaning and audio file.
@@ -145,7 +146,6 @@ Every new file gets a new name. A replaced file therefore never shows an old cop
 Each story replaces `get_lesson_content()`, the empty-lesson check and the draft delete with a version that includes its new table.
 
 ## Component and state flows
-<!-- open -->
 **Lesson status**
 
 ```mermaid
@@ -221,12 +221,85 @@ sequenceDiagram
 
 ## AI and probabilistic boundaries
 <!-- open -->
+The only model-based part is Google Text-to-Speech, called by `tts-generate`. This epic has no language model.
+
+- **Configuration, not code:** `GOOGLE_TTS_API_KEY` and `TTS_VOICE_NAME` are Edge Function secrets or settings (AD-3, AD-8). The key is restricted to the Text-to-Speech API. The voice is a Standard or WaveNet Mandarin (Taiwan) voice, never a voice type with a smaller free limit.
+- **Voice check before the word list is built (E02-REQ-52):** at the start of story 3, a script makes audio for about 30 Simplified words. The list holds characters with several readings (了, 长, 行, 还, 得, 乐, 重, 觉) and characters that stand for two Traditional ones (发, 后, 干, 面). A teacher listens and marks each word right or wrong.
+- **First fallback:** IF the voice misreads Simplified characters, THEN `tts-generate` converts the text to Traditional before it calls Google. Learners still see Simplified characters. The check then runs again.
+- **Second fallback:** a teacher recording replaces a single wrong word (E02-REQ-51). IF the second check still fails, THEN the builder stops and asks Thành.
+- **Spend limit:** [ASSUMPTION: `tts-generate` counts the characters it sends each calendar month, for the whole project, in a `tts_usage` table. IF a call would pass 200,000 characters, THEN the function refuses with `TTS_LIMIT_REACHED` and the words stay `pending`.] The limit is a setting. It is 5% of Google's free 4 million characters.
 
 ## Invariants and decisions
 <!-- open -->
+Local decisions continue above the highest id in use (AD-25, E01 design).
+
+### AD-26 — One shared lesson view
+- **Binds:** E02, E03, E04
+- **Prevents:** a preview that differs from the learner app; admin code inside the learner app (INV-3).
+- **Rule:** `packages/lesson-view` holds the only lesson screen. Both apps import the package. The package imports no app code and makes no database call.
+
+### AD-27 — One rule decides who reads a lesson
+- **Binds:** E02, E03, E04
+- **Prevents:** a draft, hidden or locked lesson that leaks through one table, file or link.
+- **Rule:** Every policy on lesson content and lesson files calls `can_read_lesson()`. Later epics change the rule inside this function only.
+
+### AD-28 — Rules that protect content run in SQL functions
+- **Binds:** E02
+- **Prevents:** a published empty lesson, a lost lesson or a half-saved order after a browser error.
+- **Rule:** Publishing, hiding, deleting, ordering and replacing files happen only through the SQL functions of the seam contracts. No app role has a delete grant on content tables.
+
+### AD-29 — Correct answers never travel with a lesson
+- **Binds:** E02, E03, E04
+- **Prevents:** answers visible to learners (BR-09).
+- **Rule:** `get_lesson_content()` never returns a correct answer, for any role. Only the question editor reads `question_answer_keys`, under an admin policy.
+
+### AD-30 — Quiz attempts keep their own copy
+- **Binds:** E04
+- **Prevents:** past scores that change after a teacher edits a question.
+- **Rule:** A quiz attempt stores the question texts, answers and correct answers of that moment. No learning record has a foreign key to `questions`, `videos` or `vocabulary_items`.
+
+### AD-31 — Stored files are never overwritten
+- **Binds:** E02, E03
+- **Prevents:** old copies from a cache; a broken lesson during a replacement.
+- **Rule:** Every upload gets a new file name. The database row switches to the new file after the file is stored. Old files are deleted only through `files_to_delete` and `content-cleanup`.
+
+### AD-32 — Notes are a structured document
+- **Binds:** E02, E03
+- **Prevents:** unsafe pasted code; layouts that break on phones.
+- **Rule:** Notes are stored as the editor JSON with six allowed node types. No app stores or renders notes as HTML text.
+
+### AD-33 — Audio cost has a hard limit in our own code
+- **Binds:** E02
+- **Prevents:** a surprise Google bill; a Google budget alert only sends an email.
+- **Rule:** `tts-generate` refuses to pass the monthly character limit in its settings.
+
+### AD-34 — Real course content goes into production only
+- **Binds:** E02, E03
+- **Prevents:** a full free plan and a manual move of files.
+- **Rule:** The development project holds sample content only. The Pro project is created when E02 is finished and before teachers enter real lessons (Thành, 2026-12-22).
+- **Why:** the free plan holds 1 GB, about 20 videos of 50 MB, with 5 GB traffic a month; Pro costs 25 USD a month and holds 100 GB.
+
+**Check against OKRs and invariants:** course access (BR-06) holds through AD-27; private video (BR-07) through private buckets and AD-27; type and size (BR-08) through bucket limits; hidden answers (BR-09) through AD-29; learning data (BR-13) through AD-28 and AD-30; inserted lessons (BR-14a) stay for the learning epic inside AD-27. No conflict with a spine decision.
 
 ## Stack
 <!-- open -->
+The arch spine [Stack](../../../arch-spine-shuoba-v1/arch-spine-shuoba-v1.md#stack) applies unchanged. Added packages, all free and open source, checked on npm on 2026-12-22; builders pin the latest patch.
+
+| Name | Version | License | Use |
+|---|---|---|---|
+| TipTap (`@tiptap/react`, `starter-kit`, `extension-image`) | 3.35 | MIT | Notes editor, admin website only |
+| tus-js-client | 4.3 | MIT | Resumable video upload |
+| mp4box | 2.6 | BSD-3-Clause | Reads the video codec in the browser |
+| opencc-js | 1.4 | MIT and Apache-2.0 | Finds Traditional-only characters; fallback conversion for the voice |
+
+The admin website loads these packages only on the lesson page. Images are shrunk with the browser's own canvas, to at most 1,280 pixels wide.
+
+**Metered services** (checked 2026-12-22)
+
+| Service | Free limit | When the limit is reached |
+|---|---|---|
+| [Supabase free plan](https://supabase.com/pricing) | 1 GB files, 5 GB traffic a month, 50 MB per file, 500,000 function calls a month | Not stated on the pricing page; assume uploads and reads can be refused until the next month or an upgrade |
+| [Google Text-to-Speech](https://cloud.google.com/text-to-speech/pricing), Standard and WaveNet voices | 4 million characters a month | Google charges 4 USD per 1 million characters; AD-33 stops far earlier |
 
 ## Spine impact and deferred
 <!-- open -->
