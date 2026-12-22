@@ -162,3 +162,4 @@ Settled with Thành section by section on 2026-12-22, from the [PRD](../../prd-s
 - Decision: 2026-12-22 — Four stories in one lane, in table order, because all of them edit the same lesson page; story 4 closes the epic (Thành).
 - Decision: 2026-12-22 — An `arch-epic` with Winston in a separate thread comes before the build (Thành). The stories stay blocked by their `Unknown:` line until it is final.
 - Note: 2026-12-22 — Thành reported that the E01 admin screens differ from the approved mockups. The shared admin shell (sidebar, table, status pills, search strip) must match the mockups before story 1 builds on it.
+- Decision: 2026-12-22 — No separate screen design step for A01–A03. The new screens follow the approved design system (DESIGN.md, EXPERIENCE.md, admin mockups), and the builder compares screenshots with it before the pull request (Thành).
