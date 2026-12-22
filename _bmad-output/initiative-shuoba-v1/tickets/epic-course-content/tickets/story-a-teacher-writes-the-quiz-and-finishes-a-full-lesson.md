@@ -8,6 +8,7 @@ okrs: [OKR-1]
 invariants: [BR-09]
 context:
   - _bmad-output/initiative-shuoba-v1/tickets/epic-course-content/epic-course-content.md
+  - _bmad-output/initiative-shuoba-v1/tickets/epic-course-content/arch-epic-course-content/arch-epic-course-content.md
   - _bmad-output/initiative-shuoba-v1/arch-spine-shuoba-v1/arch-spine-shuoba-v1.md
   - _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/DESIGN.md
   - _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/EXPERIENCE.md
@@ -62,12 +63,12 @@ Verify: Thành builds one full lesson with two videos, a word list, five questio
 
 - parent — _bmad-output/initiative-shuoba-v1/tickets/epic-course-content/epic-course-content.md, section Requirements
 - architecture — _bmad-output/initiative-shuoba-v1/arch-spine-shuoba-v1/arch-spine-shuoba-v1.md (AD-9)
+- technical design — _bmad-output/initiative-shuoba-v1/tickets/epic-course-content/arch-epic-course-content/arch-epic-course-content.md (AD-29, AD-30)
 - design — _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/EXPERIENCE.md#information-architecture, #component-patterns, #state-patterns, #key-flows (Cô Hà prepares a course)
 - design — _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/DESIGN.md
 - design — _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/mockups/Admin-form.png, S1-quizq.png
 
 ## Notes
 
-- Unknown: the arch-epic for this epic (tables, storage rules, shared lesson view, Edge Function payloads) must be final before this story starts.
 - Decision: 2026-12-22 — Questions are text only in v1: no images or audio.
 - This story waits for stories 2 and 3 because its final check needs a complete lesson.

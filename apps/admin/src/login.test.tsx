@@ -79,7 +79,8 @@ describe('admin session rules (E01-REQ-22, E01-REQ-07)', () => {
     const api = makeApi();
     renderApp(api, '/');
     await screen.findByRole('heading', { level: 1 });
-    expect(api.recordActivity).toHaveBeenCalled();
+    // The effect that records activity can run just after the heading appears.
+    await waitFor(() => expect(api.recordActivity).toHaveBeenCalled());
   });
 
   it('E01-REQ-07: shows the minutes left while the login name is paused', async () => {

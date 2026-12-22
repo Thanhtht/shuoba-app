@@ -10,6 +10,7 @@ sources:
   - _bmad-output/initiative-shuoba-v1/prd-shuoba-v1/prd-shuoba-v1.md
 companions:
   - _bmad-output/initiative-shuoba-v1/arch-spine-shuoba-v1/arch-spine-shuoba-v1.md
+  - _bmad-output/initiative-shuoba-v1/tickets/epic-course-content/arch-epic-course-content/arch-epic-course-content.md
   - _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/DESIGN.md
   - _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/EXPERIENCE.md
 after: [epic-sign-in-accounts-cohorts]
@@ -67,6 +68,7 @@ Settled with Thành section by section on 2026-12-22, from the [PRD](../../prd-s
 - **E02-REQ-19 — Paste from Word:** WHEN a teacher pastes formatted text, the notes editor shall keep the supported formats and drop all others.
 - **E02-REQ-20 — Notes images:** WHEN a teacher adds a JPG or PNG image, the admin website shall shrink it for phone screens before storing it.
 - **E02-REQ-21 — Wrong image:** IF an image is not JPG or PNG, THEN the admin website shall refuse it and say why.
+- **E02-REQ-63 — Notes changed by another teacher:** IF another teacher saved the notes after this teacher opened them, THEN the admin website shall offer to view the newer notes or overwrite them.
 
 **Preview**
 - **E02-REQ-22 — Preview as learner:** WHEN a teacher taps "Xem như học viên", the admin website shall show the lesson in a phone frame as learners will see it.
@@ -87,6 +89,7 @@ Settled with Thành section by section on 2026-12-22, from the [PRD](../../prd-s
 - **E02-REQ-35 — Delete video:** WHEN a teacher confirms deleting a video, the system shall delete its record and file for good.
 - **E02-REQ-36 — Private video:** The system shall store every video privately and open it only through a signed link that expires after 3 hours (BR-07).
 - **E02-REQ-37 — Publish waits for upload:** WHILE a lesson has a video upload in progress, the system shall refuse to publish that lesson.
+- **E02-REQ-64 — Continue after closing:** WHILE an interrupted upload is less than 24 hours old, the lesson page shall offer "Tải tiếp" and "Huỷ".
 
 **Vocabulary**
 - **E02-REQ-38 — Paste words:** WHEN a teacher pastes lines of `Hán tự | pinyin | nghĩa` or cells copied from Excel, the admin website shall split them into words.
@@ -106,6 +109,7 @@ Settled with Thành section by section on 2026-12-22, from the [PRD](../../prd-s
 - **E02-REQ-50 — Listen:** WHEN a teacher taps a word's audio button, the admin website shall play its audio file.
 - **E02-REQ-51 — Own recording:** WHEN a teacher uploads a recording for a word, the system shall use it instead of the generated audio.
 - **E02-REQ-52 — Voice check:** WHEN the voice is first set up, a teacher shall confirm it reads a sample list of Simplified words correctly.
+- **E02-REQ-65 — Monthly audio limit:** IF a request would pass the configured monthly character limit, THEN the system shall keep the words, leave their audio pending and say why.
 
 **Questions**
 - **E02-REQ-53 — Write question:** WHEN a teacher saves a question with text, 2–4 answers and one correct answer, the system shall add it to the lesson.
@@ -125,9 +129,9 @@ Settled with Thành section by section on 2026-12-22, from the [PRD](../../prd-s
 
 | Story | Chunky Vertical Slice | Requirements Covered | Binding Invariants | OKRs Moved |
 | --- | --- | --- | --- | --- |
-| **1** | A teacher writes a course with lessons and notes and previews it | E02-REQ-01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 60, 61 | BR-06, BR-13, BR-14a | OKR-1 |
-| **2** | A teacher uploads lesson videos that play on every phone | E02-REQ-25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37 | BR-07, BR-08 | OKR-1 |
-| **3** | A teacher adds vocabulary that reads itself aloud | E02-REQ-38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52 | BR-13 | OKR-1 |
+| **1** | A teacher writes a course with lessons and notes and previews it | E02-REQ-01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 60, 61, 63 | BR-06, BR-13, BR-14a | OKR-1 |
+| **2** | A teacher uploads lesson videos that play on every phone | E02-REQ-25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 64 | BR-07, BR-08 | OKR-1 |
+| **3** | A teacher adds vocabulary that reads itself aloud | E02-REQ-38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 65 | BR-13 | OKR-1 |
 | **4** | A teacher writes the quiz and finishes a full lesson | E02-REQ-53, 54, 55, 56, 57, 58, 59, 62 | BR-09 | OKR-1 |
 
 ## Done when
@@ -160,6 +164,8 @@ Settled with Thành section by section on 2026-12-22, from the [PRD](../../prd-s
 - Decision: 2026-12-22 — Chinese text is Simplified (Dũng, reported by Thành); audio uses Google's Mandarin (Taiwan) voice (Thành).
 - Decision: 2026-12-22 — Lesson notes: bold, small headings, lists, images (Thành; closes PRD OQ-5).
 - Decision: 2026-12-22 — Four stories in one lane, in table order, because all of them edit the same lesson page; story 4 closes the epic (Thành).
-- Decision: 2026-12-22 — An `arch-epic` with Winston in a separate thread comes before the build (Thành). The stories stay blocked by their `Unknown:` line until it is final.
+- Decision: 2026-12-22 — An `arch-epic` with Winston in a separate thread comes before the build (Thành). Final since 2026-12-22: [E02 technical design](arch-epic-course-content/arch-epic-course-content.md); the stories are no longer blocked.
 - Note: 2026-12-22 — Thành reported that the E01 admin screens differ from the approved mockups. The shared admin shell (sidebar, table, status pills, search strip) must match the mockups before story 1 builds on it.
 - Decision: 2026-12-22 — No separate screen design step for A01–A03. The new screens follow the approved design system (DESIGN.md, EXPERIENCE.md, admin mockups), and the builder compares screenshots with it before the pull request (Thành).
+- Decision: 2026-12-22 — Teachers test with sample videos on the free Supabase plan; the Pro project opens when the four stories are done, before real lessons are entered (Thành).
+- Decision: 2026-12-22 — Audio creation stops at 200,000 characters a month by our own limit, so a fault cannot create a Google bill (Thành).

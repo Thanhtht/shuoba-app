@@ -3,11 +3,12 @@ id: 2
 type: story
 title: "A teacher uploads lesson videos that play on every phone"
 parent: epic-course-content
-covers: [E02-REQ-25, E02-REQ-26, E02-REQ-27, E02-REQ-28, E02-REQ-29, E02-REQ-30, E02-REQ-31, E02-REQ-32, E02-REQ-33, E02-REQ-34, E02-REQ-35, E02-REQ-36, E02-REQ-37]
+covers: [E02-REQ-25, E02-REQ-26, E02-REQ-27, E02-REQ-28, E02-REQ-29, E02-REQ-30, E02-REQ-31, E02-REQ-32, E02-REQ-33, E02-REQ-34, E02-REQ-35, E02-REQ-36, E02-REQ-37, E02-REQ-64]
 okrs: [OKR-1]
 invariants: [BR-07, BR-08]
 context:
   - _bmad-output/initiative-shuoba-v1/tickets/epic-course-content/epic-course-content.md
+  - _bmad-output/initiative-shuoba-v1/tickets/epic-course-content/arch-epic-course-content/arch-epic-course-content.md
   - _bmad-output/initiative-shuoba-v1/arch-spine-shuoba-v1/arch-spine-shuoba-v1.md
   - _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/DESIGN.md
   - _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/EXPERIENCE.md
@@ -41,6 +42,7 @@ A teacher uploads, previews, replaces and deletes lecture and situation videos, 
 - **E02-REQ-35 — Delete video:** WHEN a teacher confirms deleting a video, the system shall delete its record and file for good.
 - **E02-REQ-36 — Private video:** The system shall store every video privately and open it only through a signed link that expires after 3 hours (BR-07).
 - **E02-REQ-37 — Publish waits for upload:** WHILE a lesson has a video upload in progress, the system shall refuse to publish that lesson.
+- **E02-REQ-64 — Continue after closing:** WHILE an interrupted upload is less than 24 hours old, the lesson page shall offer "Tải tiếp" and "Huỷ".
 
 ## Invariants & Boundaries
 
@@ -59,6 +61,7 @@ A teacher uploads, previews, replaces and deletes lecture and situation videos, 
 | E02-REQ-35 | Delete one of two videos | Record and stored file are gone | Database test |
 | E02-REQ-36 | Open the file address without a link; open a link after 3 hours | Both refused | Database or API test |
 | E02-REQ-37 | Publish during an upload | Refused with the reason | Negative test |
+| E02-REQ-64 | Close the tab at 50%, reopen the lesson, pick the same file | Upload continues from the saved part; "Huỷ" removes it | Automated test and manual check |
 
 Verify: Thành uploads a real lesson video, switches the wifi off and on during the upload, plays the video in the phone frame, and sees a video straight from an iPhone refused with a clear explanation.
 
@@ -66,13 +69,13 @@ Verify: Thành uploads a real lesson video, switches the wifi off and on during 
 
 - parent — _bmad-output/initiative-shuoba-v1/tickets/epic-course-content/epic-course-content.md, section Requirements
 - architecture — _bmad-output/initiative-shuoba-v1/arch-spine-shuoba-v1/arch-spine-shuoba-v1.md (AD-2, AD-7)
+- technical design — _bmad-output/initiative-shuoba-v1/tickets/epic-course-content/arch-epic-course-content/arch-epic-course-content.md (AD-27, AD-28, AD-31, AD-34)
 - design — _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/EXPERIENCE.md#information-architecture, #component-patterns, #state-patterns, #key-flows (Cô Hà prepares a course)
 - design — _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/DESIGN.md
 - design — _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/mockups/Admin-form.png, S1-video.png
 
 ## Notes
 
-- Unknown: the arch-epic for this epic (tables, storage rules, shared lesson view, Edge Function payloads) must be final before this story starts.
 - Decision: 2026-12-22 — The limit is 50 MB on the free plan and 200 MB on Pro. At the chosen compression that is roughly 6 and 24 minutes (estimate).
 - Decision: 2026-12-22 — Deleting a video is final. Teachers keep the originals in Google Drive (arch spine, Extra backups).
 - High-risk extra check: play one uploaded file on a real low-cost Android phone and an iPhone.
