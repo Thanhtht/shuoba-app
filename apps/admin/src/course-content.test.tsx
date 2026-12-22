@@ -197,6 +197,9 @@ function lessonPageApi(overrides = {}) {
 }
 
 async function editorOf(): Promise<Editor> {
+  // The lesson page opens on the Video tab; the notes editor lives on the Ghi chú tab.
+  const tab = await screen.findByRole('tab', { name: 'Ghi chú' });
+  if (tab.getAttribute('aria-selected') !== 'true') await userEvent.setup().click(tab);
   const dom = await waitFor(() => {
     const el = document.querySelector('.ProseMirror') as (HTMLElement & { editor?: Editor }) | null;
     if (!el?.editor) throw new Error('editor not ready');

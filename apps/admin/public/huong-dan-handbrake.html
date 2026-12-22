@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="vi">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Hướng dẫn nén video bằng HandBrake - ShuoBa</title>
+    <style>
+      body { margin: 0; background: #f4f5f7; color: #192a3e; font: 16px/26px 'Be Vietnam Pro', ui-sans-serif, system-ui, sans-serif; }
+      main { max-width: 760px; margin: 0 auto; padding: 40px 24px 64px; }
+      h1 { margin: 0 0 8px; font-size: 30px; line-height: 40px; }
+      h2 { margin: 32px 0 8px; font-size: 20px; line-height: 28px; }
+      .lead { color: #5a6678; margin: 0 0 24px; }
+      .card { background: #fff; border-radius: 8px; padding: 24px; box-shadow: 0 1px 4px rgba(25, 42, 62, 0.08); border-top: 4px solid #c8161d; }
+      ol { padding-left: 24px; }
+      li { margin-bottom: 12px; }
+      a.button { display: inline-block; margin: 4px 0; padding: 10px 20px; border-radius: 4px; background: #c8161d; color: #fff; font-weight: 500; text-decoration: none; }
+      table { width: 100%; border-collapse: collapse; margin-top: 8px; }
+      th, td { padding: 8px 12px; text-align: left; border-top: 1px solid #e6e9ee; }
+      th { font-weight: 500; color: #5a6678; width: 40%; }
+      .note { background: #fff4c7; border-radius: 8px; padding: 12px 16px; }
+      a { color: #c8161d; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Hướng dẫn nén video bằng HandBrake</h1>
+      <p class="lead">Điện thoại phổ thông chỉ phát mượt video MP4 nén kiểu H.264 và không quá nặng. HandBrake là phần mềm miễn phí giúp bạn đổi video sang đúng dạng đó chỉ với vài cú bấm.</p>
+
+      <div class="card">
+        <h2 style="margin-top: 0">Làm một lần, dùng mãi</h2>
+        <ol>
+          <li>Tải HandBrake miễn phí tại <a href="https://handbrake.fr" target="_blank" rel="noreferrer">handbrake.fr</a> và cài vào máy tính.</li>
+          <li>
+            Tải tệp cài đặt sẵn của ShuoBa:<br />
+            <a class="button" href="/ShuoBa-video.json" download>Tải cài đặt ShuoBa-video.json</a>
+          </li>
+          <li>Mở HandBrake. Vào menu <strong>Presets</strong> (Cài đặt sẵn) &rarr; <strong>Import Preset</strong> (Nhập) và chọn tệp vừa tải. Trong danh sách bên phải sẽ có mục <strong>ShuoBa - video bài học</strong>.</li>
+        </ol>
+
+        <h2>Mỗi lần có video mới</h2>
+        <ol>
+          <li>Kéo video vào cửa sổ HandBrake (hoặc bấm <strong>Open Source</strong>).</li>
+          <li>Chọn cài đặt <strong>ShuoBa - video bài học</strong> ở danh sách bên phải.</li>
+          <li>Ở ô <strong>Save As</strong>, chọn nơi lưu và đặt tên tệp, đuôi phải là <strong>.mp4</strong>.</li>
+          <li>Bấm <strong>Start Encode</strong> và chờ thanh tiến độ chạy xong.</li>
+          <li>Quay lại trang bài học trong ShuoBa, bấm <strong>Thêm video</strong> và chọn tệp vừa lưu.</li>
+        </ol>
+      </div>
+
+      <h2>Nếu không nhập được tệp cài đặt</h2>
+      <p>Bạn có thể tự chọn các mục sau trong HandBrake, kết quả như nhau:</p>
+      <div class="card">
+        <table>
+          <tr><th>Mục (tab Summary)</th><td>Format: <strong>MP4</strong>, tick <strong>Web Optimized</strong></td></tr>
+          <tr><th>Tab Dimensions</th><td>Tối đa 1280 &times; 720, không phóng to</td></tr>
+          <tr><th>Tab Video</th><td>Video Encoder: <strong>H.264 (x264)</strong>; Framerate: Same as source; Constant Quality <strong>RF 28</strong>; Profile: Main</td></tr>
+          <tr><th>Tab Audio</th><td>Codec: <strong>AAC</strong>; Mixdown: Stereo; Bitrate: 96</td></tr>
+        </table>
+      </div>
+
+      <h2>Video vẫn quá nặng?</h2>
+      <ul>
+        <li>Giới hạn hiện tại là <strong>50 MB mỗi video</strong>, khoảng 6 phút với cài đặt trên. Hãy cắt bài dài thành nhiều phần (ví dụ "Phần 1", "Phần 2"): học viên xem từng phần dễ hơn.</li>
+        <li>Tăng số <strong>RF</strong> từ 28 lên 30 để tệp nhẹ hơn (hình hơi kém đi một chút).</li>
+      </ul>
+
+      <h2>Quay video bằng iPhone</h2>
+      <p class="note">Vào <strong>Cài đặt &rarr; Camera &rarr; Định dạng</strong> và chọn <strong>Tương thích nhất</strong> để iPhone quay bằng H.264. Video quay ở chế độ "Hiệu suất cao" (HEVC) sẽ bị từ chối khi tải lên, vì nhiều điện thoại phổ thông không phát được.</p>
+
+      <h2>Giữ bản gốc</h2>
+      <p>Khi bạn xoá video trong ShuoBa, tệp bị xoá hẳn. Hãy giữ bản gốc trong Google Drive.</p>
+    </main>
+  </body>
+</html>
