@@ -26,7 +26,7 @@
 ## Design system (binding)
 - Every screen, designed or coded, follows the approved design system: `DESIGN.md`, `EXPERIENCE.md` and the mockups in `_bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/`. It is based on the templates Thành chose. Thành should not have to check for visual drift.
 - A screen without its own mockup uses the same shell, components and tokens as the approved mockups. Reuse the shared components; do not invent a new style.
-- Before showing Thành a pull request that changes the interface, take a screenshot of each changed page and compare it with its mockup (or the closest one). Fix the differences. List in the pull request any difference that stays, with the reason.
+- Before showing Thành a pull request that changes the interface, take a screenshot of each changed page and compare it with its mockup (or the closest one) yourself. Fix the differences. Show Thành only the final design (no side-by-side comparison pictures, Thành 2026-12-22). If a difference stays on purpose, write one line about it in the pull request.
 - If the design system does not cover something, or a requirement conflicts with it, ask Thành before building.
 
 ## Hosting and free-plan limits
