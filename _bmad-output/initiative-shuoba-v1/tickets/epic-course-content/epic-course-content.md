@@ -13,7 +13,7 @@ companions:
   - _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/DESIGN.md
   - _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/EXPERIENCE.md
 after: [epic-sign-in-accounts-cohorts]
-refined: false
+refined: true
 risk: medium
 ---
 
@@ -159,3 +159,6 @@ Settled with Thành section by section on 2026-12-22, from the [PRD](../../prd-s
 - Decision: 2026-12-22 — For epic-learning-in-the-app and epic-quizzes-progress-monitoring: hidden and draft lessons are not counted in progress and do not block the next lesson; hiding or reordering never loses completions; editing or deleting questions never changes past scores or passes (Thành).
 - Decision: 2026-12-22 — Chinese text is Simplified (Dũng, reported by Thành); audio uses Google's Mandarin (Taiwan) voice (Thành).
 - Decision: 2026-12-22 — Lesson notes: bold, small headings, lists, images (Thành; closes PRD OQ-5).
+- Decision: 2026-12-22 — Four stories in one lane, in table order, because all of them edit the same lesson page; story 4 closes the epic (Thành).
+- Decision: 2026-12-22 — An `arch-epic` with Winston in a separate thread comes before the build (Thành). The stories stay blocked by their `Unknown:` line until it is final.
+- Note: 2026-12-22 — Thành reported that the E01 admin screens differ from the approved mockups. The shared admin shell (sidebar, table, status pills, search strip) must match the mockups before story 1 builds on it.
