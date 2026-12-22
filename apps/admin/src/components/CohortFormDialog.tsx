@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useApi } from '../auth/AuthProvider.tsx';
 import { vi } from '../i18n/vi.ts';
 import { errorText } from '../lib/errorText.ts';
-import { Field, inputClass, Modal, primaryButtonClass, secondaryButtonClass } from './Modal.tsx';
+import { Field, inputClass, Modal, selectClass, primaryButtonClass, secondaryButtonClass } from './Modal.tsx';
 
 interface Errors {
   name?: string;
@@ -76,7 +76,7 @@ export function CohortFormDialog({ onClose, onCreated }: { onClose: () => void; 
           <Field id="cohort-course" label={vi.cohortForm.course} error={errors.course}>
             <select
               id="cohort-course"
-              className={inputClass}
+              className={selectClass}
               value={courseId}
               aria-invalid={errors.course ? true : undefined}
               onChange={(e) => setCourseId(e.target.value)}

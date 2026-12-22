@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, useParams } from 'react-router';
 import { useApi } from '../auth/AuthProvider.tsx';
 import { ConfirmDialog } from '../components/ConfirmDialog.tsx';
-import { inputClass, secondaryButtonClass } from '../components/Modal.tsx';
+import { inputClass, secondaryButtonClass, selectClass } from '../components/Modal.tsx';
 import { OneTimePasswordDialog } from '../components/OneTimePasswordDialog.tsx';
 import { PageHeader, StatusPill, TableCard } from '../components/page.tsx';
 import { fill, formatDate, formatPhone, vi } from '../i18n/vi.ts';
@@ -189,7 +189,7 @@ export function LearnerDetailPage() {
                 id="enroll-cohort"
                 value={pickedCohort}
                 onChange={(e) => setPickedCohort(e.target.value)}
-                className={`${inputClass} min-w-[260px]`}
+                className={`${selectClass} min-w-[260px]`}
               >
                 <option value="">{vi.learnerDetail.pickCohort}</option>
                 {availableCohorts.map(({ cohort, course_name }) => (

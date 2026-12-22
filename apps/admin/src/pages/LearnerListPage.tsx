@@ -114,7 +114,7 @@ export function LearnerListPage() {
                     </Link>
                     <div className="text-xs text-admin-ink-secondary">{learner.username}</div>
                   </td>
-                  <td className="px-5 py-3">{formatPhone(learner.phone)}</td>
+                  <td className="whitespace-nowrap px-5 py-3">{formatPhone(learner.phone)}</td>
                   <td className="px-5 py-3">{own.length ? own.map((c) => c.name).join(', ') : vi.learners.noCohort}</td>
                   <td className="px-5 py-3">
                     <StatusPill tone={learner.status === 'active' ? 'ok' : learner.status === 'locked' ? 'warn' : 'muted'}>

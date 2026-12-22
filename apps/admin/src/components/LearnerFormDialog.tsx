@@ -5,7 +5,7 @@ import { useApi } from '../auth/AuthProvider.tsx';
 import { fill, formatDate, errorMessages, vi } from '../i18n/vi.ts';
 import { ApiError, type CreatedAccount } from '../lib/api.ts';
 import { errorText } from '../lib/errorText.ts';
-import { Field, inputClass, Modal, primaryButtonClass, secondaryButtonClass } from './Modal.tsx';
+import { Field, inputClass, Modal, selectClass, primaryButtonClass, secondaryButtonClass } from './Modal.tsx';
 
 type FieldName = 'fullName' | 'phone' | 'username' | 'cohort';
 type Errors = Partial<Record<FieldName, string>>;
@@ -142,7 +142,7 @@ export function LearnerFormDialog({
             <input {...field('username')} onChange={(e) => set('username', e.target.value)} autoComplete="off" />
           </Field>
           <Field id={FIELD_IDS.cohort} label={vi.learnerForm.cohort} error={errors.cohort}>
-            <select {...field('cohort')} onChange={(e) => set('cohort', e.target.value)}>
+            <select {...field('cohort')} className={selectClass} onChange={(e) => set('cohort', e.target.value)}>
               <option value="">{vi.learnerForm.cohortPlaceholder}</option>
               {activeCohorts.map(({ cohort, course_name }) => (
                 <option key={cohort.id} value={cohort.id}>
