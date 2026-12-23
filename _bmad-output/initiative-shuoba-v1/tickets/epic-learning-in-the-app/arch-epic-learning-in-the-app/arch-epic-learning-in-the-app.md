@@ -27,7 +27,6 @@ sources:
 - [Open questions](#open-questions) — phone checks
 
 ## Context and inherited spine
-<!-- open -->
 Readers: builders and coding agents who build the three stories of the [Learning in the app epic](../epic-learning-in-the-app.md), and later the quiz epic. This document fixes what more than one story, or the quiz epic, depends on.
 
 **Owns:** learning content (CAP-4, CAP-5) and the no-quiz part of completion and progress (CAP-6, CAP-7). **Driving requirements:** E03-REQ-01..E03-REQ-60 in the [epic Requirements](../epic-learning-in-the-app.md#requirements).
@@ -41,7 +40,6 @@ Readers: builders and coding agents who build the three stories of the [Learning
 From the [E02 design](../../epic-course-content/arch-epic-course-content/arch-epic-course-content.md#invariants-and-decisions): one shared lesson view (AD-26), one rule decides who reads a lesson (AD-27), files are never overwritten (AD-31).
 
 ## Codebase grounding
-<!-- open -->
 Inspected in the repo on 2026-12-24 (`main` at PR #50).
 
 | Existing part | What E03 builds on or changes |
@@ -113,7 +111,6 @@ All functions raise `SESSION_ENDED` or `ACCOUNT_LOCKED` first, as the existing o
 "Account id only" in the requirements means that the account id is the only data about the person (AD-12). Content ids are allowed; the funnel by lesson needs them.
 
 ## Data schema and migrations
-<!-- open -->
 ```mermaid
 erDiagram
   accounts ||--o{ lesson_completions : earns
@@ -138,7 +135,7 @@ erDiagram
 | Inserts a lesson between 1 and 2 | The new lesson is open; nothing closes |
 | Inserts a lesson right after 3 | The new lesson is open; the old lesson 4 locks until the new one is done |
 | Hides lesson 3 | Lesson 4 stays open; the completion returns when lesson 3 is shown again |
-| Moves completed lesson 3 to the end | Every lesson before it opens |
+| Moves completed lesson 3 to the end | Every lesson of the course opens; no warning to the teacher (Thành, 2026-12-24) |
 | Adds questions to lesson 2 | Lesson 2 stays completed |
 
 **Migrations** (forward-only)
