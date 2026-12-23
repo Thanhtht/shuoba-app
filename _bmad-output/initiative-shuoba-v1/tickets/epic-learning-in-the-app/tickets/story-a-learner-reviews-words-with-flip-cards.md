@@ -10,6 +10,7 @@ context:
   - _bmad-output/initiative-shuoba-v1/tickets/epic-learning-in-the-app/epic-learning-in-the-app.md
   - _bmad-output/initiative-shuoba-v1/arch-spine-shuoba-v1/arch-spine-shuoba-v1.md
   - _bmad-output/initiative-shuoba-v1/tickets/epic-course-content/arch-epic-course-content/arch-epic-course-content.md
+  - _bmad-output/initiative-shuoba-v1/tickets/epic-learning-in-the-app/arch-epic-learning-in-the-app/arch-epic-learning-in-the-app.md
   - _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/DESIGN.md
   - _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/EXPERIENCE.md
   - _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/mockups/S1-vocab.png
@@ -69,6 +70,7 @@ Verify: A learner reviews a round, marks two words "Chưa nhớ", sees both agai
 
 - parent — _bmad-output/initiative-shuoba-v1/tickets/epic-learning-in-the-app/epic-learning-in-the-app.md, section Requirements
 - architecture — _bmad-output/initiative-shuoba-v1/arch-spine-shuoba-v1/arch-spine-shuoba-v1.md (AD-5, AD-6, AD-7, AD-9, AD-12, AD-13)
+- technical design — _bmad-output/initiative-shuoba-v1/tickets/epic-learning-in-the-app/arch-epic-learning-in-the-app/arch-epic-learning-in-the-app.md (AD-35, AD-40)
 - technical design — _bmad-output/initiative-shuoba-v1/tickets/epic-course-content/arch-epic-course-content/arch-epic-course-content.md (AD-26, AD-27, AD-31)
 - design — _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/EXPERIENCE.md#information-architecture, #component-patterns, #state-patterns, #interaction-rules
 - design — _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/DESIGN.md
@@ -76,7 +78,7 @@ Verify: A learner reviews a round, marks two words "Chưa nhớ", sees both agai
 
 ## Notes
 
-- Unknown: the technical design (`arch-epic`) of this epic is not written yet; it settles how review words are read. Winston, separate thread.
+- Decision: 2026-12-24 — The app loads all words of the open lessons once and builds rounds on the phone; words not yet shown in this visit come first; identical words count once (Thành).
 - Decision: 2026-12-24 — "Đã nhớ" and "Chưa nhớ" buttons; results are not stored; 20 words a round (Thành).
 - Decision: 2026-12-24 — No mockup exists for S12; the builder uses the approved word card and tokens, and Thành sees the screen in the epic review.
 - Note: should-have scope. This story can move later without blocking the others.

@@ -11,6 +11,7 @@ sources:
 companions:
   - _bmad-output/initiative-shuoba-v1/arch-spine-shuoba-v1/arch-spine-shuoba-v1.md
   - _bmad-output/initiative-shuoba-v1/tickets/epic-course-content/arch-epic-course-content/arch-epic-course-content.md
+  - _bmad-output/initiative-shuoba-v1/tickets/epic-learning-in-the-app/arch-epic-learning-in-the-app/arch-epic-learning-in-the-app.md
   - _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/DESIGN.md
   - _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/EXPERIENCE.md
 after: []
@@ -160,5 +161,6 @@ Settled with Thành section by section on 2026-12-23 and 2026-12-24, from the [P
 - Decision: 2026-12-24 — An `arch-epic` with Winston in a separate thread comes before the build, because the quiz epic reuses the unlock rule (Thành).
 - Decision: 2026-12-24 — Thành reviews all three stories once at the end, then one merge.
 - Assumption: Real learners start after epic-quizzes-progress-monitoring; until then only Thành and Dũng test, because a lesson with questions cannot be completed before quizzes exist.
-- Note: moving a completed lesson later in the course opens every lesson before it, by the unlock rule. The technical design confirms this case.
+- Decision: 2026-12-24 — Moving a completed lesson later in the course opens every lesson before it, by the unlock rule; no warning to the teacher (Thành).
+- Decision: 2026-12-24 — The [technical design](arch-epic-learning-in-the-app/arch-epic-learning-in-the-app.md) is written; the three stories can be built.
 - Note: the last study date shown to teachers comes from the database (AD-11); epic-quizzes-progress-monitoring decides what counts as study.

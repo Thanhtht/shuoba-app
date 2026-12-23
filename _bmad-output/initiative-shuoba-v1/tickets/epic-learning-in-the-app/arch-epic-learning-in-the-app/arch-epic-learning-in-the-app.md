@@ -3,7 +3,7 @@ title: "E03 Learning in the app — Epic Technical Design"
 template: arch-epic
 label: "Epic Technical Design"
 version: 1.1.0
-status: draft
+status: final
 created: "2026-12-24"
 updated: "2026-12-24"
 sources:
@@ -46,7 +46,7 @@ Inspected in the repo on 2026-12-24 (`main` at PR #50).
 |---|---|
 | `can_read_lesson()` (`20261222000009_course_content_lessons_notes.sql`) | Every content policy and file policy calls it. The learner branch has no unlock order yet |
 | `get_lesson_content()` (`20261222000012_course_content_questions.sql`) | Used as it is; a locked lesson gets its own error code |
-| `get_my_courses()` (`20261221000008_manage_learners.sql`) | Has no progress and no enrollment date. New result columns need a drop and a new create |
+| `get_my_courses()` (`20261221000008_manage_learners.sql`) | Has no progress and no enrollment date. New result columns need a drop and a new create, with the same grants |
 | `list_course_lessons()` | For admins only. Learners get their own function |
 | `packages/lesson-view` | Shows questions before notes; E03 puts notes first. `VideoPlayer` already has own controls on the browser's `<video>` element, with no player library |
 | `VideoPlayer` full screen | Calls `requestFullscreen()` only, so the button does nothing on an iPhone |
@@ -60,7 +60,6 @@ Inspected in the repo on 2026-12-24 (`main` at PR #50).
 Tests: Vitest for units and components, pgTAP in `supabase/tests/database/`, Playwright end to end.
 
 ## Story seam contracts
-<!-- open -->
 **SQL functions called by the learner app**
 
 | Function | Story | Returns | Error codes |
@@ -146,7 +145,6 @@ erDiagram
 `mark_lesson_done()` locks the lesson row before it checks for questions, as `save_question()` does. The database function deploys before the app, because the new app calls new functions; the old app ignores added columns.
 
 ## Component and state flows
-<!-- open -->
 **Mark a lesson as done**
 
 ```mermaid
@@ -189,12 +187,12 @@ flowchart TD
   R -->|no| W[Player shown straight]
 ```
 
-- **iPhone fact:** Safari gives full screen to video elements only ([WebKit bug 206854](https://bugs.webkit.org/show_bug.cgi?id=310661), checked 2026-12-24). The native video player would hide the username.
+- **iPhone fact:** Safari gives full screen to video elements only ([WebKit bug 310661](https://bugs.webkit.org/show_bug.cgi?id=310661), a duplicate of the open bug 206854, checked 2026-12-24). The native video player would hide the username.
 - **Turned player:** the picture is large even WHILE the iPhone rotation lock is on. The learner only turns the phone in the hand. (Thành, 2026-12-24)
 - **Portrait videos** are never turned.
 - **Closed ways out:** no download, casting or picture-in-picture control; the long-press menu is off. The app cannot block screen recording, screen mirroring or extra buttons that some browsers add.
 
-**Offline start.** The phone stores the app files only, as today. The app stores no course, lesson, word or link for offline use.
+**Offline start.** The phone stores the app files only, as today. The app stores no course, lesson, word or link for offline use (Thành, 2026-12-24).
 
 ```mermaid
 stateDiagram-v2
@@ -214,11 +212,7 @@ WHILE `offline`, the app shows the tab bar, the offline bar and "Thử lại". A
 
 **Kept on the phone:** the last course, step ticks and video positions. Every key contains the account id, so two learners on one phone do not mix.
 
-## AI and probabilistic boundaries
-<!-- settled out: this epic has no model-based part; word audio files already exist -->
-
 ## Invariants and decisions
-<!-- open -->
 Local decisions continue above the highest id in use (AD-34, E02 design).
 
 ### AD-35 — One function computes the unlock order
@@ -254,7 +248,7 @@ Local decisions continue above the highest id in use (AD-34, E02 design).
 
 ### AD-41 — Only app files are kept for offline use
 - **Binds:** E03, E04
-- **Prevents:** content that stays readable after access ends (INV-4) or after a login on another phone (INV-1).
+- **Prevents:** old content that stays readable after access ends (INV-4) or after a login on another phone (INV-1).
 - **Rule:** The service worker stores app files only. No learner data or lesson content enters a persistent cache. A network error never ends the session on the phone.
 
 ### AD-42 — Phone-only study state carries the account id
@@ -262,12 +256,12 @@ Local decisions continue above the highest id in use (AD-34, E02 design).
 - **Prevents:** one learner's positions and ticks that appear for another learner on the same phone.
 - **Rule:** Every phone storage key for study state contains the account id. Only `apps/learner/src/platform/storage.ts` reads or writes these keys.
 
+**Check against OKRs and invariants:** course access and end date (BR-06, INV-4) hold through AD-35 and AD-41; one active device (INV-1) through the session check and AD-41; private video (BR-07) through the 3-hour links; watermark (INV-2) through AD-39; completion and progress (BR-11, BR-12) through AD-35 and AD-36; lesson order (BR-14, BR-14a) through AD-37; learners only (INV-3) through `mark_lesson_done()` and AD-40. The video events give the first finished video (OKR-2), and the study events give weekly study (OKR-3). One conflict with a spine decision exists: the library sentence of AD-7, changed by AD-38.
+
 ## Stack
-<!-- open -->
 The arch spine [Stack](../../../arch-spine-shuoba-v1/arch-spine-shuoba-v1.md#stack) applies unchanged. This epic adds no package and no metered service. Video and audio traffic count toward the Supabase limits already listed in the spine.
 
 ## Spine impact and deferred
-<!-- open -->
 **Spine impact** (applied to the arch spine together with this document):
 - AD-7: the player has no library (AD-38).
 - Contract index: `course_lesson_states()`, `record_lesson_completion()` and the `learner` input of the lesson view.
@@ -277,6 +271,5 @@ The arch spine [Stack](../../../arch-spine-shuoba-v1/arch-spine-shuoba-v1.md#sta
 **Deferred to `bmad-build`:** exact SQL and test files; Vietnamese texts of new messages; layout inside `DESIGN.md`; how the iPhone page mode closes on a back swipe.
 
 ## Open questions
-<!-- open -->
 - **TQ-1 — Turned player on a real iPhone:** does dragging the seek bar work while the player is turned by 90 degrees? No iPhone is available to the builder. Thành checks it in story 2. Fallback: the player is not turned and only shows the rotate hint.
 - **TQ-2 — Browser extras on Android:** which buttons does Samsung Internet add over a video? Thành checks it on the low-cost phone in story 2.

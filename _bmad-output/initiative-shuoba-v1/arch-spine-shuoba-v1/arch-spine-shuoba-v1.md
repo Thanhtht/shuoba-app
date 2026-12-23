@@ -2,7 +2,7 @@
 title: "ShuoBa v1 — Architecture Spine"
 template: arch-spine
 label: "Architecture Spine"
-version: 1.2.0
+version: 1.3.0
 status: final
 created: "2026-12-17"
 updated: "2026-12-24"
@@ -158,7 +158,7 @@ flowchart LR
 - **Binds:** E02, E03
 - **Prevents:** public video links; a full-screen mode that hides the watermark (INV-2).
 - **Rule:** Videos are MP4 (H.264 video, AAC audio) in a private bucket. The learner app requests a signed link valid 10,800 seconds; the storage policy allows it only when `can_access_course` is true. The player plays inline and has its own full-screen mode on its container, with the username overlay inside it. The app never uses the browser's native full-screen video player.
-- **Accepted limits** (Thành, 2026-12-17): on iPhone, full screen fills the page and the learner rotates the phone; picture-in-picture and casting (AirPlay, Chromecast) are turned off because they cannot show the watermark. The player uses a common open-source player library with custom controls; decoding stays native, so playback performance is unchanged.
+- **Accepted limits** (Thành, 2026-12-17): on iPhone, full screen fills the page and the learner rotates the phone; picture-in-picture and casting (AirPlay, Chromecast) are turned off because they cannot show the watermark. The player is our own controls on the browser's video element, without a player library (2026-12-24, AD-38 in the [E03 design](../tickets/epic-learning-in-the-app/arch-epic-learning-in-the-app/arch-epic-learning-in-the-app.md)). On an iPhone held upright, the player turns by 90 degrees in full screen (Thành, 2026-12-24).
 - **Rule (preparing videos):** Teachers compress videos before upload with the free tool HandBrake, using a preset kept in `docs/` (720p, H.264, about 1 Mbps). The admin website rejects files that are not MP4 or are above the size limit, and says why. (Thành, 2026-12-17)
 - **Why:** simple progressive MP4 plays on Android Chrome and iOS Safari without a streaming service. Adaptive streaming (HLS) is deferred.
 
@@ -346,6 +346,7 @@ erDiagram
 | Analytics event list | Planned | E01 starts, E05 completes | `packages/shared/src/analytics/events.ts` |
 | Error codes | Planned | E01 | `packages/shared/src/errors.ts` |
 | Lesson content shape (`get_lesson_content()`) and lesson view | Planned | E02; used by E03, E04 | [E02 design](../tickets/epic-course-content/arch-epic-course-content/arch-epic-course-content.md#story-seam-contracts) |
+| Lesson order, completion record (`course_lesson_states()`, `record_lesson_completion()`) and the `learner` input of the lesson view | Planned | E03; used by E04 | [E03 design](../tickets/epic-learning-in-the-app/arch-epic-learning-in-the-app/arch-epic-learning-in-the-app.md#story-seam-contracts) |
 | Edge Function inputs and outputs | Planned | E01 (auth, accounts), E02 (TTS) | each epic's `arch-epic` folder |
 
 ## Capability map
