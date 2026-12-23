@@ -13,6 +13,15 @@ function BookIcon() {
   );
 }
 
+function CardsIcon() {
+  return (
+    <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <rect x="9" y="3.5" width="11" height="13" rx="2" />
+      <path d="M6.5 7.5H6a2 2 0 0 0-2 2V19a1.5 1.5 0 0 0 1.5 1.5H15a2 2 0 0 0 2-2v-.5" />
+    </svg>
+  );
+}
+
 function UserIcon() {
   return (
     <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
@@ -41,7 +50,7 @@ function Tab({ to, end, label, icon }: { to: string; end?: boolean; label: strin
 
 /**
  * Bottom tab bar of DESIGN.md (76 px) around every screen after login (EXPERIENCE.md, Information architecture). The
- * "Ôn từ vựng" tab arrives with the word review (epic 3, story 3). The content scrolls above the bar.
+ * "Ôn từ vựng" tab opens the word review (S12, epic 3 story 3). The content scrolls above the bar.
  */
 export function AppShell() {
   const { status, retryRestore } = useAuth();
@@ -64,6 +73,7 @@ export function AppShell() {
       </div>
       <nav aria-label={vi.tabs.label} className="flex h-[76px] shrink-0 items-center bg-surface-muted px-2">
         <Tab to="/" end label={vi.tabs.courses} icon={<BookIcon />} />
+        <Tab to="/review" label={vi.tabs.review} icon={<CardsIcon />} />
         <Tab to="/account" label={vi.tabs.account} icon={<UserIcon />} />
       </nav>
     </div>

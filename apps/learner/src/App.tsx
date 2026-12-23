@@ -7,6 +7,7 @@ import { AccountPage } from './pages/AccountPage.tsx';
 import { AppShell } from './components/AppShell.tsx';
 import { CoursePage } from './pages/CoursePage.tsx';
 import { LessonPage } from './pages/LessonPage.tsx';
+import { ReviewPage } from './pages/ReviewPage.tsx';
 import { LoginPage } from './pages/LoginPage.tsx';
 import { SetPasswordPage } from './pages/SetPasswordPage.tsx';
 import { vi } from './i18n/vi.ts';
@@ -37,6 +38,7 @@ export function App() {
           >
             <Route path="/" element={<CoursePage />} />
             <Route path="/lesson/:lessonId" element={<LessonPage />} />
+            <Route path="/review" element={<ReviewPage />} />
             <Route path="/account" element={<AccountPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/" replace />} />

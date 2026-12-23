@@ -2,7 +2,7 @@
 // so tests plug in a fake. Edge Functions go through supabase-js (`functions.invoke`); courses through the
 // `get_my_courses()` SQL function, never a direct table read (BR-06 is enforced by the database).
 import { FunctionsHttpError, isAuthRetryableFetchError, type SupabaseClient } from '@supabase/supabase-js';
-import { isErrorCode, validatePhone, type CourseLessonRow, type MyCourseRow } from '@shuoba/shared';
+import { isErrorCode, validatePhone, type CourseLessonRow, type MyCourseRow, type ReviewWordRow } from '@shuoba/shared';
 import type { LessonContent } from '@shuoba/lesson-view';
 import type { ApiErrorCode } from '../i18n/vi.ts';
 
@@ -39,6 +39,8 @@ export interface LearnerApi {
   changePhone(phone: string): Promise<string>;
   /** E03-REQ-06: the published lessons of one course with done / open / locked, through `get_course_lessons()`. */
   getCourseLessons(courseId: string): Promise<CourseLessonRow[]>;
+  /** E03-REQ-48: all words of the open lessons of one course, through `get_review_words()`. */
+  getReviewWords(courseId: string): Promise<ReviewWordRow[]>;
   /** E03-REQ-14: the content of an open lesson; a locked one throws LESSON_LOCKED. */
   getLessonContent(lessonId: string): Promise<LessonContent>;
   /** E03-REQ-19: records the completion once; returns its date. Throws LESSON_LOCKED or LESSON_HAS_QUESTIONS. */
@@ -167,6 +169,12 @@ export function createSupabaseApi(client: SupabaseClient): LearnerApi {
       const { data, error } = await client.rpc('get_course_lessons', { p_course_id: courseId });
       if (error) throw rpcError(error);
       return (data ?? []) as CourseLessonRow[];
+    },
+
+    async getReviewWords(courseId) {
+      const { data, error } = await client.rpc('get_review_words', { p_course_id: courseId });
+      if (error) throw rpcError(error);
+      return (data ?? []) as ReviewWordRow[];
     },
 
     async getLessonContent(lessonId) {
