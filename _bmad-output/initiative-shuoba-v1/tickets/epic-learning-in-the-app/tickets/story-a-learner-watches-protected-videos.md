@@ -10,6 +10,7 @@ context:
   - _bmad-output/initiative-shuoba-v1/tickets/epic-learning-in-the-app/epic-learning-in-the-app.md
   - _bmad-output/initiative-shuoba-v1/arch-spine-shuoba-v1/arch-spine-shuoba-v1.md
   - _bmad-output/initiative-shuoba-v1/tickets/epic-course-content/arch-epic-course-content/arch-epic-course-content.md
+  - _bmad-output/initiative-shuoba-v1/tickets/epic-learning-in-the-app/arch-epic-learning-in-the-app/arch-epic-learning-in-the-app.md
   - _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/DESIGN.md
   - _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/EXPERIENCE.md
   - _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/mockups/S1-video.png
@@ -70,6 +71,7 @@ Verify: On a real Android phone and a real iPhone, a learner plays a video in fu
 
 - parent — _bmad-output/initiative-shuoba-v1/tickets/epic-learning-in-the-app/epic-learning-in-the-app.md, section Requirements
 - architecture — _bmad-output/initiative-shuoba-v1/arch-spine-shuoba-v1/arch-spine-shuoba-v1.md (AD-5, AD-6, AD-7, AD-9, AD-12, AD-13)
+- technical design — _bmad-output/initiative-shuoba-v1/tickets/epic-learning-in-the-app/arch-epic-learning-in-the-app/arch-epic-learning-in-the-app.md (AD-38, AD-39, AD-40, AD-42)
 - technical design — _bmad-output/initiative-shuoba-v1/tickets/epic-course-content/arch-epic-course-content/arch-epic-course-content.md (AD-26, AD-27, AD-31)
 - design — _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/EXPERIENCE.md#information-architecture, #component-patterns, #state-patterns, #interaction-rules
 - design — _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/DESIGN.md
@@ -77,8 +79,9 @@ Verify: On a real Android phone and a real iPhone, a learner plays a video in fu
 
 ## Notes
 
-- Unknown: the technical design (`arch-epic`) of this epic is not written yet; it settles the player library and the iPhone full-screen approach. Winston, separate thread.
+- Decision: 2026-12-24 — In iPhone full screen, the app turns a landscape video by 90 degrees while the phone is upright (Thành). Fallback: only the rotate hint, IF the seek bar does not work on a real iPhone.
+- Decision: 2026-12-24 — The player keeps its own controls, without a player library; no username means no playback.
 - Decision: 2026-12-24 — One fixed username and one that moves about every 30 seconds; the mockup showed both fixed (Thành).
 - Decision: 2026-12-24 — The resume position is kept on the phone only; a new phone starts videos from the beginning (Thành).
-- Note: the iOS test build was cancelled on the last four pushes before 2026-12-23 (course content retrospective, F10). Find the cause here.
+- Note: the iOS test build was cancelled on the last four pushes before 2026-12-23 (course content retrospective, F10). Those runs waited 15 minutes and no step started, so probably no macOS machine was free; the run after them passed. Start the job again IF this returns.
 - High-risk extra check: Thành plays a video on a low-cost Android phone and an iPhone. This also closes action A2 of the course content retrospective.

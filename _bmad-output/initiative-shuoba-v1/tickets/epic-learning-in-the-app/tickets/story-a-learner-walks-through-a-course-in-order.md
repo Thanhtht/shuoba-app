@@ -10,6 +10,7 @@ context:
   - _bmad-output/initiative-shuoba-v1/tickets/epic-learning-in-the-app/epic-learning-in-the-app.md
   - _bmad-output/initiative-shuoba-v1/arch-spine-shuoba-v1/arch-spine-shuoba-v1.md
   - _bmad-output/initiative-shuoba-v1/tickets/epic-course-content/arch-epic-course-content/arch-epic-course-content.md
+  - _bmad-output/initiative-shuoba-v1/tickets/epic-learning-in-the-app/arch-epic-learning-in-the-app/arch-epic-learning-in-the-app.md
   - _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/DESIGN.md
   - _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/EXPERIENCE.md
   - _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/mockups/Main.png
@@ -101,6 +102,7 @@ Verify: On a phone, a learner finishes lesson 1 without a quiz and sees lesson 2
 
 - parent — _bmad-output/initiative-shuoba-v1/tickets/epic-learning-in-the-app/epic-learning-in-the-app.md, section Requirements
 - architecture — _bmad-output/initiative-shuoba-v1/arch-spine-shuoba-v1/arch-spine-shuoba-v1.md (AD-5, AD-6, AD-7, AD-9, AD-12, AD-13)
+- technical design — _bmad-output/initiative-shuoba-v1/tickets/epic-learning-in-the-app/arch-epic-learning-in-the-app/arch-epic-learning-in-the-app.md (AD-35, AD-36, AD-37, AD-40, AD-41, AD-42)
 - technical design — _bmad-output/initiative-shuoba-v1/tickets/epic-course-content/arch-epic-course-content/arch-epic-course-content.md (AD-26, AD-27, AD-31)
 - design — _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/EXPERIENCE.md#information-architecture, #component-patterns, #state-patterns, #interaction-rules
 - design — _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/DESIGN.md
@@ -108,8 +110,9 @@ Verify: On a phone, a learner finishes lesson 1 without a quiz and sees lesson 2
 
 ## Notes
 
-- Unknown: the technical design (`arch-epic`) of this epic is not written yet; it settles the completion record, the unlock function and offline caching. Winston, separate thread.
-- Assumption: with an earlier inserted lesson still open, "Học tiếp" opens the lesson after the furthest completed one; when none follows, it opens the first uncompleted lesson.
+- Decision: 2026-12-24 — Without network the app keeps the learner signed in and shows the offline bar and "Thử lại"; it keeps no lesson content on the phone (Thành). Today the app shows the login screen instead; fix this here.
+- Decision: 2026-12-24 — Moving a completed lesson later opens every lesson before it, without a warning to the teacher (Thành).
+- Settled by the technical design (`is_next`): with an earlier inserted lesson still open, "Học tiếp" opens the lesson after the furthest completed one; when none follows, it opens the first uncompleted lesson.
 - Assumption: the course page message for a course without lessons follows the empty-state style of EXPERIENCE.md.
 - Decision: 2026-12-23 — "Đã học xong" can be tapped at any time after one confirmation; watching the videos is not a condition (Thành).
 - Carried over: run the end-to-end test in CI against a local Supabase (course content retrospective, action A3).
