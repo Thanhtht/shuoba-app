@@ -10,7 +10,7 @@ headless: false
 
 ## Epic summary
 
-All four stories are merged and deployed. Their ticket records still say `backlog`, because nobody updated them after the merges; this review treats them as finished on the evidence of the merged pull requests.
+All four stories are merged and deployed. At review time their ticket records still said `backlog`, because nobody updated them after the merges; the review treated them as finished on the evidence of the merged pull requests.
 
 | Story | Merged in |
 |---|---|
@@ -79,6 +79,11 @@ On 2026-12-23, with the fixes in place:
 
 ## Action items
 
+Status on 2026-12-23, after Thành approved this document:
+- **Done:** A5.
+- **Open:** A1, A2, A3, A4, A6. Story 2.3 is marked done while its listening test (E02-REQ-52) is open as A1.
+- **Process lesson:** now a rule in `CLAUDE.md`.
+
 | # | Action | Owner |
 |---|---|---|
 | A1 | Listening test of the voice (E02-REQ-52); pass the result on | Dũng, through Thành |
@@ -103,4 +108,4 @@ None proposed. The hard-to-reverse decisions are in the technical design (AD-26 
 | An admin builds a full lesson with notes, two videos, vocabulary with Taiwanese Mandarin audio and quiz questions, then previews it | Met, except that nobody has confirmed the voice yet | Walk-through with stand-in audio; A1 is open |
 | The website rejects a non-MP4 or oversize video and says why | Met | Walk-through; pgTAP `11` |
 
-This is the review's verdict, given with F1 to F5 fixed. Thành's approval of this document is the human decision. If the listening test fails, the technical design names two fallbacks.
+This is the review's verdict, given with F1 to F5 fixed. Thành approved this document on 2026-12-23, which is the human decision. If the listening test fails, the technical design names two fallbacks.

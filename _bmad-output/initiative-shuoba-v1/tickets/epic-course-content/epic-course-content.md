@@ -116,7 +116,7 @@ Settled with Thành section by section on 2026-12-22, from the [PRD](../../prd-s
 - **E02-REQ-54 — Invalid question:** IF a question has empty or equal answers, or no correct answer, THEN the admin website shall refuse it with a field error.
 - **E02-REQ-55 — Manage questions:** WHEN a teacher edits, moves or confirms deleting a question, the system shall apply the change at once.
 - **E02-REQ-56 — Answers stay hidden:** The system shall store correct answers apart from questions and refuse every learner request for them (BR-09).
-- **E02-REQ-57 — Few questions reminder:** WHILE a lesson has 1–4 questions, the admin website shall show that learners must answer all correctly to pass.
+- **E02-REQ-57 — Few questions reminder:** IF a teacher publishes a lesson with 1–4 questions, THEN the admin website shall say learners must answer all correctly to pass, then allow it.
 - **E02-REQ-58 — No quiz reminder:** IF a teacher publishes a lesson without questions, THEN the admin website shall say learners only tap "Đã học xong", then allow it.
 - **E02-REQ-59 — Remove last question:** IF a teacher deletes the last question of a published lesson, THEN the admin website shall confirm the lesson becomes one without a quiz.
 
