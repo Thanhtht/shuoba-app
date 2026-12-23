@@ -114,6 +114,74 @@ describe('lesson screen of a learner (E03-REQ-18..28)', () => {
   });
 });
 
+describe("video (E03-REQ-38, 39, 47)", () => {
+  const withVideo = () =>
+    vitest.fn().mockResolvedValue(
+      makeContent("lesson-3", {
+        videos: [
+          {
+            id: "v1",
+            kind: "lecture",
+            title: "Bài giảng",
+            position: 1,
+            file_path: "a/b.mp4",
+            size_bytes: 1,
+            duration_seconds: 300,
+          },
+        ],
+      }),
+    );
+
+  it("shows the learner's own username over the video and sends video events with the account id only", async () => {
+    const events: Array<[string, Record<string, unknown>]> = [];
+    setTrackSink((name, properties) => events.push([name, properties]));
+    localStorage.clear();
+    renderApp(
+      makeApi({ restoreSession: signedIn(), getLessonContent: withVideo() }),
+      "/lesson/lesson-3",
+    );
+    const el = (await screen.findByLabelText("Bài giảng", {
+      selector: "video",
+    })) as HTMLVideoElement;
+    expect(document.querySelectorAll(".lv-watermark")).toHaveLength(2);
+    expect(
+      Array.from(document.querySelectorAll(".lv-watermark")).map(
+        (m) => m.textContent,
+      ),
+    ).toEqual(["lan.nguyen", "lan.nguyen"]);
+    el.play = vitest.fn().mockResolvedValue(undefined);
+    el.dispatchEvent(new Event("play"));
+    el.dispatchEvent(new Event("ended"));
+    const videoEvents = events.filter(([name]) => name.startsWith("video_"));
+    expect(videoEvents).toEqual([
+      [
+        "video_started",
+        { account_id: "acc-lan", lesson_id: "lesson-3", video_id: "v1" },
+      ],
+      [
+        "video_finished",
+        { account_id: "acc-lan", lesson_id: "lesson-3", video_id: "v1" },
+      ],
+    ]);
+  });
+
+  it("keeps the position under a key with the account id, so two learners on one phone do not mix", async () => {
+    localStorage.clear();
+    localStorage.setItem("shuoba.acc-lan.video.v1", "130");
+    localStorage.setItem("shuoba.acc-other.video.v1", "40");
+    renderApp(
+      makeApi({ restoreSession: signedIn(), getLessonContent: withVideo() }),
+      "/lesson/lesson-3",
+    );
+    const el = (await screen.findByLabelText("Bài giảng", {
+      selector: "video",
+    })) as HTMLVideoElement;
+    Object.defineProperty(el, "duration", { configurable: true, value: 300 });
+    el.dispatchEvent(new Event("loadedmetadata"));
+    expect(el.currentTime).toBe(130);
+  });
+});
+
 describe('no connection (E03-REQ-32, AD-41)', () => {
   it('a stored session with no signal shows the offline screen with "Thử lại", never the login screen', async () => {
     const restoreSession = vitest.fn().mockRejectedValueOnce(new ApiError('NETWORK')).mockResolvedValue(lan);
