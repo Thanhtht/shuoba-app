@@ -2,7 +2,7 @@
 name: ShuoBa
 description: Visual system for the ShuoBa learner app (phone PWA) and admin website (desktop CMS). Light mode only in v1.
 status: final
-updated: "2026-12-18"
+updated: "2026-12-24"
 colors:
   # Brand (from the logo)
   brand-red: '#C8161D'
@@ -158,7 +158,7 @@ Learner app: 12 px corners on buttons, chips and answer options; 16 px on cards 
 Component tokens are in the frontmatter. Notes:
 - **Lesson path:** 56 px round markers joined by a 2 px vertical line; done = green with a check, current = red with play and a yellow-tinted row, locked = grey with a lock.
 - **Step chips:** one chip per lesson part (Video, Từ vựng, Ghi chú, Kiểm tra; the Video chip lists lecture and situation videos together in CMS order, each with its type as a small label); scroll sideways when they do not fit.
-- **Video player:** dark video area, red control bar (play, seek bar, time, full screen), username watermark over the video in white at 55% opacity.
+- **Video player:** dark video area, red control bar (play, seek bar, time, full screen), username watermark over the video in white at 55% opacity, once fixed in the bottom right corner and once moving about every 30 seconds.
 - **Answer option:** letter badge, answer text, and after submission a ✓ Đúng or ✗ Sai tag.
 - **Admin table:** plain table, light header text, thin row dividers, a status pill column and an edit icon column.
 

@@ -48,6 +48,7 @@ Inherited from the [initiative Invariants](../../initiative-shuoba-v1.md#invaria
 ## Boundaries
 
 - Non-goal: leaderboard and certificates.
+- Non-goal: "Đã học xong" for lessons without a quiz, the completion record, the unlock rule and course progress; epic-learning-in-the-app builds them and this epic reuses them (Thành, 2026-12-23).
 
 ## References
 

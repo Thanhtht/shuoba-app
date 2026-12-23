@@ -2,7 +2,7 @@
 name: ShuoBa
 description: Shared behavior contract for the ShuoBa learner app and admin website: navigation, component behavior, states, interaction, voice and key flows.
 status: final
-updated: "2026-12-18"
+updated: "2026-12-24"
 ---
 
 # ShuoBa — Experience
@@ -18,11 +18,11 @@ Bottom tab bar with three tabs, always visible after login except inside the ful
 | Tab | Screen | What it holds |
 |---|---|---|
 | **Khoá học** (home) | **S04 Course path** | The current course: course switcher in the header, course progress ("Đã học x/y bài"), a "Học tiếp" card for the next lesson, and the ordered lesson path (done, current, locked) |
-| **Ôn từ vựng** | **S12 Word review** | Flip cards shuffled across lessons the learner has opened (should-have, PRD scope) |
+| **Ôn từ vựng** | **S12 Word review** | Flip cards shuffled across the open lessons of the current course (should-have, PRD scope); see Component patterns |
 | **Tài khoản** | **S10 Account** | Full name, username, phone number (changeable), change password, install guide (S11), log out |
 
 - **No separate course list screen.** The BRD's S03 "Khoá học của tôi" becomes the **course switcher sheet (S03)** opened from the course name in the S04 header (Thành, 2026-12-18). It lists every enrollment with course name, cohort, access end date and progress; expired enrollments show greyed with "Hết hạn". WHEN the learner picks a course, the app shows that course's path and remembers it for the next launch. IF the learner has exactly one enrollment, THEN the header shows no switcher arrow.
-- **Lesson screen (S05–S09 merged).** Opening a lesson shows one screen with a close button and lesson progress bar on top, the lesson title, and **step chips**: Video (S05 and S06 merged: all lecture and situation videos in ONE list, in the order the teacher set in the CMS; each part shows its type, Bài giảng or Tình huống, as a small label; Thành, 2026-12-23), Từ vựng (S07), Ghi chú (S13, lesson notes), Kiểm tra (S08). Learners can tap any step at any time; the bottom "Tiếp tục" button moves to the next step. The quiz result (S09) appears inside the Kiểm tra step after submission.
+- **Lesson screen (S05–S09 merged).** Opening a lesson shows one screen with a close button and lesson progress bar on top, the lesson title, and **step chips** in the order Video, Từ vựng, Ghi chú, Kiểm tra: Video (S05 and S06 merged: all lecture and situation videos in ONE list, in the order the teacher set in the CMS; each part shows its type, Bài giảng or Tình huống, as a small label; Thành, 2026-12-23), Từ vựng (S07), Ghi chú (S13, lesson notes), Kiểm tra (S08). Learners can tap any step at any time; the bottom "Tiếp tục" button moves to the next step. The quiz result (S09) appears inside the Kiểm tra step after submission.
 - **Taps to a video:** home → tap the current lesson (or "Học tiếp") → the lecture video is ready to play: 2 taps (BRD limit 3).
 - **Outside the tabs:** S01 Login (username or phone + password), S02 Set new password (blocks every other screen while required, BR-04), S11 Install guide (shown automatically when the app is opened in a browser and is not installed; also reachable from Account), S14 Open in browser (shown when the link opens inside Zalo or another in-app browser).
 - **Admin functions:** none (INV-3).
@@ -51,9 +51,12 @@ Behavior of shared components. Visual specs are in [DESIGN.md#components](DESIGN
 - **Primary button:** one per screen, full width in the learner app, at the bottom of the content. WHILE an action is running, the button shows a small spinner and ignores further taps.
 - **Lesson path row:** done rows open the lesson for review; the current row opens the lesson; **locked rows can be tapped** and show a short hint "Học xong Bài {n} để mở bài này" (Thành, 2026-12-18; replaces the BRD's "cannot be tapped"). The server still refuses locked content (BR-14).
 - **Course switcher sheet:** opens from the course name with a down arrow; lists enrollments; closes by tapping outside, swiping down or choosing a course.
-- **Step chips:** the active step is red; finished steps show a green check on a yellow tint; chips scroll sideways when they do not fit.
-- **Video player:** own controls (play or pause, seek bar, time, full screen); full screen fills the page and asks the learner to rotate the phone; no download, picture-in-picture or casting; the username watermark stays visible in every mode (INV-2, AD-7). The player remembers the position and resumes from it.
+- **Step chips:** the active step is red; finished steps show a green check on a yellow tint (kept on the phone only, not part of course progress); chips scroll sideways when they do not fit.
+- **Video player:** own controls (play or pause, seek bar, time, full screen); full screen fills the page and asks the learner to rotate the phone; no download, picture-in-picture or casting; the username watermark stays visible in every mode (INV-2, AD-7): one fixed in the bottom right corner and one that moves about every 30 seconds (Thành, 2026-12-24). The player remembers the position on this phone and resumes from it. WHEN a part ends, the next part is suggested but never plays by itself.
 - **Word card and audio button:** tapping the audio button or the card plays the pronunciation once; tapping again replays from the start; the playing card gets a yellow tint and red border.
+- **"Đã học xong" button:** on the last step of a lesson without a quiz; available at any time, asks once for confirmation, cannot be undone; then the button "Bài tiếp theo" appears (Thành, 2026-12-23).
+- **Continue card, course finished:** WHEN every lesson is done, the card reads "Bạn đã học hết {n} bài. Ôn lại từ vựng nhé" and opens S12 (Thành, 2026-12-23).
+- **Flip card (S12):** the front shows only the Chinese characters; a tap shows pinyin, meaning and the audio button, with the buttons "Đã nhớ" and "Chưa nhớ". Words marked "Chưa nhớ" come back at the end of the round. A round has up to 20 words and ends with "Ôn lượt nữa". Nothing is stored (Thành, 2026-12-24). No mockup exists; use the word card look.
 - **Answer option:** one choice per question; after submission each chosen or correct option shows ✓ Đúng or ✗ Sai with color (BR-09: correct answers appear only after submission).
 - **Pass celebration (S09):** WHEN a quiz score reaches 80% or more, the app shows a full-screen celebration with the text **"Chúc mừng bạn đã vượt qua bài kiểm tra! Bài học tiếp theo đã sẵn sàng"** (Thành's wording, 2026-12-18), the score, a short confetti animation of about 1.5 seconds in brand red and yellow, **no sound**, and the buttons "Học bài tiếp theo" (primary) and "Xem lại bài làm". WHILE the phone's reduce-motion setting is on, the app shows the screen without the animation.
 - **Admin table:** rows open the detail page; the edit icon opens the edit modal; filters sit top right as quiet text links ("Lớp: Tất cả").
