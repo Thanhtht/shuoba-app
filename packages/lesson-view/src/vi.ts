@@ -1,7 +1,7 @@
 // Text of the lesson view (language: vi). Learner wording: "bạn", short and everyday (EXPERIENCE.md, Voice).
 export const lessonViewText = {
   lesson: 'Bài {n}',
-  steps: { video: 'Video', vocabulary: 'Từ vựng', notes: 'Ghi chú', questions: 'Câu hỏi' },
+  steps: { video: 'Video', vocabulary: 'Từ vựng', notes: 'Ghi chú', questions: 'Kiểm tra' },
   part: 'Phần {n} · {title}',
   kind: { lecture: 'Bài giảng', situation: 'Tình huống' },
   play: 'Phát',
@@ -21,5 +21,16 @@ export const lessonViewText = {
   audioMissing: 'Chưa có âm thanh',
   questionPreviewNote: 'Bản xem thử: chọn thử đáp án, chưa chấm điểm và không lưu gì.',
   questionNumber: 'Câu {n} / {total}',
+  stepDone: 'Đã xem',
+  continue: 'Tiếp tục',
+  markDone: 'Đã học xong',
+  markDoneSaving: 'Đang lưu...',
+  nextLesson: 'Bài tiếp theo',
+  closeLesson: 'Đóng bài học',
+  lessonProgress: 'Tiến độ bài học',
+  quizSoon: 'Phần kiểm tra sẽ có trong bản sau',
+  confirmTitle: 'Đánh dấu bài này đã học xong?',
+  confirmBody: 'Bạn không hoàn tác được. Bài tiếp theo sẽ mở ra.',
+  confirmCancel: 'Huỷ',
   audioFailed: 'Không phát được âm thanh. Hãy thử lại.',
 };

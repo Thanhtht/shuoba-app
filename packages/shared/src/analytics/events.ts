@@ -1,14 +1,20 @@
 // The one list of analytics event names (AD-12). Names are `object_action`, lower snake case, past tense.
 // Events identify a learner by account id only: no name, username or phone number.
-// Story 1 starts the list with `login_succeeded`; epic E05 completes it and wires PostHog.
+// Epic E01 starts the list with `login_succeeded`, epic E03 adds the study events; epic E05 completes it and wires PostHog.
 
 export interface AnalyticsEventMap {
   login_succeeded: { account_id: string };
+  /** The course page of a course appears for the first time after app start or after a switch (E03-REQ-33). */
+  course_opened: { account_id: string; course_id: string };
+  /** Lesson content appears. */
+  lesson_opened: { account_id: string; lesson_id: string };
+  /** The server confirms a new completion. */
+  lesson_completed: { account_id: string; lesson_id: string };
 }
 
 export type AnalyticsEventName = keyof AnalyticsEventMap;
 
-export const ANALYTICS_EVENT_NAMES = ['login_succeeded'] as const satisfies readonly AnalyticsEventName[];
+export const ANALYTICS_EVENT_NAMES = ['login_succeeded', 'course_opened', 'lesson_opened', 'lesson_completed'] as const satisfies readonly AnalyticsEventName[];
 
 export type TrackSink = (name: AnalyticsEventName, properties: Record<string, unknown>) => void;
 

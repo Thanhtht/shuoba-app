@@ -219,7 +219,7 @@ describe('A03 lesson detail: Câu hỏi tab (E02-REQ-53..59)', () => {
       renderApp(pageApi(), PAGE);
       await user.click(await screen.findByRole('button', { name: 'Xem như học viên' }));
       const frame = await screen.findByTestId('phone-frame');
-      await user.click(within(frame).getByRole('tab', { name: 'Câu hỏi' }));
+      await user.click(within(frame).getByRole('tab', { name: 'Kiểm tra' }));
       expect(within(frame).getByRole('heading', { name: 'Nghe và chọn nghĩa đúng' })).toBeInTheDocument();
       expect(within(frame).getAllByRole('radio')).toHaveLength(4);
       expect(within(frame).queryByText(/Đúng|Sai/)).not.toBeInTheDocument();

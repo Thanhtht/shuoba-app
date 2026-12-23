@@ -140,7 +140,7 @@ export function AccountPage() {
   const { account, logout } = useAuth();
   if (!account) return null;
   return (
-    <main className="mx-auto min-h-screen w-full max-w-[430px] space-y-8 px-4 pb-10 pt-6">
+    <main className="mx-auto w-full max-w-[430px] space-y-8 px-4 pb-10 pt-6">
       <header>
         <Link to="/" className="inline-flex min-h-11 items-center text-sm font-semibold text-brand-red">
           {vi.account.back}

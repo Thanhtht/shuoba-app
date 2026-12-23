@@ -49,7 +49,7 @@ describe('S01 login (E01-REQ-05, E01-REQ-06, E01-REQ-21, E01-REQ-39)', () => {
     renderApp(api, '/login');
     await fillAndSubmit('0912345678', 'Xk7mP2qR');
     expect(api.login).toHaveBeenCalledWith('0912345678', 'Xk7mP2qR');
-    expect(await screen.findByRole('heading', { name: 'Khoá học của tôi' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Tiếng Trung nhà máy' })).toBeInTheDocument();
   });
 
   it('shows only S02 after a first login with the one-time password (E01-REQ-05, BR-04)', async () => {
@@ -57,7 +57,7 @@ describe('S01 login (E01-REQ-05, E01-REQ-06, E01-REQ-21, E01-REQ-39)', () => {
     renderApp(api, '/login');
     await fillAndSubmit('lan.nguyen', 'Xk7mP2qR');
     expect(await screen.findByRole('heading', { name: 'Tạo mật khẩu của bạn' })).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { name: 'Khoá học của tôi' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('heading', { name: 'Tiếng Trung nhà máy' })).not.toBeInTheDocument();
     expect(api.getMyCourses).not.toHaveBeenCalled();
   });
 
@@ -97,8 +97,8 @@ describe('S01 login (E01-REQ-05, E01-REQ-06, E01-REQ-21, E01-REQ-39)', () => {
     setTrackSink((name, properties) => events.push({ name, properties }));
     renderApp(makeApi(), '/login');
     await fillAndSubmit('lan.nguyen', 'secret1');
-    await screen.findByRole('heading', { name: 'Khoá học của tôi' });
-    expect(events).toEqual([{ name: 'login_succeeded', properties: { account_id: lan.id } }]);
+    await screen.findByRole('heading', { name: 'Tiếng Trung nhà máy' });
+    expect(events.filter((e) => e.name === 'login_succeeded')).toEqual([{ name: 'login_succeeded', properties: { account_id: lan.id } }]);
   });
 
   it('tracks nothing for a failed login', async () => {
@@ -114,7 +114,7 @@ describe('S01 login (E01-REQ-05, E01-REQ-06, E01-REQ-21, E01-REQ-39)', () => {
     const sink = vitest.fn();
     setTrackSink(sink);
     renderApp(makeApi({ restoreSession: vitest.fn().mockResolvedValue(lan) }), '/');
-    await screen.findByRole('heading', { name: 'Khoá học của tôi' });
-    expect(sink).not.toHaveBeenCalled();
+    await screen.findByRole('heading', { name: 'Tiếng Trung nhà máy' });
+    expect(sink).not.toHaveBeenCalledWith('login_succeeded', expect.anything());
   });
 });

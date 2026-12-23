@@ -6,9 +6,10 @@ import { ApiError, type LearnerAccount, type LearnerApi } from '../lib/api.ts';
 interface AuthState {
   /**
    * `loading` while the stored session is checked; `mustSetPassword` while BR-04 applies (only S02 is reachable);
+   * `offline` while a session is stored but the server cannot be reached (AD-41: never shown as signed out);
    * then `signedIn` or `signedOut`.
    */
-  status: 'loading' | 'signedOut' | 'mustSetPassword' | 'signedIn';
+  status: 'loading' | 'offline' | 'signedOut' | 'mustSetPassword' | 'signedIn';
   account: LearnerAccount | null;
   /** True when the password typed at login is still in memory, so S02 need not ask for it again. */
   hasCurrentPassword: boolean;
@@ -27,6 +28,8 @@ interface AuthState {
   /** Any code that meets a SESSION_ENDED error calls this; it returns the learner to S01 with the message. */
   reportSessionEnded(reason?: 'ended' | 'locked'): void;
   logout(): Promise<void>;
+  /** "Thử lại" while `offline`: checks the stored session again. */
+  retryRestore(): void;
 }
 
 const ApiContext = createContext<LearnerApi | null>(null);
@@ -83,6 +86,12 @@ export function AuthProvider({ api, children }: { api: LearnerApi; children: Rea
     [queryClient, reportSessionEnded],
   );
 
+  const [restoreRun, setRestoreRun] = useState(0);
+  const retryRestore = useCallback(() => {
+    setStatus('loading');
+    setRestoreRun((n) => n + 1);
+  }, []);
+
   useEffect(() => {
     let cancelled = false;
     api
@@ -94,6 +103,11 @@ export function AuthProvider({ api, children }: { api: LearnerApi; children: Rea
       })
       .catch((e: unknown) => {
         if (cancelled) return;
+        // AD-41: a network error never signs the learner out; the app shows "offline" and keeps the session.
+        if (e instanceof ApiError && e.code === 'NETWORK') {
+          setStatus('offline');
+          return;
+        }
         if (e instanceof ApiError && e.code === 'SESSION_ENDED') setSessionNotice('ended');
         if (e instanceof ApiError && e.code === 'ACCOUNT_LOCKED') setSessionNotice('locked');
         setStatus('signedOut');
@@ -101,7 +115,7 @@ export function AuthProvider({ api, children }: { api: LearnerApi; children: Rea
     return () => {
       cancelled = true;
     };
-  }, [api]);
+  }, [api, restoreRun]);
 
   const login = useCallback(
     async (identifier: string, password: string) => {
@@ -211,8 +225,9 @@ export function AuthProvider({ api, children }: { api: LearnerApi; children: Rea
       changePhone,
       reportSessionEnded,
       logout,
+      retryRestore,
     }),
-    [status, account, hasCurrentPassword, sessionNotice, login, setPassword, changePassword, changePhone, reportSessionEnded, logout],
+    [status, account, hasCurrentPassword, sessionNotice, login, setPassword, changePassword, changePhone, reportSessionEnded, logout, retryRestore],
   );
   return (
     <ApiContext.Provider value={api}>

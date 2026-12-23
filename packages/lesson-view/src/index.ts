@@ -1,4 +1,4 @@
-export { LessonView, type LessonViewProps } from './LessonView.tsx';
+export { LessonView, type LessonLearner, type LessonViewProps, type StepId } from './LessonView.tsx';
 export { NotesView, type GetFileUrl } from './NotesView.tsx';
 export { formatDuration, VideoPlayer, VideoView } from './VideoView.tsx';
 export { QuestionsView } from './QuestionsView.tsx';

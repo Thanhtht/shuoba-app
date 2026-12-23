@@ -32,6 +32,8 @@ export const ERROR_CODES = [
   'AUDIO_FILE_MISSING',
   'TTS_LIMIT_REACHED',
   'QUESTION_INVALID',
+  'LESSON_LOCKED',
+  'LESSON_HAS_QUESTIONS',
   'INTERNAL_ERROR',
 ] as const;
 
@@ -77,6 +79,8 @@ export const ERROR_MESSAGES_VI: Record<ErrorCode, string> = {
   AUDIO_FILE_MISSING: 'Chưa thấy tệp ghi âm trên máy chủ. Hãy chọn lại tệp rồi thử lại.',
   TTS_LIMIT_REACHED: 'Đã đủ hạn mức âm thanh tự tạo của tháng này. Các từ vẫn được lưu và chờ tạo âm thanh. Hãy thử lại đầu tháng sau hoặc báo cho quản trị để nâng hạn mức.',
   QUESTION_INVALID: 'Câu hỏi chưa hợp lệ: cần có nội dung câu hỏi, 2 đến 4 đáp án khác nhau (không để trống) và một đáp án đúng.',
+  LESSON_LOCKED: 'Bài này chưa mở. Hãy học xong bài trước.',
+  LESSON_HAS_QUESTIONS: 'Bài này có phần kiểm tra nên chưa đánh dấu học xong được.',
   INTERNAL_ERROR: 'Đã có lỗi xảy ra. Hãy thử lại sau.',
 };
 
