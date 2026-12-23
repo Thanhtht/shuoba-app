@@ -190,7 +190,7 @@ flowchart TD
 ```
 
 - **iPhone fact:** Safari gives full screen to video elements only ([WebKit bug 206854](https://bugs.webkit.org/show_bug.cgi?id=310661), checked 2026-12-24). The native video player would hide the username.
-- **Turned player:** the picture is large even WHILE the iPhone rotation lock is on. The learner only turns the phone in the hand.
+- **Turned player:** the picture is large even WHILE the iPhone rotation lock is on. The learner only turns the phone in the hand. (Thành, 2026-12-24)
 - **Portrait videos** are never turned.
 - **Closed ways out:** no download, casting or picture-in-picture control; the long-press menu is off. The app cannot block screen recording, screen mirroring or extra buttons that some browsers add.
 
