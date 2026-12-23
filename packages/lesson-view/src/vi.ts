@@ -1,7 +1,7 @@
 // Text of the lesson view (language: vi). Learner wording: "bạn", short and everyday (EXPERIENCE.md, Voice).
 export const lessonViewText = {
   lesson: 'Bài {n}',
-  steps: { lecture: 'Bài giảng', situation: 'Tình huống', notes: 'Ghi chú' },
+  steps: { lecture: 'Bài giảng', situation: 'Tình huống', vocabulary: 'Từ vựng', notes: 'Ghi chú', questions: 'Câu hỏi' },
   part: 'Phần {n} · {title}',
   play: 'Phát',
   pause: 'Tạm dừng',
@@ -14,4 +14,11 @@ export const lessonViewText = {
   imageFailed: 'Không tải được ảnh.',
   imageLoading: 'Đang tải ảnh...',
   stepsLabel: 'Các phần của bài học',
+  vocabularyHint: 'Chạm vào loa để nghe. {n} từ trong bài.',
+  playWord: 'Nghe {word}',
+  audioPending: 'Đang tạo âm thanh',
+  audioMissing: 'Chưa có âm thanh',
+  questionPreviewNote: 'Bản xem thử: chọn thử đáp án, chưa chấm điểm và không lưu gì.',
+  questionNumber: 'Câu {n} / {total}',
+  audioFailed: 'Không phát được âm thanh. Hãy thử lại.',
 };

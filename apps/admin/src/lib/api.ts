@@ -11,7 +11,7 @@ import {
   type LessonRow,
   type LessonStatus,
 } from '@shuoba/shared';
-import type { LessonContent, NotesDoc, VideoKind } from '@shuoba/lesson-view';
+import type { LessonContent, NotesDoc, VideoKind, WordAudioStatus } from '@shuoba/lesson-view';
 import type { ApiErrorCode } from '../i18n/vi.ts';
 import { browserStore, clearActive, isIdleExpired, markActive, type ActivityStore } from './idle.ts';
 import { startTusUpload, type UploadHandle, type UploadStatus } from './videoUpload.ts';
@@ -136,6 +136,39 @@ export interface NewVideoInput {
   videoId?: string;
 }
 
+/** One word of a pasted list, as the teacher confirmed it (E02-REQ-38, 39). */
+export interface WordInput {
+  hanzi: string;
+  pinyin: string;
+  meaning: string;
+}
+
+/** One question as the teacher typed it (E02-REQ-53): 2 to 4 answers and the index of the correct one. */
+export interface QuestionInput {
+  text: string;
+  answers: string[];
+  correctIndex: number;
+}
+
+export interface VoiceOption {
+  name: string;
+  gender: string;
+  kind: 'Standard' | 'WaveNet' | 'Other';
+}
+
+export interface VoiceChoices {
+  voices: VoiceOption[];
+  currentVoice: string;
+  /** True when the server already converts text to Traditional before it calls Google (fallback of the voice check). */
+  convertToTraditional: boolean;
+}
+
+/** One sample of the voice check: `audioBase64` is an MP3, or null when Google did not make this one. */
+export interface VoiceSample {
+  word: string;
+  audioBase64: string | null;
+}
+
 export interface AdminApi {
   /** Signs in through `auth-login` with `app: "admin"`; refuses learner accounts (INV-3). */
   login(identifier: string, password: string): Promise<AdminAccount>;
@@ -177,7 +210,7 @@ export interface AdminApi {
   /** E02-REQ-20: stores an already-shrunk image and returns its storage path. */
   uploadNoteImage(lessonId: string, image: Blob, extension: 'jpg' | 'png'): Promise<string>;
   /** A link to a stored file that works for 3 hours (BR-07). */
-  getFileUrl(bucket: 'lesson-images' | 'lesson-videos', path: string): Promise<string>;
+  getFileUrl(bucket: 'lesson-images' | 'lesson-videos' | 'lesson-audio', path: string): Promise<string>;
   /** The largest video file in bytes: 50 MB on the free plan, 200 MB on Pro (BR-08). */
   getVideoSizeLimit(): Promise<number>;
   /** The unfinished uploads of a lesson that are less than 24 hours old (E02-REQ-64). */
@@ -196,6 +229,30 @@ export interface AdminApi {
   updateVideo(videoId: string, input: { title: string; kind: VideoKind }): Promise<void>;
   /** E02-REQ-32: saves the whole order of the lesson's videos. */
   reorderVideos(lessonId: string, videoIds: string[]): Promise<void>;
+  /** E02-REQ-38..43: saves a checked word list. `append` adds after the existing words; `replace_all` makes the lesson hold exactly this list. Returns the ids of words that wait for audio. */
+  saveVocabulary(lessonId: string, words: WordInput[], mode: 'append' | 'replace_all'): Promise<string[]>;
+  /** E02-REQ-45: edits one word. New characters reset its audio; the same characters keep it (E02-REQ-47). */
+  updateWord(wordId: string, input: WordInput): Promise<void>;
+  /** Deletes one word and its audio file. */
+  deleteWord(wordId: string): Promise<void>;
+  /** E02-REQ-45: saves the whole order of the lesson's words. */
+  reorderWords(lessonId: string, wordIds: string[]): Promise<void>;
+  /** E02-REQ-46, 48: makes the audio of up to 20 words on the server. Throws TTS_LIMIT_REACHED at the monthly limit (E02-REQ-65). */
+  generateWordAudio(wordIds: string[]): Promise<{ id: string; status: WordAudioStatus }[]>;
+  /** E02-REQ-51: stores an own recording (MP3 or M4A, at most 2 MB) and uses it instead of the generated audio. */
+  setWordRecording(lessonId: string, wordId: string, file: File): Promise<void>;
+  /** E02-REQ-52: the Taiwan voices Google offers, and the current setting. */
+  listVoices(): Promise<VoiceChoices>;
+  /** E02-REQ-52: audio of sample words in the chosen voice, for a teacher to check. */
+  makeVoiceSamples(words: string[], voice: string, convertToTraditional: boolean): Promise<VoiceSample[]>;
+  /** E02-REQ-53, 54, 55: saves a question with its answer key in one step. `questionId` null adds it at the end. Returns its id. */
+  saveQuestion(lessonId: string, questionId: string | null, input: QuestionInput): Promise<string>;
+  /** E02-REQ-55, 59: deletes one question and its key for good. */
+  deleteQuestion(questionId: string): Promise<void>;
+  /** E02-REQ-55: saves the whole order of the lesson's questions. */
+  reorderQuestions(lessonId: string, questionIds: string[]): Promise<void>;
+  /** E02-REQ-56: the correct answer id of each question, keyed by question id. Teachers only; learners get nothing (BR-09). */
+  listQuestionKeys(questionIds: string[]): Promise<Record<string, string>>;
   listCohorts(): Promise<CohortListItem[]>;
   createCohort(input: { name: string; course_id: string; end_date: string }): Promise<CohortRow>;
   createLearner(input: NewLearnerInput): Promise<CreatedAccount>;
@@ -566,6 +623,102 @@ export function createSupabaseApi(
     async reorderVideos(lessonId, videoIds) {
       const { error } = await client.rpc('reorder_lesson_items', { p_lesson_id: lessonId, p_kind: 'videos', p_ids: videoIds });
       if (error) throw dbError(error);
+    },
+
+    async saveVocabulary(lessonId, words, mode) {
+      const { data, error } = await client.rpc('save_vocabulary', {
+        p_lesson_id: lessonId,
+        p_items: words.map((w) => ({ hanzi: w.hanzi, pinyin: w.pinyin, meaning: w.meaning })),
+        p_mode: mode,
+      });
+      if (error) throw dbError(error);
+      if (mode === 'replace_all') await runCleanup(); // audio files of the removed words wait in the queue
+      return ((data ?? []) as { id: string }[]).map((row) => row.id);
+    },
+
+    async updateWord(wordId, input) {
+      const { error } = await client.rpc('update_vocabulary_item', {
+        p_id: wordId,
+        p_hanzi: input.hanzi,
+        p_pinyin: input.pinyin,
+        p_meaning: input.meaning,
+      });
+      if (error) throw dbError(error);
+      await runCleanup();
+    },
+
+    async deleteWord(wordId) {
+      const { error } = await client.rpc('delete_vocabulary_item', { p_id: wordId });
+      if (error) throw dbError(error);
+      await runCleanup();
+    },
+
+    async reorderWords(lessonId, wordIds) {
+      const { error } = await client.rpc('reorder_lesson_items', { p_lesson_id: lessonId, p_kind: 'vocabulary', p_ids: wordIds });
+      if (error) throw dbError(error);
+    },
+
+    async saveQuestion(lessonId, questionId, input) {
+      const { data, error } = await client.rpc('save_question', {
+        p_lesson_id: lessonId,
+        p_question_id: questionId,
+        p_text: input.text,
+        p_answers: input.answers,
+        p_correct_index: input.correctIndex,
+      });
+      if (error || typeof data !== 'string') throw dbError(error ?? {});
+      return data;
+    },
+
+    async deleteQuestion(questionId) {
+      const { error } = await client.rpc('delete_question', { p_id: questionId });
+      if (error) throw dbError(error);
+    },
+
+    async reorderQuestions(lessonId, questionIds) {
+      const { error } = await client.rpc('reorder_lesson_items', { p_lesson_id: lessonId, p_kind: 'questions', p_ids: questionIds });
+      if (error) throw dbError(error);
+    },
+
+    async listQuestionKeys(questionIds) {
+      if (questionIds.length === 0) return {};
+      const { data, error } = await client.from('question_answer_keys').select('question_id, correct_answer_id').in('question_id', questionIds);
+      if (error) throw dbError(error);
+      return Object.fromEntries(((data ?? []) as { question_id: string; correct_answer_id: string }[]).map((row) => [row.question_id, row.correct_answer_id]));
+    },
+
+    async generateWordAudio(wordIds) {
+      const data = await invoke<{ results: { id: string; status: WordAudioStatus }[] }>(client, 'tts-generate', { vocabulary_item_ids: wordIds });
+      return data.results;
+    },
+
+    async setWordRecording(lessonId, wordId, file) {
+      const account = await requireAccount();
+      const extension = /\.m4a$/i.test(file.name) ? 'm4a' : 'mp3';
+      // Every upload gets a new file name (AD-31).
+      const path = `${account.center_id}/${lessonId}/${wordId}/${crypto.randomUUID()}.${extension}`;
+      const { error: uploadError } = await client.storage
+        .from('lesson-audio')
+        .upload(path, file, { contentType: extension === 'm4a' ? 'audio/mp4' : 'audio/mpeg', upsert: false });
+      if (uploadError) throw new ApiError('INTERNAL_ERROR');
+      const { error } = await client.rpc('set_vocabulary_recording', { p_id: wordId, p_path: path });
+      if (error) throw dbError(error);
+      await runCleanup(); // the audio file that the recording replaced
+    },
+
+    async listVoices() {
+      const data = await invoke<{ voices: VoiceOption[]; current_voice: string; convert_to_traditional: boolean }>(client, 'tts-voice-check', { action: 'voices' });
+      return { voices: data.voices, currentVoice: data.current_voice, convertToTraditional: data.convert_to_traditional };
+    },
+
+    async makeVoiceSamples(words, voice, convertToTraditional) {
+      const data = await invoke<{ samples: { word: string; audio_base64: string | null }[] }>(client, 'tts-voice-check', {
+        action: 'samples',
+        words,
+        voice,
+        convert_to_traditional: convertToTraditional,
+      });
+      return data.samples.map((s) => ({ word: s.word, audioBase64: s.audio_base64 }));
     },
 
     async listCohorts() {

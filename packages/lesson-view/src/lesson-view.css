@@ -245,3 +245,179 @@
   font-size: 14px;
   font-weight: 400;
 }
+/* Vocabulary step (mockup S1-vocab): word cards with a round audio button; the playing card is yellow with a red border. */
+.lesson-view .lv-vocab-hint {
+  margin: 0 0 12px;
+  color: var(--lv-ink-secondary);
+  font-size: 15px;
+  line-height: 22px;
+}
+.lesson-view .lv-words {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lesson-view .lv-word {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 96px;
+  padding: 16px 16px 16px 20px;
+  border: 2px solid transparent;
+  border-radius: 16px;
+  background: var(--lv-surface-muted);
+  cursor: pointer;
+}
+.lesson-view .lv-word-playing {
+  border-color: var(--lv-red);
+  background: #fff4c7;
+}
+.lesson-view .lv-word-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.lesson-view .lv-word-hanzi {
+  font-size: 38px;
+  line-height: 48px;
+  font-weight: 700;
+}
+.lesson-view .lv-word-pinyin {
+  color: var(--lv-red);
+  font-size: 17px;
+  line-height: 24px;
+  font-weight: 600;
+}
+.lesson-view .lv-word-meaning {
+  color: var(--lv-ink-secondary);
+  font-size: 15px;
+  line-height: 22px;
+}
+.lesson-view .lv-word-status {
+  margin-top: 4px;
+  color: var(--lv-ink-secondary);
+  font-size: 13px;
+  line-height: 18px;
+  font-style: italic;
+}
+.lesson-view .lv-word-audio {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: var(--lv-surface);
+  color: var(--lv-ink);
+  cursor: pointer;
+}
+.lesson-view .lv-word-audio:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.lesson-view .lv-word-playing .lv-word-audio {
+  background: var(--lv-red);
+  color: #ffffff;
+}
+
+/* Questions step (mockup S1-quizq): numbered circles, big question, answer cards with a letter. */
+.lesson-view .lv-quiz-count {
+  margin: 0 0 12px;
+  font-size: 16px;
+  line-height: 24px;
+  font-weight: 600;
+}
+.lesson-view .lv-quiz-dots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+.lesson-view .lv-quiz-dot {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border: 2px solid transparent;
+  border-radius: 50%;
+  background: var(--lv-surface-muted);
+  color: var(--lv-ink-secondary);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.lesson-view .lv-quiz-dot-done {
+  background: var(--lv-red);
+  color: #ffffff;
+}
+.lesson-view .lv-quiz-dot-current {
+  border-color: var(--lv-red);
+  background: #fff4c7;
+  color: var(--lv-ink);
+}
+.lesson-view .lv-quiz-text {
+  margin: 0 0 20px;
+  font-size: 22px;
+  line-height: 30px;
+  font-weight: 700;
+}
+.lesson-view .lv-quiz-answers {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.lesson-view .lv-quiz-answer {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  min-height: 56px;
+  padding: 12px 16px;
+  border: 2px solid transparent;
+  border-radius: 16px;
+  background: var(--lv-surface-muted);
+  color: var(--lv-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.lesson-view .lv-quiz-answer-selected {
+  border-color: var(--lv-red);
+  background: #fff4c7;
+}
+.lesson-view .lv-quiz-letter {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--lv-surface);
+  font-size: 15px;
+  font-weight: 700;
+}
+.lesson-view .lv-quiz-answer-selected .lv-quiz-letter {
+  background: var(--lv-red);
+  color: #ffffff;
+}
+.lesson-view .lv-quiz-note {
+  margin: 20px 0 0;
+  color: var(--lv-ink-secondary);
+  font-size: 13px;
+  line-height: 18px;
+  font-style: italic;
+}
