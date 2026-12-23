@@ -51,7 +51,7 @@ Verbatim from the [PRD Capabilities Matrix](prd-shuoba-v1/prd-shuoba-v1.md#capab
 | CAP-4 | Protected video and lesson view: signed links, watermark, in-app player, lesson notes | E03 | OKR-1, OKR-2, OKR-3 |
 | CAP-5 | Vocabulary study: word cards with audio, flip-card review | E03 | OKR-3 |
 | CAP-6 | Lessons in order: course list, lesson list, unlock rules | E03, E04 | OKR-2, OKR-4 |
-| CAP-7 | Quizzes and completion: quiz, server grading, completion, progress | E04 | OKR-4, OKR-5 |
+| CAP-7 | Quizzes and completion: quiz, server grading, completion, progress | E03, E04 | OKR-4, OKR-5 |
 | CAP-8 | Learning monitoring: cohort overview, learner detail, last study date, Excel export | E04 | OKR-1 |
 | CAP-9 | Product analytics: event tracking, funnel and error dashboards | E05 | OKR-5 |
 
@@ -125,6 +125,7 @@ IDs verbatim from the [PRD Invariants](prd-shuoba-v1/prd-shuoba-v1.md#invariants
 - Decision: 2026-12-22 — Lessons are Draft, Published or Hidden. Learners see only published lessons. Draft and hidden lessons do not count in progress and do not block the next lesson; binds E03 and E04 (Thành).
 - Decision: 2026-12-22 — Hiding a course stops new Lớp only; learners already enrolled keep access until their end date (Thành).
 - Decision: 2026-12-22 — UX-OQ-5 closed: Dũng reviewed the mockups (reported by Thành; no change request was passed on).
+- Decision: 2026-12-23 — "Đã học xong" (lessons without a quiz), completion records, unlock order and course progress are built in E03; quizzes stay in E04 (Thành).
 - Open question: Real web address for Zalo links and the install guide (UX-OQ-4) — owner Thành; needed before the first deploy.
 - Open question: Launch date and starting learner count (PRD OQ-8) — owner Thành with Dũng.
 - Open question: Video length and volume (PRD OQ-7 / arch OQ-B) — owner Thành and Dũng; review after the first month of real use.

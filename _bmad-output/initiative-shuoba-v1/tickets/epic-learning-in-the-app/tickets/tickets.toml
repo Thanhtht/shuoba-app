@@ -1,0 +1,43 @@
+# E03 stories. Table order is build order. One lane: every story edits the same lesson screen and course page.
+
+[[entry]]
+id = 1
+type = "story"
+title = "A learner walks through a course in order"
+description = "A learner opens a course, studies words and notes lesson by lesson, taps \"Đã học xong\", and sees the next lesson open and the progress grow."
+verify = "On a phone, a learner finishes lesson 1 without a quiz and sees lesson 2 open and the progress grow; lesson 3 stays locked and shows the hint."
+covers = ["E03-REQ-01", "E03-REQ-02", "E03-REQ-03", "E03-REQ-04", "E03-REQ-05", "E03-REQ-06", "E03-REQ-07", "E03-REQ-08", "E03-REQ-09", "E03-REQ-10", "E03-REQ-11", "E03-REQ-12", "E03-REQ-13", "E03-REQ-14", "E03-REQ-15", "E03-REQ-16", "E03-REQ-17", "E03-REQ-18", "E03-REQ-19", "E03-REQ-20", "E03-REQ-21", "E03-REQ-22", "E03-REQ-23", "E03-REQ-24", "E03-REQ-25", "E03-REQ-26", "E03-REQ-27", "E03-REQ-28", "E03-REQ-29", "E03-REQ-30", "E03-REQ-31", "E03-REQ-32", "E03-REQ-33"]
+okrs = ["OKR-3"]
+invariants = ["BR-06", "INV-4", "INV-1", "BR-11", "BR-12", "BR-14", "BR-14a", "INV-3"]
+after = ["1.4", "2.4"]
+hitl = false
+risk = "high"
+refine = true
+
+[[entry]]
+id = 2
+type = "story"
+title = "A learner watches protected videos"
+description = "A learner watches lesson videos inside the app with the own username always visible, also in full screen, and continues where the video stopped. Thành plays one video on a low-cost Android phone and on an iPhone."
+verify = "On a real Android phone and a real iPhone, a learner plays a video in full screen with both usernames visible, leaves, and continues from the same position."
+covers = ["E03-REQ-34", "E03-REQ-35", "E03-REQ-36", "E03-REQ-37", "E03-REQ-38", "E03-REQ-39", "E03-REQ-40", "E03-REQ-41", "E03-REQ-42", "E03-REQ-43", "E03-REQ-44", "E03-REQ-45", "E03-REQ-46", "E03-REQ-47"]
+okrs = ["OKR-2"]
+invariants = ["BR-07", "INV-2", "BR-06"]
+after = [1]
+hitl = true
+risk = "high"
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "A learner reviews words with flip cards"
+description = "A learner reviews shuffled word cards from the open lessons and repeats the words not yet remembered. This story closes the epic with a full walk-through as a real learner."
+verify = "A learner reviews a round, marks two words \"Chưa nhớ\", sees both again at the end, and finds no word from a locked lesson."
+covers = ["E03-REQ-48", "E03-REQ-49", "E03-REQ-50", "E03-REQ-51", "E03-REQ-52", "E03-REQ-53", "E03-REQ-54", "E03-REQ-55", "E03-REQ-56", "E03-REQ-57", "E03-REQ-58", "E03-REQ-59", "E03-REQ-60"]
+okrs = ["OKR-1", "OKR-3"]
+invariants = ["BR-14"]
+after = [1, 2]
+hitl = false
+risk = "low"
+refine = true

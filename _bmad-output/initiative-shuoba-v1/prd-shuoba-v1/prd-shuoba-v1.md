@@ -2,10 +2,10 @@
 title: "ShuoBa v1 — Initiative PRD"
 template: prd
 label: "Initiative PRD"
-version: 1.6.0
+version: 1.7.0
 status: final
 created: "2026-12-16"
-updated: "2026-12-22"
+updated: "2026-12-24"
 sources:
   - docs/client-input/shuoba-brd-v1.md
   - docs/client-input/shuoba-brd-v1-process-flow.png
@@ -217,7 +217,7 @@ flowchart LR
 | CAP-4 | **Protected video and lesson view:** signed links, watermark, in-app player, lesson notes | E03 | OKR-1, OKR-2, OKR-3 |
 | CAP-5 | **Vocabulary study:** word cards with audio, flip-card review | E03 | OKR-3 |
 | CAP-6 | **Lessons in order:** course list, lesson list, unlock rules | E03, E04 | OKR-2, OKR-4 |
-| CAP-7 | **Quizzes and completion:** quiz, server grading, completion, progress | E04 | OKR-4, OKR-5 |
+| CAP-7 | **Quizzes and completion:** quiz, server grading, completion, progress | E03, E04 | OKR-4, OKR-5 |
 | CAP-8 | **Learning monitoring:** cohort overview, learner detail, last study date, Excel export | E04 | OKR-1 |
 | CAP-9 | **Product analytics:** event tracking, funnel and error dashboards | E05 | OKR-5 |
 
@@ -229,10 +229,10 @@ Owns CAP-1, CAP-2. Delivers the learner app shell (PWA, install guide) and the a
 Owns CAP-3. Admins build courses: lessons, notes, videos, vocabulary with generated zh-TW audio, quiz questions, preview as learner, hide. Done when: an admin builds a full lesson and previews it. Moves OKR-1. Needs E01 (admin login).
 
 ### E03: Learning in the app
-Owns CAP-4, CAP-5, part of CAP-6. Learners open their courses, follow lessons in order, watch watermarked videos, read lesson notes, study word cards with audio and review flip cards. Done when: a learner watches a video and hears a word on a low-cost Android phone. Moves OKR-2, OKR-3. Needs E01 (enrollments) and E02 (content).
+Owns CAP-4, CAP-5, part of CAP-6 and, since 2026-12-23, the part of CAP-7 that marks a lesson without a quiz as done and shows course progress. Learners open their courses, follow lessons in order, watch watermarked videos, read lesson notes, study word cards with audio and review flip cards. Done when: a learner watches a video and hears a word on a low-cost Android phone. Moves OKR-2, OKR-3. Needs E01 (enrollments) and E02 (content).
 
 ### E04: Quizzes, progress and monitoring
-Owns CAP-7, CAP-8, part of CAP-6. Learners take quizzes; passing at 80% completes the lesson and opens the next. Admins follow cohorts, learner detail and export to Excel. Done when: a learner passes a quiz, lesson 2 opens, and the admin sees it in the cohort overview. Moves OKR-1, OKR-4. Needs E03 (lessons).
+Owns CAP-8 and the rest of CAP-6 and CAP-7 (quizzes). Learners take quizzes; passing at 80% completes the lesson and opens the next. Admins follow cohorts, learner detail and export to Excel. Done when: a learner passes a quiz, lesson 2 opens, and the admin sees it in the cohort overview. Moves OKR-1, OKR-4. Needs E03 (lessons).
 
 ### E05: Product analytics
 Owns CAP-9. Tracks learner events and shows the funnel, active users and errors in the admin website. Done when: the funnel login → course → video → quiz → pass shows real counts. Moves OKR-5. Needs E01–E04 screens to instrument; tracking hooks start in E01.

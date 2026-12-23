@@ -2,10 +2,10 @@
 title: "ShuoBa v1 — Architecture Spine"
 template: arch-spine
 label: "Architecture Spine"
-version: 1.1.0
+version: 1.2.0
 status: final
 created: "2026-12-17"
-updated: "2026-12-22"
+updated: "2026-12-24"
 sources:
   - _bmad-output/initiative-shuoba-v1/initiative-shuoba-v1.md
   - _bmad-output/initiative-shuoba-v1/prd-shuoba-v1/prd-shuoba-v1.md
@@ -68,7 +68,7 @@ Cross-epic signals found in the PRD (no epic tickets exist yet):
 | Course access check (enrollment active, end date not passed) is read by every learner-facing query | E01, E03, E04 | AD-6 |
 | Device session validity must be checked on every learner request, not only at login | E01, E03, E04 | AD-5 |
 | Analytics event names are emitted in E01–E04 and read in E05 | all | AD-12, conventions |
-| Lesson unlock state is shown in E03 and changed by E04 (quiz pass, "Done") | E03, E04 | AD-9 |
+| Lesson unlock state is shown in E03 and changed by E03 ("Done") and E04 (quiz pass) | E03, E04 | AD-9 |
 | iPhone full screen can hide the watermark (PRD risk, saved for E03) | E03 | AD-7 |
 | Account model must later accept self sign-up and payment | E01, later | AD-14 |
 | Roles (learner, admin, super admin) are checked by policies in every epic | all | Design paradigm, Roles |
@@ -353,8 +353,8 @@ erDiagram
 |---|---|---|---|
 | E01 Sign-in, accounts, cohorts | CAP-1, CAP-2 | learner app shell, admin shell, `auth-login`, `admin-create-account`, account and enrollment tables | AD-1–AD-6, AD-13–AD-18 (proof store builds, AD-13) |
 | E02 Course content | CAP-3 | admin website, storage, `tts-generate` | AD-7, AD-8, AD-10 |
-| E03 Learning in the app | CAP-4, CAP-5, CAP-6 | learner app player, word cards, lesson list | AD-5–AD-7, AD-9, AD-13 (second proof store build) |
-| E04 Quizzes, progress, monitoring | CAP-6, CAP-7, CAP-8 | `submit_quiz`, `mark_lesson_done`, cohort overview, Excel export | AD-9–AD-11 |
+| E03 Learning in the app | CAP-4, CAP-5, CAP-6, CAP-7 | learner app player, word cards, lesson list, `mark_lesson_done`, unlock function | AD-5–AD-7, AD-9, AD-13 (second proof store build) |
+| E04 Quizzes, progress, monitoring | CAP-6, CAP-7, CAP-8 | `submit_quiz`, cohort overview, Excel export | AD-9–AD-11 |
 | E05 Product analytics | CAP-9 | `track()` wrapper, PostHog dashboards, admin analytics page | AD-11, AD-12; extra backups (operations) before real learners |
 
 ## Explicitly deferred decisions

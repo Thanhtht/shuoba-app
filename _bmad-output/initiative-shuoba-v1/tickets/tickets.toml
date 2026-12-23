@@ -1,4 +1,4 @@
-# ShuoBa v1 epics, verbatim from the PRD Epic map. Table order is build order.
+# ShuoBa v1 epics, verbatim from the PRD Epic map (epic 3 also covers part of CAP-7 since 2026-12-23). Table order is build order.
 
 [[epic]]
 id = 1
@@ -22,8 +22,8 @@ id = 3
 slug = "epic-learning-in-the-app"
 title = "Learning in the app"
 description = "A learner opens a course, follows lessons in order, watches a watermarked video and hears a word on a low-cost Android phone."
-covers = ["CAP-4", "CAP-5", "CAP-6"]
-okrs = ["OKR-2", "OKR-3"]
+covers = ["CAP-4", "CAP-5", "CAP-6", "CAP-7"]
+okrs = ["OKR-1", "OKR-2", "OKR-3"]
 after = [{ epic = 1, needs = "enrollments and course access" }, { epic = 2, needs = "lesson content" }]
 
 [[epic]]
