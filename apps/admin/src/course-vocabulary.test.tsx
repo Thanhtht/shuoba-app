@@ -191,6 +191,29 @@ describe('A03 lesson detail: Từ vựng tab (E02-REQ-38..52, 65)', () => {
       expect(api.getLessonContent).toHaveBeenCalledTimes(3); // the list is read again after each batch
     });
 
+    it('E02-REQ-46: changing the characters of a word in the same visit makes new audio', async () => {
+      let words = [pending('p1', '请假')];
+      const api = pageApi({
+        getLessonContent: vitest.fn(async () => makeLessonContent({ vocabulary: words })),
+        generateWordAudio: vitest.fn(async () => {
+          words = words.map((w) => ({ ...w, audio_status: 'ready' as const, audio_source: 'generated' as const, audio_path: `${w.hanzi}.mp3` }));
+          return [];
+        }),
+        updateWord: vitest.fn(async () => {
+          words = [pending('p1', '放假')];
+        }),
+      });
+      const user = userEvent.setup();
+      renderApp(api, PAGE);
+      await openTab(user);
+      await user.click(await screen.findByRole('button', { name: 'Nghe 请假' }).then(() => screen.getByRole('button', { name: 'Sửa 请假' })));
+      await user.clear(screen.getByLabelText('Hán tự'));
+      await user.type(screen.getByLabelText('Hán tự'), '放假');
+      await user.click(screen.getByRole('button', { name: 'Lưu từ' }));
+      expect(await screen.findByRole('button', { name: 'Nghe 放假' })).toBeInTheDocument();
+      expect(api.generateWordAudio).toHaveBeenCalledTimes(2);
+    });
+
     it('shows "Đang tạo âm thanh" on a pending word', async () => {
       const api = pageApi({ generateWordAudio: vitest.fn(() => new Promise<never>(() => {})) }, [pending('p1', '请假')]);
       renderApp(api, PAGE);

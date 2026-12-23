@@ -28,7 +28,8 @@ jwt_expiry = 3600
 enable_refresh_token_rotation = true
 
 [auth.email]
-enable_signup = false
+# Sign-up stays off through [auth] above. Setting it to false here would switch off password login as well.
+enable_signup = true
 enable_confirmations = false
 
 # AD-5: no project-wide single-session or timebox settings (they would apply to every role).

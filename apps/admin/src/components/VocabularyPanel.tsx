@@ -34,6 +34,8 @@ export function VocabularyPanel({ lessonId, courseId, words, onToast }: { lesson
   const [generateProblem, setGenerateProblem] = useState(false);
   const attempted = useRef(new Set<string>());
   const inFlight = useRef(false);
+  /** Counts finished rounds, so words saved while one ran are picked up right after it. */
+  const [round, setRound] = useState(0);
   const recordInput = useRef<HTMLInputElement>(null);
   const recordFor = useRef<LessonWord | null>(null);
 
@@ -60,26 +62,27 @@ export function VocabularyPanel({ lessonId, courseId, words, onToast }: { lesson
     }
   }
 
+  function endRound() {
+    inFlight.current = false;
+    setRound((n) => n + 1);
+  }
+
   useEffect(() => {
     if (inFlight.current || limitHit || generateProblem) return;
     const todo = words.filter((w) => w.audio_status === 'pending' && !attempted.current.has(w.id)).map((w) => w.id);
     if (todo.length === 0) return;
     inFlight.current = true;
     todo.forEach((id) => attempted.current.add(id));
-    void generate(todo).finally(() => {
-      inFlight.current = false;
-    });
+    void generate(todo).finally(endRound);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [words, limitHit, generateProblem]);
+  }, [words, limitHit, generateProblem, round]);
 
   function retry(ids: string[]) {
     setLimitHit(false);
     setGenerateProblem(false);
     for (const id of ids) attempted.current.add(id);
     inFlight.current = true;
-    void generate(ids).finally(() => {
-      inFlight.current = false;
-    });
+    void generate(ids).finally(endRound);
   }
 
   async function move(index: number, delta: -1 | 1) {
@@ -283,6 +286,8 @@ export function VocabularyPanel({ lessonId, courseId, words, onToast }: { lesson
           word={dialog.word}
           onClose={() => setDialog(null)}
           onSaved={() => {
+            // New characters reset the audio of the same word: it may be asked for again (E02-REQ-46).
+            attempted.current.delete(dialog.word.id);
             setDialog(null);
             setLimitHit(false);
             setGenerateProblem(false);

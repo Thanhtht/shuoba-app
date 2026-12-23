@@ -407,6 +407,9 @@ export const vi = {
     newerTitle: 'Ghi chú mới nhất',
     useNewer: 'Dùng bản mới',
     newerClose: 'Quay lại bản của tôi',
+    leaveTitle: 'Rời trang khi ghi chú chưa lưu?',
+    leaveBody: 'Những thay đổi trong ghi chú chưa được lưu và sẽ mất nếu bạn rời trang này.',
+    leaveConfirm: 'Rời trang',
   },
   learners: {
     title: 'Danh sách học viên',

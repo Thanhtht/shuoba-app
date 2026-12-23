@@ -8,10 +8,11 @@ import { primaryButtonClass, secondaryButtonClass } from '../components/Modal.ts
 import { NotesEditor } from '../components/NotesEditor.tsx';
 import { VideosPanel } from '../components/VideosPanel.tsx';
 import { VocabularyPanel } from '../components/VocabularyPanel.tsx';
-import { QuestionsPanel, ALL_CORRECT_BELOW } from '../components/QuestionsPanel.tsx';
+import { QuestionsPanel } from '../components/QuestionsPanel.tsx';
 import { PageHeader, StatusPill } from '../components/page.tsx';
 import { useToast } from '../components/Toast.tsx';
 import { fill, vi } from '../i18n/vi.ts';
+import { publishText } from '../lib/publishText.ts';
 
 type Dialog = 'preview' | 'publish' | 'hide' | 'show' | null;
 const TONE = { draft: 'info', published: 'ok', hidden: 'muted' } as const;
@@ -26,6 +27,8 @@ export function LessonDetailPage() {
   const lessons = useQuery({ queryKey: ['lessons', courseId], queryFn: () => api.listLessons(courseId) });
   const [dialog, setDialog] = useState<Dialog>(null);
   const [tab, setTab] = useState<'video' | 'vocabulary' | 'questions' | 'notes'>('video');
+  // The notes editor stays in the page once opened, so unsaved text survives a look at another tab.
+  const [notesOpened, setNotesOpened] = useState(false);
   const { show, toast } = useToast();
 
   const course = courses.data?.find((c) => c.id === courseId);
@@ -51,20 +54,9 @@ export function LessonDetailPage() {
   }
 
   const { lesson: info, notes, videos, vocabulary, questions } = lesson.data;
-  const wordsWithoutAudio = vocabulary.filter((w) => w.audio_status !== 'ready').length;
   const index = lessons.data?.findIndex((l) => l.id === lessonId) ?? -1;
   const lessonNumber = index >= 0 ? index + 1 : undefined;
   const note = info.status === 'published' ? vi.lessonDetail.publishedNote : info.status === 'hidden' ? vi.lessonDetail.hiddenNote : vi.lessonDetail.draftNote;
-
-  // E02-REQ-57, 58: the dialog says what the quiz means for learners before the lesson goes live.
-  const publishBody =
-    vi.courseDetail.publishBody +
-    (wordsWithoutAudio > 0 ? fill(vi.lessonDetail.publishNoAudio, { n: String(wordsWithoutAudio) }) : '') +
-    (questions.length === 0
-      ? vi.lessonDetail.publishNoQuiz
-      : questions.length < ALL_CORRECT_BELOW
-        ? fill(vi.lessonDetail.publishFewQuestions, { n: String(questions.length) })
-        : '');
 
   async function changeStatus(status: 'published' | 'hidden', toastText: string) {
     await api.setLessonStatus(lessonId, status);
@@ -117,7 +109,10 @@ export function LessonDetailPage() {
             type="button"
             role="tab"
             aria-selected={tab === id}
-            onClick={() => setTab(id)}
+            onClick={() => {
+              setTab(id);
+              if (id === 'notes') setNotesOpened(true);
+            }}
             className={`-mb-px border-b-2 pb-3 ${tab === id ? 'border-brand-red font-medium text-brand-red' : 'border-transparent text-admin-ink-secondary'}`}
           >
             {vi.lessonDetail.tabs[id]}
@@ -133,8 +128,8 @@ export function LessonDetailPage() {
         <QuestionsPanel key={lessonId} lessonId={lessonId} courseId={courseId} lessonStatus={info.status} questions={questions} onToast={show} />
       )}
 
-      {tab === 'notes' && (
-        <section aria-label={vi.notes.title}>
+      {notesOpened && (
+        <section aria-label={vi.notes.title} hidden={tab !== 'notes'}>
           <h2 className="mb-4 text-lg font-semibold">{vi.notes.title}</h2>
           <NotesEditor
             key={lessonId}
@@ -142,6 +137,8 @@ export function LessonDetailPage() {
             notes={notes}
             onSaved={() => {
               show(vi.notes.saved);
+              // Without this, coming back to the page would show the text and version from before the save.
+              void queryClient.invalidateQueries({ queryKey: ['lesson', lessonId] });
               void queryClient.invalidateQueries({ queryKey: ['lessons', courseId] });
             }}
           />
@@ -154,7 +151,7 @@ export function LessonDetailPage() {
       {dialog === 'publish' && (
         <ConfirmDialog
           title={fill(vi.courseDetail.publishTitle, { name: info.name })}
-          body={publishBody}
+          body={publishText({ vocabulary, questions })}
           confirmLabel={vi.courseDetail.publishConfirm}
           onCancel={() => setDialog(null)}
           onConfirm={() => changeStatus('published', vi.courseDetail.toastPublished)}
