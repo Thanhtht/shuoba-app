@@ -38,7 +38,7 @@ describe('A03 lesson detail: Câu hỏi tab (E02-REQ-53..59)', () => {
   });
 
   describe('write a question (E02-REQ-53, 54)', () => {
-    it('E02-REQ-53: saves a question with 3 answers and one correct answer', async () => {
+    it('E02-REQ-53: a new question starts with 4 answer fields; saves 3 answers and one correct answer after one is removed', async () => {
       const api = pageApi({}, []);
       const user = userEvent.setup();
       renderApp(api, PAGE);
@@ -47,7 +47,8 @@ describe('A03 lesson detail: Câu hỏi tab (E02-REQ-53..59)', () => {
       await user.type(screen.getByLabelText('Nội dung câu hỏi'), ' Câu mới? ');
       await user.type(screen.getByLabelText('Đáp án 1'), 'Một');
       await user.type(screen.getByLabelText('Đáp án 2'), 'Hai');
-      await user.click(screen.getByRole('button', { name: 'Thêm đáp án' }));
+      expect(screen.getByLabelText('Đáp án 4')).toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: 'Bỏ đáp án 4' }));
       await user.type(screen.getByLabelText('Đáp án 3'), 'Ba');
       await user.click(screen.getByRole('radio', { name: 'Chọn đáp án 3 là đáp án đúng' }));
       await user.click(screen.getByRole('button', { name: 'Lưu câu hỏi' }));
@@ -79,7 +80,7 @@ describe('A03 lesson detail: Câu hỏi tab (E02-REQ-53..59)', () => {
       await user.type(screen.getByLabelText('Đáp án 1'), 'Chỉ một');
       await user.click(screen.getByRole('button', { name: 'Lưu câu hỏi' }));
       expect(screen.getByText('Hãy nhập nội dung câu hỏi.')).toBeInTheDocument();
-      expect(screen.getByText('Đáp án này đang trống.')).toBeInTheDocument();
+      expect(screen.getAllByText('Đáp án này đang trống.')).toHaveLength(3);
       expect(screen.getByText('Hãy chọn một đáp án đúng.')).toBeInTheDocument();
       expect(api.saveQuestion).not.toHaveBeenCalled();
     });
@@ -89,13 +90,16 @@ describe('A03 lesson detail: Câu hỏi tab (E02-REQ-53..59)', () => {
       renderApp(pageApi({}, []), PAGE);
       await openTab(user);
       await user.click((await screen.findAllByRole('button', { name: /Thêm câu hỏi|Thêm câu đầu tiên/ }))[0]!);
-      expect(screen.queryByRole('button', { name: /Bỏ đáp án/ })).not.toBeInTheDocument();
-      await user.click(screen.getByRole('button', { name: 'Thêm đáp án' }));
-      await user.click(screen.getByRole('button', { name: 'Thêm đáp án' }));
+      expect(screen.getAllByRole('button', { name: /Bỏ đáp án/ })).toHaveLength(4);
       expect(screen.getByLabelText('Đáp án 4')).toBeInTheDocument();
       expect(screen.queryByRole('button', { name: 'Thêm đáp án' })).not.toBeInTheDocument();
       await user.click(screen.getByRole('button', { name: 'Bỏ đáp án 4' }));
       expect(screen.queryByLabelText('Đáp án 4')).not.toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: 'Thêm đáp án' }));
+      expect(screen.getByLabelText('Đáp án 4')).toBeInTheDocument();
+      await user.click(screen.getByRole('button', { name: 'Bỏ đáp án 4' }));
+      await user.click(screen.getByRole('button', { name: 'Bỏ đáp án 3' }));
+      expect(screen.queryByRole('button', { name: /Bỏ đáp án/ })).not.toBeInTheDocument();
     });
 
     it('shows the server error when the server refuses the question', async () => {
@@ -107,6 +111,8 @@ describe('A03 lesson detail: Câu hỏi tab (E02-REQ-53..59)', () => {
       await user.type(screen.getByLabelText('Nội dung câu hỏi'), 'Câu?');
       await user.type(screen.getByLabelText('Đáp án 1'), 'A');
       await user.type(screen.getByLabelText('Đáp án 2'), 'B');
+      await user.click(screen.getByRole('button', { name: 'Bỏ đáp án 4' }));
+      await user.click(screen.getByRole('button', { name: 'Bỏ đáp án 3' }));
       await user.click(screen.getByRole('radio', { name: 'Chọn đáp án 1 là đáp án đúng' }));
       await user.click(screen.getByRole('button', { name: 'Lưu câu hỏi' }));
       expect(await screen.findByText(/Câu hỏi chưa hợp lệ/)).toBeInTheDocument();
@@ -156,18 +162,14 @@ describe('A03 lesson detail: Câu hỏi tab (E02-REQ-53..59)', () => {
   });
 
   describe('reminders (E02-REQ-57, 58, 59)', () => {
-    it('E02-REQ-57: with 4 questions the tab says learners must answer all of them correctly; with 5 it does not', async () => {
+    it('E02-REQ-57: the tab itself shows no extra notice (the publish dialog still does)', async () => {
       const four = [1, 2, 3, 4].map((n) => question(`q${n}`, n, `Câu số ${n}`, ['A', 'B']));
       const view = renderApp(pageApi({}, four), PAGE);
       await openTab(userEvent.setup());
-      expect(await screen.findByText(/phải trả lời đúng cả 4 câu|Học viên phải trả lời đúng tất cả/)).toBeInTheDocument();
-      expect(screen.getByText(/Bài có 4 câu hỏi\./)).toBeInTheDocument();
-      view.unmount();
-      const five = [...four, question('q5', 5, 'Câu số 5', ['A', 'B'])];
-      renderApp(pageApi({}, five), PAGE);
-      await openTab(userEvent.setup());
-      await screen.findByText('Câu số 5');
+      await screen.findByText('Câu số 4');
       expect(screen.queryByText('Học viên phải trả lời đúng tất cả')).not.toBeInTheDocument();
+      expect(screen.queryByText(/Bài có 4 câu hỏi\./)).not.toBeInTheDocument();
+      view.unmount();
     });
 
     it('E02-REQ-58: publishing a lesson without questions says learners only tap "Đã học xong", then publishes', async () => {

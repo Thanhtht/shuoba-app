@@ -140,7 +140,7 @@ export function VideoPlayer({ video, getFileUrl }: { video: LessonVideo; getFile
   );
 }
 
-/** One step of the lesson (lecture or situation): the player and the list of its parts. */
+/** One step of the lesson (all lecture and situation videos in the teacher's order): the player and the list of its parts. */
 export function VideoView({ videos, getFileUrl }: { videos: LessonVideo[]; getFileUrl: GetFileUrl }) {
   const [selectedId, setSelectedId] = useState<string | undefined>(undefined);
   const current = videos.find((v) => v.id === selectedId) ?? videos[0];
@@ -157,7 +157,10 @@ export function VideoView({ videos, getFileUrl }: { videos: LessonVideo[]; getFi
                 <span className="lv-part-icon">
                   <PlayIcon />
                 </span>
-                <span className="lv-part-title">{lessonViewText.part.replace('{n}', String(index + 1)).replace('{title}', video.title)}</span>
+                <span className="lv-part-title">
+                  {lessonViewText.part.replace('{n}', String(index + 1)).replace('{title}', video.title)}
+                  <span className="lv-part-kind">{lessonViewText.kind[video.kind]}</span>
+                </span>
                 <span className="lv-part-time">{formatDuration(video.duration_seconds)}</span>
               </button>
             </li>

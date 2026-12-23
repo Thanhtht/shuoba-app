@@ -157,7 +157,7 @@ Learner app: 12 px corners on buttons, chips and answer options; 16 px on cards 
 
 Component tokens are in the frontmatter. Notes:
 - **Lesson path:** 56 px round markers joined by a 2 px vertical line; done = green with a check, current = red with play and a yellow-tinted row, locked = grey with a lock.
-- **Step chips:** one chip per lesson part (Bài giảng, Tình huống, Từ vựng, Ghi chú, Kiểm tra); scroll sideways when they do not fit.
+- **Step chips:** one chip per lesson part (Video, Từ vựng, Ghi chú, Kiểm tra; the Video chip lists lecture and situation videos together in CMS order, each with its type as a small label); scroll sideways when they do not fit.
 - **Video player:** dark video area, red control bar (play, seek bar, time, full screen), username watermark over the video in white at 55% opacity.
 - **Answer option:** letter badge, answer text, and after submission a ✓ Đúng or ✗ Sai tag.
 - **Admin table:** plain table, light header text, thin row dividers, a status pill column and an edit icon column.

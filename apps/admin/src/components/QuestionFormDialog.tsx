@@ -28,7 +28,7 @@ export function QuestionFormDialog({
 }) {
   const api = useApi();
   const [text, setText] = useState(question?.text ?? '');
-  const [answers, setAnswers] = useState<string[]>(question ? question.answers.map((a) => a.text) : ['', '']);
+  const [answers, setAnswers] = useState<string[]>(question ? question.answers.map((a) => a.text) : ['', '', '', '']);
   const [correctIndex, setCorrectIndex] = useState<number | null>(() => {
     if (!question || !correctAnswerId) return null;
     const index = question.answers.findIndex((a) => a.id === correctAnswerId);
@@ -61,7 +61,7 @@ export function QuestionFormDialog({
     setCorrectIndex((current) => (current === null ? null : current === index ? null : current > index ? current - 1 : current));
   }
 
-  const dirty = text !== (question?.text ?? '') || answers.join('\u0000') !== (question ? question.answers.map((a) => a.text).join('\u0000') : '\u0000');
+  const dirty = text !== (question?.text ?? '') || answers.join('\u0000') !== (question ? question.answers.map((a) => a.text).join('\u0000') : ['', '', '', ''].join('\u0000'));
 
   return (
     <Modal title={question ? f.editTitle : f.addTitle} onClose={onClose} dirty={dirty && !save.isPending}>
