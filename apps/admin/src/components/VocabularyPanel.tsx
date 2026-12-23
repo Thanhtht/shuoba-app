@@ -141,8 +141,7 @@ export function VocabularyPanel({ lessonId, courseId, words, onToast }: { lesson
     <section aria-label={vi.vocab.title}>
       <div className="mb-4 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="mb-1 text-lg font-semibold">{vi.vocab.title}</h2>
-          <p className="text-admin-ink-secondary">{vi.vocab.hint}</p>
+          <h2 className="text-lg font-semibold">{vi.vocab.title}</h2>
         </div>
         <div className="flex items-center gap-4">
           <button type="button" className="text-brand-red" onClick={() => setDialog({ kind: 'voice' })}>

@@ -135,8 +135,7 @@ export function LessonDetailPage() {
 
       {tab === 'notes' && (
         <section aria-label={vi.notes.title}>
-          <h2 className="mb-1 text-lg font-semibold">{vi.notes.title}</h2>
-          <p className="mb-4 text-admin-ink-secondary">{vi.notes.hint}</p>
+          <h2 className="mb-4 text-lg font-semibold">{vi.notes.title}</h2>
           <NotesEditor
             key={lessonId}
             lessonId={lessonId}

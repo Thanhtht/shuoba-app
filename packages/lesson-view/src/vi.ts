@@ -1,8 +1,9 @@
 // Text of the lesson view (language: vi). Learner wording: "bạn", short and everyday (EXPERIENCE.md, Voice).
 export const lessonViewText = {
   lesson: 'Bài {n}',
-  steps: { lecture: 'Bài giảng', situation: 'Tình huống', vocabulary: 'Từ vựng', notes: 'Ghi chú', questions: 'Câu hỏi' },
+  steps: { video: 'Video', vocabulary: 'Từ vựng', notes: 'Ghi chú', questions: 'Câu hỏi' },
   part: 'Phần {n} · {title}',
+  kind: { lecture: 'Bài giảng', situation: 'Tình huống' },
   play: 'Phát',
   pause: 'Tạm dừng',
   seek: 'Tua video',

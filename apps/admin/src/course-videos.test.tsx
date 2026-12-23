@@ -334,15 +334,13 @@ describe('E02-REQ-64: an upload left by a closed tab', () => {
 
 // The lesson view in the preview plays the stored files through links (BR-07).
 describe('E02-REQ-23: the phone-frame preview plays the lesson videos', () => {
-  it('shows the lecture and situation chips and asks for a private link', async () => {
+  it('shows one Video chip with all videos in CMS order and asks for a private link', async () => {
     const api = pageApi();
     renderApp(api, PAGE);
     await userEvent.setup().click(await screen.findByRole('button', { name: 'Xem như học viên' }));
     const frame = await screen.findByTestId('phone-frame');
-    expect(await within(frame).findByRole('tab', { name: 'Bài giảng' })).toBeInTheDocument();
-    expect(within(frame).getByRole('tab', { name: 'Tình huống' })).toBeInTheDocument();
+    expect(await within(frame).findByRole('tab', { name: 'Video' })).toBeInTheDocument();
+    expect(within(frame).getByRole('button', { name: /Phần 2 · Gặp tổ trưởng/ })).toHaveTextContent('Tình huống');
     await waitFor(() => expect(api.getFileUrl).toHaveBeenCalledWith('lesson-videos', 'a/b/c/v1.mp4'));
-    fireEvent.click(within(frame).getByRole('tab', { name: 'Tình huống' }));
-    expect(within(frame).getByRole('button', { name: /Phần 1 · Gặp tổ trưởng/ })).toBeInTheDocument();
   });
 });

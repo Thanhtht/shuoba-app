@@ -239,6 +239,13 @@
   flex: 1;
   min-width: 0;
 }
+.lesson-view .lv-part-kind {
+  display: block;
+  color: var(--lv-ink-secondary);
+  font-size: 13px;
+  line-height: 18px;
+  font-weight: 400;
+}
 .lesson-view .lv-part-time {
   flex: none;
   color: var(--lv-ink-secondary);

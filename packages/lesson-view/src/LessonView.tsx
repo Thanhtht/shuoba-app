@@ -15,7 +15,7 @@ export interface LessonViewProps {
 }
 
 interface Step {
-  id: 'lecture' | 'situation' | 'vocabulary' | 'questions' | 'notes';
+  id: 'video' | 'vocabulary' | 'questions' | 'notes';
   label: string;
 }
 
@@ -25,10 +25,9 @@ interface Step {
  */
 export function LessonView({ content, getFileUrl, lessonNumber }: LessonViewProps) {
   const steps: Step[] = [];
-  const lectures = content.videos.filter((v) => v.kind === 'lecture');
-  const situations = content.videos.filter((v) => v.kind === 'situation');
-  if (lectures.length > 0) steps.push({ id: 'lecture', label: lessonViewText.steps.lecture });
-  if (situations.length > 0) steps.push({ id: 'situation', label: lessonViewText.steps.situation });
+  // One video step in the order the teacher set in the CMS; the type (lecture / situation) stays as a label per part.
+  const videos = [...content.videos].sort((a, b) => a.position - b.position);
+  if (videos.length > 0) steps.push({ id: 'video', label: lessonViewText.steps.video });
   if (content.vocabulary.length > 0) steps.push({ id: 'vocabulary', label: lessonViewText.steps.vocabulary });
   if (content.questions.length > 0) steps.push({ id: 'questions', label: lessonViewText.steps.questions });
   if (content.notes && notesHaveContent(content.notes.content)) steps.push({ id: 'notes', label: lessonViewText.steps.notes });
@@ -59,8 +58,7 @@ export function LessonView({ content, getFileUrl, lessonNumber }: LessonViewProp
       </header>
       <div className="lv-body">
         {!current && <p className="lv-empty">{lessonViewText.empty}</p>}
-        {current?.id === 'lecture' && <VideoView key="lecture" videos={lectures} getFileUrl={getFileUrl} />}
-        {current?.id === 'situation' && <VideoView key="situation" videos={situations} getFileUrl={getFileUrl} />}
+        {current?.id === 'video' && <VideoView key="video" videos={videos} getFileUrl={getFileUrl} />}
         {current?.id === 'vocabulary' && <VocabularyView key="vocabulary" words={content.vocabulary} getFileUrl={getFileUrl} />}
         {current?.id === 'questions' && <QuestionsView key="questions" questions={content.questions} />}
         {current?.id === 'notes' && content.notes && <NotesView doc={content.notes.content} getFileUrl={getFileUrl} />}

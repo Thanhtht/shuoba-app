@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { LessonQuestion, LessonStatus } from '@shuoba/lesson-view';
 import { useApi } from '../auth/AuthProvider.tsx';
-import { fill, vi } from '../i18n/vi.ts';
+import { vi } from '../i18n/vi.ts';
 import { errorText } from '../lib/errorText.ts';
 import { moveId } from '../lib/order.ts';
 import { ConfirmDialog } from './ConfirmDialog.tsx';
@@ -76,8 +76,7 @@ export function QuestionsPanel({
     <section aria-label={vi.questions.title}>
       <div className="mb-4 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="mb-1 text-lg font-semibold">{vi.questions.title}</h2>
-          <p className="max-w-xl text-admin-ink-secondary">{vi.questions.hint}</p>
+          <h2 className="text-lg font-semibold">{vi.questions.title}</h2>
         </div>
         <button type="button" className={primaryButtonClass} onClick={() => setDialog({ kind: 'add' })}>
           {vi.questions.add}
@@ -94,12 +93,6 @@ export function QuestionsPanel({
         <div className="mb-4 rounded-sm bg-status-info-bg p-4 text-status-info-ink">
           <p className="font-medium">{vi.questions.noQuizTitle}</p>
           <p>{vi.questions.noQuizBody}</p>
-        </div>
-      )}
-      {questions.length > 0 && questions.length < ALL_CORRECT_BELOW && (
-        <div className="mb-4 rounded-sm bg-status-warn-bg p-4 text-status-warn-ink">
-          <p className="font-medium">{vi.questions.fewTitle}</p>
-          <p>{fill(vi.questions.fewBody, { n: String(questions.length) })}</p>
         </div>
       )}
 

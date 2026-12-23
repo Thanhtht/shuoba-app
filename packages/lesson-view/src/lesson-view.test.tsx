@@ -114,13 +114,15 @@ describe('LessonView videos', () => {
     video({ id: 'v3', kind: 'situation', title: 'Gặp tổ trưởng', position: 3, file_path: 'a/b/c/v3.mp4', duration_seconds: null }),
   ];
 
-  it('E02-REQ-23: one chip per kind that has videos, the first step is the lecture, parts are listed with their length', async () => {
+  it('E02-REQ-23: one Video chip, parts listed in teacher order with their type and length', async () => {
     const getFileUrl = vi.fn().mockResolvedValue('https://files.example/v1.mp4');
     render(<LessonView content={content({ videos })} getFileUrl={getFileUrl} />);
-    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['Bài giảng', 'Tình huống', 'Ghi chú']);
-    expect(screen.getByRole('tab', { name: 'Bài giảng', selected: true })).toBeInTheDocument();
+    expect(screen.getAllByRole('tab').map((t) => t.textContent)).toEqual(['Video', 'Ghi chú']);
+    expect(screen.getByRole('tab', { name: 'Video', selected: true })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Phần 1 · Chào và xin phép/ })).toHaveTextContent('6:05');
     expect(screen.getByRole('button', { name: /Phần 2 · Nói lý do/ })).toHaveTextContent('4:00');
+    expect(screen.getByRole('button', { name: /Phần 3 · Gặp tổ trưởng/ })).toHaveTextContent('Tình huống');
+    expect(screen.getByRole('button', { name: /Phần 1 · Chào và xin phép/ })).toHaveTextContent('Bài giảng');
     await waitFor(() => expect(getFileUrl).toHaveBeenCalledWith('lesson-videos', 'a/b/c/v1.mp4'));
     const player = await screen.findByLabelText('Chào và xin phép');
     expect(player).toHaveAttribute('src', 'https://files.example/v1.mp4');
@@ -128,15 +130,12 @@ describe('LessonView videos', () => {
     expect(player).toHaveAttribute('controlslist', expect.stringContaining('nodownload'));
   });
 
-  it('plays the part the learner taps, and the situation step lists only situation videos', async () => {
+  it('plays the part the learner taps', async () => {
     const getFileUrl = vi.fn(async (_bucket: string, path: string) => `https://files.example/${path}`);
     render(<LessonView content={content({ videos })} getFileUrl={getFileUrl} />);
     fireEvent.click(screen.getByRole('button', { name: /Phần 2 · Nói lý do/ }));
     expect(await screen.findByLabelText('Nói lý do')).toHaveAttribute('src', 'https://files.example/a/b/c/v2.mp4');
     expect(screen.getByRole('button', { name: /Phần 2/ })).toHaveAttribute('aria-current', 'true');
-    fireEvent.click(screen.getByRole('tab', { name: 'Tình huống' }));
-    expect(screen.queryByRole('button', { name: /Nói lý do/ })).not.toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Phần 1 · Gặp tổ trưởng/ })).toBeInTheDocument();
   });
 
   it('BR-07: asks for a new link when the video fails, after the learner taps "Thử lại"', async () => {

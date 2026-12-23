@@ -211,8 +211,7 @@ export function VideosPanel({
     <section aria-label={vi.video.title}>
       <div className="mb-4 flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h2 className="mb-1 text-lg font-semibold">{vi.video.title}</h2>
-          <p className="text-admin-ink-secondary">{vi.video.hint}</p>
+          <h2 className="text-lg font-semibold">{vi.video.title}</h2>
         </div>
         <div className="flex items-center gap-4">
           <HandBrakeLink />
