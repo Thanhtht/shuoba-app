@@ -33,7 +33,7 @@ A teacher writes multiple-choice questions, sees what they mean for passing, and
 - **E02-REQ-54 — Invalid question:** IF a question has empty or equal answers, or no correct answer, THEN the admin website shall refuse it with a field error.
 - **E02-REQ-55 — Manage questions:** WHEN a teacher edits, moves or confirms deleting a question, the system shall apply the change at once.
 - **E02-REQ-56 — Answers stay hidden:** The system shall store correct answers apart from questions and refuse every learner request for them (BR-09).
-- **E02-REQ-57 — Few questions reminder:** WHILE a lesson has 1–4 questions, the admin website shall show that learners must answer all correctly to pass.
+- **E02-REQ-57 — Few questions reminder:** IF a teacher publishes a lesson with 1–4 questions, THEN the admin website shall say learners must answer all correctly to pass, then allow it.
 - **E02-REQ-58 — No quiz reminder:** IF a teacher publishes a lesson without questions, THEN the admin website shall say learners only tap "Đã học xong", then allow it.
 - **E02-REQ-59 — Remove last question:** IF a teacher deletes the last question of a published lesson, THEN the admin website shall confirm the lesson becomes one without a quiz.
 
@@ -52,7 +52,7 @@ A teacher writes multiple-choice questions, sees what they mean for passing, and
 | E02-REQ-53 | A question with 4 answers, one correct | Saved and shown in the preview without the answer | Automated test |
 | E02-REQ-54 | Two equal answers; one answer only; no correct answer | Each refused with a field error | Negative test |
 | E02-REQ-56 | A learner account asks for the correct answers | Nothing returned | Database test |
-| E02-REQ-57 | 4 questions; then 5 | Reminder shows; then disappears | Automated test |
+| E02-REQ-57 | Publish with 4 questions; then with 5 | Reminder shows; then no reminder | Automated test |
 | E02-REQ-58 | Publish a lesson without questions | Reminder shows; publishing works | Automated test |
 | E02-REQ-59 | Delete the only question of a published lesson | Confirmation names the consequence | Automated test |
 | E02-REQ-62 | Epic end | Checklist marks QT-01 to QT-05 and QT-11 | Manual check |

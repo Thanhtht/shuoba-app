@@ -12,11 +12,13 @@ import { useToast } from '../components/Toast.tsx';
 import { fill, vi } from '../i18n/vi.ts';
 import { errorText } from '../lib/errorText.ts';
 import { moveId } from '../lib/order.ts';
+import { publishText } from '../lib/publishText.ts';
 
 type Dialog =
   | { kind: 'create' }
   | { kind: 'edit'; lesson: LessonRow }
-  | { kind: 'publish' | 'hide' | 'show' | 'delete'; lesson: LessonRow }
+  | { kind: 'publish'; lesson: LessonRow; body: string }
+  | { kind: 'hide' | 'show' | 'delete'; lesson: LessonRow }
   | null;
 
 const TONE = { draft: 'info', published: 'ok', hidden: 'muted' } as const;
@@ -52,6 +54,17 @@ export function CourseDetailPage() {
       setProblem(errorText(e));
     } finally {
       await refresh();
+    }
+  }
+
+  /** Reads the lesson first, so the dialog gives the same reminders as on the lesson page (E02-REQ-49, 57, 58). */
+  async function openPublish(lesson: LessonRow) {
+    setProblem(undefined);
+    try {
+      const content = await queryClient.fetchQuery({ queryKey: ['lesson', lesson.id], queryFn: () => api.getLessonContent(lesson.id) });
+      setDialog({ kind: 'publish', lesson, body: publishText(content) });
+    } catch (e) {
+      setProblem(errorText(e));
     }
   }
 
@@ -160,7 +173,7 @@ export function CourseDetailPage() {
                     <span className="flex justify-end gap-4">
                       {lesson.status === 'draft' && (
                         <>
-                          <button type="button" className="text-brand-red" aria-label={`${vi.courseDetail.publish} ${lesson.name}`} onClick={() => setDialog({ kind: 'publish', lesson })}>
+                          <button type="button" className="text-brand-red" aria-label={`${vi.courseDetail.publish} ${lesson.name}`} onClick={() => void openPublish(lesson)}>
                             {vi.courseDetail.publish}
                           </button>
                           {lesson.first_published_at === null && (
@@ -208,7 +221,7 @@ export function CourseDetailPage() {
       {dialog?.kind === 'publish' && (
         <ConfirmDialog
           title={fill(vi.courseDetail.publishTitle, { name: dialog.lesson.name })}
-          body={vi.courseDetail.publishBody}
+          body={dialog.body}
           confirmLabel={vi.courseDetail.publishConfirm}
           onCancel={() => setDialog(null)}
           onConfirm={async () => {

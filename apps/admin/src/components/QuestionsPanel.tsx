@@ -13,9 +13,6 @@ import { TableCard } from './page.tsx';
 
 type Dialog = { kind: 'add' } | { kind: 'edit' | 'delete'; question: LessonQuestion } | null;
 
-/** Below this many questions a learner must answer all of them correctly: 80% to pass (E02-REQ-57). */
-export const ALL_CORRECT_BELOW = 5;
-
 /**
  * The Câu hỏi tab of a lesson (A03 tab, A04 editor): list, add, edit, order, delete (E02-REQ-53..59). The correct
  * answer is read from the answer-key table, which only teachers can read (BR-09); the lesson content itself never has it.

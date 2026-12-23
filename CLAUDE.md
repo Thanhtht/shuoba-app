@@ -21,6 +21,7 @@
 
 - Before opening a pull request for a story, check the build against every decision in the epic's Notes, not only against the requirement list.
 - Before asking Thành to test, deploy the backend part to the development project first (`deploy-dev.yml`).
+- Before reporting an epic as finished, walk its whole flow as a real user in a real browser on a test build, with changes made on several screens or tabs in one visit. Tests of single screens are not enough.
 - Report a check that was skipped as "not run", never as passed.
 
 ## Design system (binding)

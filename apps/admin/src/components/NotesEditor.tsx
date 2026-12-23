@@ -1,4 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { useNavigate } from 'react-router';
+import { NodeSelection, TextSelection } from '@tiptap/pm/state';
 import { EditorContent, useEditor, useEditorState, type Editor } from '@tiptap/react';
 import { NotesView, notesHaveContent, sanitizeNotes, type NotesDoc, type NotesNode } from '@shuoba/lesson-view';
 import { useApi } from '../auth/AuthProvider.tsx';
@@ -7,6 +10,7 @@ import { ApiError, type AdminApi } from '../lib/api.ts';
 import { errorText } from '../lib/errorText.ts';
 import { NoteImageError, prepareNoteImage } from '../lib/noteImage.ts';
 import { createNotesExtensions } from '../lib/notesExtensions.ts';
+import { ConfirmDialog } from './ConfirmDialog.tsx';
 import { Modal, primaryButtonClass, secondaryButtonClass } from './Modal.tsx';
 
 /** While editing, images need a link the browser can open; the stored document keeps only the path (AD-32). */
@@ -105,6 +109,8 @@ function EditorBody({ lessonId, initial, initialVersion, onSaved }: EditorBodyPr
   const [error, setError] = useState<string>();
   const [conflict, setConflict] = useState(false);
   const [newer, setNewer] = useState<{ doc: NotesDoc; version: number } | null>(null);
+  const [leaveTo, setLeaveTo] = useState<string>();
+  const navigate = useNavigate();
   const fileInput = useRef<HTMLInputElement>(null);
 
   const editor = useEditor({
@@ -118,8 +124,21 @@ function EditorBody({ lessonId, initial, initialVersion, onSaved }: EditorBodyPr
     if (!dirty) return;
     // Closing the tab with unsaved notes asks first.
     const warn = (event: BeforeUnloadEvent) => event.preventDefault();
+    // So does a link to another page of the website, which the browser does not see as closing the tab.
+    const warnLink = (event: MouseEvent) => {
+      const link = event.target instanceof Element ? event.target.closest('a[href]') : null;
+      if (!(link instanceof HTMLAnchorElement) || link.target === '_blank' || link.origin !== window.location.origin) return;
+      if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey) return; // opens another tab
+      event.preventDefault();
+      event.stopPropagation();
+      setLeaveTo(link.pathname + link.search);
+    };
     window.addEventListener('beforeunload', warn);
-    return () => window.removeEventListener('beforeunload', warn);
+    document.addEventListener('click', warnLink, true);
+    return () => {
+      window.removeEventListener('beforeunload', warn);
+      document.removeEventListener('click', warnLink, true);
+    };
   }, [dirty]);
 
   if (!editor) return null;
@@ -181,7 +200,20 @@ function EditorBody({ lessonId, initial, initialVersion, onSaved }: EditorBodyPr
       const { blob, extension } = await prepareNoteImage(file);
       const path = await api.uploadNoteImage(lessonId, blob, extension);
       const src = await api.getFileUrl('lesson-images', path);
-      editor.chain().focus().insertContent({ type: 'image', attrs: { src, path } }).run();
+      editor
+        .chain()
+        .focus()
+        .insertContent({ type: 'image', attrs: { src, path } })
+        .command(({ tr }) => {
+          // The editor leaves the new image selected, and typing would replace it: put the cursor in the line below.
+          if (!(tr.selection instanceof NodeSelection)) return true;
+          const below = tr.selection.to;
+          const paragraph = editor.schema.nodes.paragraph;
+          if (!tr.doc.resolve(below).nodeAfter?.isTextblock && paragraph) tr.insert(below, paragraph.create());
+          tr.setSelection(TextSelection.create(tr.doc, below + 1));
+          return true;
+        })
+        .run();
       setDirty(true);
     } catch (e) {
       if (e instanceof NoteImageError) {
@@ -240,6 +272,21 @@ function EditorBody({ lessonId, initial, initialVersion, onSaved }: EditorBodyPr
           {saving ? vi.notes.saving : vi.notes.save}
         </button>
       </div>
+
+      {/* Outside the tab panel, which is hidden while another tab is open. */}
+      {leaveTo !== undefined &&
+        createPortal(
+          <ConfirmDialog
+            title={vi.notes.leaveTitle}
+            body={vi.notes.leaveBody}
+            confirmLabel={vi.notes.leaveConfirm}
+            onCancel={() => setLeaveTo(undefined)}
+            onConfirm={async () => {
+              await navigate(leaveTo);
+            }}
+          />,
+          document.body,
+        )}
 
       {newer && (
         <Modal title={vi.notes.newerTitle} onClose={() => setNewer(null)}>

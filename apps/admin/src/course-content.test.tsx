@@ -131,6 +131,19 @@ describe('A02 course detail (E02-REQ-06..17)', () => {
     expect(await screen.findByText('Đã đăng bài.')).toBeInTheDocument();
   });
 
+  it('E02-REQ-49, 58: the course page gives the same reminders as the lesson page before publishing', async () => {
+    const word = { id: 'w1', position: 1, hanzi: '请假', pinyin: 'qǐngjià', meaning: 'xin nghỉ', audio_status: 'failed' as const, audio_source: null, audio_path: null };
+    const api = makeApi({
+      listLessons: vitest.fn().mockResolvedValue([makeLesson({ word_count: 1 })]),
+      getLessonContent: vitest.fn().mockResolvedValue(makeLessonContent({ vocabulary: [word] })),
+    });
+    renderApp(api, '/courses/course-1');
+    await userEvent.setup().click(await screen.findByRole('button', { name: 'Đăng bài Chào hỏi đồng nghiệp' }));
+    const dialog = await screen.findByRole('alertdialog');
+    expect(within(dialog).getByText(/Có 1 từ chưa có âm thanh/)).toBeInTheDocument();
+    expect(within(dialog).getByText(/Bài chưa có câu hỏi/)).toBeInTheDocument();
+  });
+
   it('E02-REQ-10: an empty lesson is refused with the reason and stays a draft', async () => {
     const api = lessonApi({ setLessonStatus: vitest.fn().mockRejectedValue(new ApiError('LESSON_EMPTY')) });
     renderApp(api, '/courses/course-1');
@@ -237,6 +250,49 @@ describe('A03 lesson detail: notes (E02-REQ-18..21, 63) and preview (E02-REQ-22.
     expect(await screen.findByText('Đã lưu ghi chú.')).toBeInTheDocument();
   });
 
+  it('unsaved notes are still there after a look at another tab', async () => {
+    renderApp(lessonPageApi(), '/courses/course-1/lessons/l1');
+    const editor = await editorOf();
+    act(() => {
+      editor.commands.insertContent('Chưa kịp lưu');
+    });
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('tab', { name: 'Video' }));
+    await user.click(screen.getByRole('tab', { name: 'Ghi chú' }));
+    expect(screen.getByText(/Chưa kịp lưu/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Lưu ghi chú' })).toBeEnabled();
+  });
+
+  it('a save reads the lesson again, so a later visit opens the saved text and version', async () => {
+    const api = lessonPageApi();
+    renderApp(api, '/courses/course-1/lessons/l1');
+    const editor = await editorOf();
+    act(() => {
+      editor.commands.insertContent('Mới');
+    });
+    const before = (api.getLessonContent as ReturnType<typeof vitest.fn>).mock.calls.length;
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Lưu ghi chú' }));
+    await waitFor(() => expect((api.getLessonContent as ReturnType<typeof vitest.fn>).mock.calls.length).toBeGreaterThan(before));
+  });
+
+  it('asks before a link leaves the page with unsaved notes, also from another tab', async () => {
+    renderApp(lessonPageApi(), '/courses/course-1/lessons/l1');
+    const editor = await editorOf();
+    act(() => {
+      editor.commands.insertContent('Chưa kịp lưu');
+    });
+    const user = userEvent.setup();
+    await user.click(screen.getByRole('tab', { name: 'Video' }));
+    await user.click(screen.getByRole('link', { name: /^←/ }));
+    const dialog = screen.getByRole('alertdialog');
+    expect(within(dialog).getByText('Rời trang khi ghi chú chưa lưu?')).toBeInTheDocument();
+    await user.click(within(dialog).getByRole('button', { name: 'Huỷ' }));
+    expect(screen.getByRole('tab', { name: 'Ghi chú' })).toBeInTheDocument();
+    await user.click(screen.getByRole('link', { name: /^←/ }));
+    await user.click(screen.getByRole('button', { name: 'Rời trang' }));
+    expect(await screen.findByRole('button', { name: 'Thêm bài học' })).toBeInTheDocument();
+  });
+
   it('E02-REQ-63: when another teacher saved first, warns and offers to view the newer notes or overwrite them', async () => {
     const newer = { type: 'doc' as const, content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Bản của Cô Mai' }] }] };
     const getLessonContent = vitest
@@ -306,6 +362,28 @@ describe('A03 lesson detail: notes (E02-REQ-18..21, 63) and preview (E02-REQ-22.
     await userEvent.setup({ applyAccept: false }).upload(screen.getByTestId('notes-image-input'), gif);
     expect(await screen.findByRole('alert')).toHaveTextContent('Chỉ nhận ảnh JPG hoặc PNG');
     expect(api.uploadNoteImage).not.toHaveBeenCalled();
+  });
+
+  it('the cursor is in the line below a new image, so typing does not replace the image', async () => {
+    vitest.stubGlobal('createImageBitmap', vitest.fn().mockResolvedValue({ width: 10, height: 10, close: () => undefined }));
+    const context = vitest.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue({ drawImage: () => undefined } as never);
+    const toBlob = vitest.spyOn(HTMLCanvasElement.prototype, 'toBlob').mockImplementation((done) => done(new Blob(['x'], { type: 'image/png' })));
+    try {
+      renderApp(lessonPageApi(), '/courses/course-1/lessons/l1');
+      const editor = await editorOf();
+      act(() => {
+        editor.commands.setTextSelection(editor.state.doc.content.size - 1); // the usual case: the image goes at the end
+      });
+      await userEvent.setup().upload(screen.getByTestId('notes-image-input'), new File(['x'], 'anh.png', { type: 'image/png' }));
+      await waitFor(() => expect(JSON.stringify(editor.getJSON())).toContain('"image"'));
+      // An image that stays selected would be replaced by the next key press.
+      expect(editor.state.selection.$from.parent.type.name).toBe('paragraph');
+      expect(editor.state.selection.empty).toBe(true);
+    } finally {
+      context.mockRestore();
+      toBlob.mockRestore();
+      vitest.unstubAllGlobals();
+    }
   });
 
   it('E02-REQ-22, 23: "Xem như học viên" shows the saved lesson in a phone frame, whatever its status', async () => {
