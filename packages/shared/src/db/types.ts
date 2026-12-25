@@ -100,3 +100,14 @@ export interface CourseLessonRow {
   /** First word of the next lesson, for the "Học tiếp" card. */
   first_hanzi: string | null;
 }
+
+/** Row returned by the `get_review_words()` SQL function: a word of an open lesson, for the flip-card review. */
+export interface ReviewWordRow {
+  id: string;
+  hanzi: string;
+  pinyin: string;
+  meaning: string;
+  audio_status: 'pending' | 'ready' | 'failed';
+  /** Storage path in the private `lesson-audio` bucket. */
+  audio_path: string | null;
+}

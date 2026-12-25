@@ -77,6 +77,7 @@ export function makeApi(overrides: Partial<LearnerApi> = {}): LearnerApi {
     setPassword: vitest.fn().mockResolvedValue(undefined),
     getMyCourses: vitest.fn().mockResolvedValue([makeCourse()]),
     getCourseLessons: vitest.fn().mockResolvedValue(makeLessons()),
+    getReviewWords: vitest.fn().mockResolvedValue([]),
     getLessonContent: vitest.fn().mockImplementation(async (id: string) => makeContent(id)),
     markLessonDone: vitest.fn().mockResolvedValue('2026-12-24T00:00:00Z'),
     getFileUrl: vitest.fn().mockResolvedValue('https://files.test/x'),
