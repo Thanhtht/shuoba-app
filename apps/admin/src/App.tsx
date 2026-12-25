@@ -5,6 +5,7 @@ import { Layout } from './components/Layout.tsx';
 import { AdminAccountsPage } from './pages/AdminAccountsPage.tsx';
 import { AuditLogPage } from './pages/AuditLogPage.tsx';
 import { CohortListPage } from './pages/CohortListPage.tsx';
+import { CohortOverviewPage } from './pages/CohortOverviewPage.tsx';
 import { CourseDetailPage } from './pages/CourseDetailPage.tsx';
 import { CourseListPage } from './pages/CourseListPage.tsx';
 import { ChangePasswordPage } from './pages/ChangePasswordPage.tsx';
@@ -38,6 +39,7 @@ export function App() {
       <Route path="/login" element={<LoginPage />} />
       <Route element={<RequireAdmin />}>
         <Route index element={<CohortListPage />} />
+        <Route path="cohorts/:cohortId" element={<CohortOverviewPage />} />
         <Route path="learners" element={<LearnerListPage />} />
         <Route path="learners/:id" element={<LearnerDetailPage />} />
         <Route path="courses" element={<CourseListPage />} />

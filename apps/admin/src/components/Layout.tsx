@@ -33,13 +33,15 @@ function NavGroup({ title, icon, active, children }: { title: string; icon: Reac
   );
 }
 
-function NavItem({ to, end, dot, children }: { to: string; end?: boolean; dot: Dot; children: ReactNode }) {
+function NavItem({ to, end, dot, alsoActiveUnder, children }: { to: string; end?: boolean; dot: Dot; alsoActiveUnder?: string; children: ReactNode }) {
+  const { pathname } = useLocation();
+  const under = alsoActiveUnder !== undefined && pathname.startsWith(alsoActiveUnder);
   return (
     <NavLink
       to={to}
       end={end ?? false}
       className={({ isActive }) =>
-        `flex items-center gap-3 rounded-md py-2 pl-[22px] pr-3 text-sm ${isActive ? 'bg-tint-red font-medium text-brand-red' : 'text-admin-ink-table'}`
+        `flex items-center gap-3 rounded-md py-2 pl-[22px] pr-3 text-sm ${isActive || under ? 'bg-tint-red font-medium text-brand-red' : 'text-admin-ink-table'}`
       }
     >
       <span aria-hidden="true" className={`size-2 shrink-0 rounded-full border-2 ${DOT_CLASS[dot]}`} />
@@ -86,7 +88,7 @@ export function Layout() {
               </GroupIcon>
             }
           >
-            <NavItem to="/" end dot="yellow">
+            <NavItem to="/" end dot="yellow" alsoActiveUnder="/cohorts/">
               {vi.nav.cohorts}
             </NavItem>
             <NavItem to="/learners" dot="green">

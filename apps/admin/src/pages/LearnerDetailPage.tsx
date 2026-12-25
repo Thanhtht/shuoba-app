@@ -6,8 +6,9 @@ import { ConfirmDialog } from '../components/ConfirmDialog.tsx';
 import { inputClass, secondaryButtonClass, selectClass } from '../components/Modal.tsx';
 import { OneTimePasswordDialog } from '../components/OneTimePasswordDialog.tsx';
 import { PageHeader, StatusPill, TableCard } from '../components/page.tsx';
-import { fill, formatDate, formatPhone, vi } from '../i18n/vi.ts';
+import { fill, formatDate, formatDateTime, formatPhone, vi } from '../i18n/vi.ts';
 import type { LearnerEnrollment, ResetResult } from '../lib/api.ts';
+import { todayInVietnam } from '../lib/dates.ts';
 import { errorText } from '../lib/errorText.ts';
 
 type Dialog =
@@ -21,11 +22,6 @@ type Dialog =
   | { kind: 'anonymize' }
   | null;
 
-/** Today in Vietnam time as `YYYY-MM-DD` (INV-4: access ends at the end of its last day, UTC+7). */
-function todayInVietnam(): string {
-  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(new Date());
-}
-
 /** A07 learner detail: enrollments with access end dates and the account actions (E01-REQ-27 to E01-REQ-35). */
 export function LearnerDetailPage() {
   const { id = '' } = useParams();
@@ -33,6 +29,7 @@ export function LearnerDetailPage() {
   const queryClient = useQueryClient();
   const detail = useQuery({ queryKey: ['learner', id], queryFn: () => api.getLearner(id) });
   const cohorts = useQuery({ queryKey: ['cohorts'], queryFn: () => api.listCohorts() });
+  const courseProgress = useQuery({ queryKey: ['learner-progress', id], queryFn: () => api.getLearnerProgress(id) });
   const [dialog, setDialog] = useState<Dialog>(null);
   const [reset, setReset] = useState<ResetResult | null>(null);
   const [toast, setToast] = useState<string | null>(null);
@@ -52,6 +49,8 @@ export function LearnerDetailPage() {
   async function refresh() {
     await Promise.all([
       queryClient.invalidateQueries({ queryKey: ['learner', id] }),
+      queryClient.invalidateQueries({ queryKey: ['learner-progress', id] }),
+      queryClient.invalidateQueries({ queryKey: ['cohort-progress'] }),
       queryClient.invalidateQueries({ queryKey: ['learners'] }),
       queryClient.invalidateQueries({ queryKey: ['cohorts'] }),
       queryClient.invalidateQueries({ queryKey: ['audit'] }),
@@ -211,6 +210,58 @@ export function LearnerDetailPage() {
         )}
       </section>
 
+      <section className="mb-8">
+        <h2 className="mb-3 text-lg font-semibold">{vi.learnerProgress.title}</h2>
+        {courseProgress.isPending && <p className="text-admin-ink-secondary">{vi.common.loading}</p>}
+        {courseProgress.isError && (
+          <p role="alert" className="rounded-sm bg-error-tint p-4 text-error-ink">
+            {vi.learnerProgress.loadFailed}{' '}
+            <button type="button" className="font-medium underline" onClick={() => void courseProgress.refetch()}>
+              {vi.common.retry}
+            </button>
+          </p>
+        )}
+        {courseProgress.isSuccess && courseProgress.data.length === 0 && <p className="rounded-sm bg-surface p-6">{vi.learnerProgress.empty}</p>}
+        {courseProgress.isSuccess &&
+          courseProgress.data.map((course) => (
+            <div key={course.enrollment_id} className="mb-6">
+              <h3 className="mb-2 font-medium">{fill(vi.learnerProgress.course, { course: course.course_name, cohort: course.cohort_name ?? '' })}</h3>
+              {course.lessons.length === 0 ? (
+                <p className="rounded-sm bg-surface p-6">{vi.learnerProgress.noLessons}</p>
+              ) : (
+                <TableCard>
+                  <table className="w-full text-left">
+                    <thead>
+                      <tr className="text-[13px] font-normal text-admin-ink-table-head">
+                        <th className="px-5 py-4 font-normal">{vi.learnerProgress.columns.lesson}</th>
+                        <th className="px-5 py-4 font-normal">{vi.learnerProgress.columns.state}</th>
+                        <th className="px-5 py-4 font-normal">{vi.learnerProgress.columns.doneAt}</th>
+                        <th className="px-5 py-4 font-normal">{vi.learnerProgress.columns.best}</th>
+                        <th className="px-5 py-4 font-normal">{vi.learnerProgress.columns.attempts}</th>
+                      </tr>
+                    </thead>
+                    <tbody className="text-admin-ink-table">
+                      {course.lessons.map((lesson) => (
+                        <tr key={lesson.lesson_id} className="border-t border-admin-divider">
+                          <td className="px-5 py-4 font-medium text-admin-ink">
+                            {lesson.lesson_number}. {lesson.name}
+                          </td>
+                          <td className="px-5 py-4">
+                            <StatusPill tone={lesson.completed_at ? 'ok' : 'muted'}>{lesson.completed_at ? vi.learnerProgress.done : vi.learnerProgress.notDone}</StatusPill>
+                          </td>
+                          <td className="px-5 py-4">{lesson.completed_at ? formatDateTime(lesson.completed_at).slice(0, 10) : vi.learnerProgress.none}</td>
+                          <td className="px-5 py-4">{lesson.best_score_percent === null ? vi.learnerProgress.none : `${lesson.best_score_percent}%`}</td>
+                          <td className="px-5 py-4">{lesson.attempt_count}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </TableCard>
+              )}
+            </div>
+          ))}
+      </section>
+
       {!anonymized && (
         <section>
           <h2 className="mb-3 text-lg font-semibold">{vi.learnerDetail.actions}</h2>
@@ -294,7 +345,20 @@ export function LearnerDetailPage() {
           <label htmlFor="full-name" className="mb-1 block text-xs font-medium text-admin-ink-secondary">
             {vi.confirm.nameField}
           </label>
-          <input id="full-name" value={fullName} onChange={(e) => setFullName(e.target.value)} autoComplete="off" className={inputClass} />
+          <input
+            id="full-name"
+            value={fullName}
+            onChange={(e) => setFullName(e.target.value)}
+            autoComplete="off"
+            aria-invalid={!fullName.trim() ? true : undefined}
+            aria-describedby={!fullName.trim() ? 'full-name-error' : undefined}
+            className={inputClass}
+          />
+          {!fullName.trim() && (
+            <p id="full-name-error" role="alert" className="mt-1 text-[13px] text-error-ink">
+              {vi.confirm.nameRequired}
+            </p>
+          )}
         </ConfirmDialog>
       )}
       {dialog?.kind === 'reset' && (

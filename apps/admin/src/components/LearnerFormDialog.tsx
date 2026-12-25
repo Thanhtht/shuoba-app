@@ -32,14 +32,17 @@ const FIELD_BY_CODE: Partial<Record<ErrorCode, FieldName>> = {
 export function LearnerFormDialog({
   onClose,
   onCreated,
+  defaultCohortId = '',
 }: {
   onClose: () => void;
   onCreated: (account: CreatedAccount) => void;
+  /** Opened from a Lớp page: that Lớp is already chosen. */
+  defaultCohortId?: string;
 }) {
   const api = useApi();
   const queryClient = useQueryClient();
   const cohorts = useQuery({ queryKey: ['cohorts'], queryFn: () => api.listCohorts() });
-  const [values, setValues] = useState({ fullName: '', phone: '', username: '', cohort: '' });
+  const [values, setValues] = useState({ fullName: '', phone: '', username: '', cohort: defaultCohortId });
   const [errors, setErrors] = useState<Errors>({});
   const [formError, setFormError] = useState<string>();
 
@@ -125,7 +128,7 @@ export function LearnerFormDialog({
     } as const;
   }
 
-  const dirty = Object.values(values).some((v) => v.trim() !== '');
+  const dirty = Object.entries(values).some(([key, v]) => v.trim() !== '' && !(key === 'cohort' && v === defaultCohortId));
 
   return (
     <Modal title={vi.learnerForm.title} onClose={onClose} dirty={dirty}>

@@ -208,3 +208,44 @@ describe('audit page (E01-REQ-37)', () => {
     expect(await screen.findByText('Chưa có thao tác nào.')).toBeInTheDocument();
   });
 });
+
+describe('learner progress on A07 (E04-REQ-50, 51)', () => {
+  it('lists each lesson with done state, date, best score and attempts', async () => {
+    const api = makeApi({
+      getLearnerProgress: vitest.fn().mockResolvedValue([
+        {
+          enrollment_id: 'enr-1',
+          course_id: 'course-1',
+          course_name: 'Tiếng Trung nhà máy',
+          cohort_name: 'K1',
+          lessons: [
+            { lesson_id: 'l1', lesson_number: 1, name: 'Chào hỏi', completed_at: '2026-12-20T03:00:00Z', best_score_percent: 90, attempt_count: 3 },
+            { lesson_id: 'l2', lesson_number: 2, name: 'Giới thiệu', completed_at: null, best_score_percent: null, attempt_count: 0 },
+          ],
+        },
+      ]),
+    });
+    renderApp(api, '/learners/acc-lan');
+    const first = (await screen.findByText('1. Chào hỏi')).closest('tr')!;
+    expect(within(first).getByText('Đã xong')).toBeInTheDocument();
+    expect(within(first).getByText('20/12/2026')).toBeInTheDocument();
+    expect(within(first).getByText('90%')).toBeInTheDocument();
+    expect(within(first).getByText('3')).toBeInTheDocument();
+    const second = screen.getByText('2. Giới thiệu').closest('tr')!;
+    expect(within(second).getByText('Chưa xong')).toBeInTheDocument();
+    expect(within(second).getAllByText('—')).toHaveLength(2);
+    expect(api.getLearnerProgress).toHaveBeenCalledWith('acc-lan');
+  });
+
+  it('refuses an empty full name with a field error (E04-REQ-53)', async () => {
+    const api = makeApi();
+    renderApp(api, '/learners/acc-lan');
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole('button', { name: 'Sửa họ tên' }));
+    const dialog = screen.getByRole('alertdialog');
+    await user.clear(within(dialog).getByLabelText('Họ và tên'));
+    expect(within(dialog).getByText('Hãy nhập họ và tên.')).toBeInTheDocument();
+    expect(within(dialog).getByRole('button', { name: 'Xác nhận' })).toBeDisabled();
+    expect(api.setFullName).not.toHaveBeenCalled();
+  });
+});

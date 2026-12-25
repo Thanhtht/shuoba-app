@@ -41,6 +41,57 @@ export interface CohortListItem {
   learner_count: number;
 }
 
+/** Study status of a learner in a Lớp; decided only by the database (E04-REQ-41..46, E04-REQ-64, AD-49). */
+export type CohortLearnerStatus = 'expired' | 'locked' | 'password_not_set' | 'finished' | 'behind' | 'studying';
+
+/** One learner row of the Lớp overview (A09) and of both Excel sheets. */
+export interface CohortLearnerRow {
+  account_id: string;
+  enrollment_id: string;
+  full_name: string;
+  username: string;
+  phone: string | null;
+  access_end_date: string;
+  ends_soon: boolean;
+  status: CohortLearnerStatus;
+  idle_days: number;
+  /** Calendar days since the last study (Vietnam time); null when the learner never studied. */
+  days_since_study: number | null;
+  last_study_at: string | null;
+  started: boolean;
+  /** The next lesson to do; null when every lesson is done. */
+  current_lesson_number: number | null;
+  lessons_done: number;
+  lessons_total: number;
+  latest_score_percent: number | null;
+  latest_passed: boolean | null;
+  /** One entry per published lesson, in lesson order. */
+  cells: { lesson_id: string; completed: boolean; best_score_percent: number | null }[];
+}
+
+/** E04-REQ-35: the Lớp overview with every learner (not one page) so the Excel file holds them all (E04-REQ-58). */
+export interface CohortProgress {
+  cohort: { id: string; name: string; end_date: string; course_name: string };
+  lessons: { id: string; number: number; name: string }[];
+  learners: CohortLearnerRow[];
+}
+
+/** E04-REQ-50: one enrolled course on the learner detail page. */
+export interface LearnerCourseProgress {
+  enrollment_id: string;
+  course_id: string;
+  course_name: string;
+  cohort_name: string | null;
+  lessons: {
+    lesson_id: string;
+    lesson_number: number;
+    name: string;
+    completed_at: string | null;
+    best_score_percent: number | null;
+    attempt_count: number;
+  }[];
+}
+
 export interface NewLearnerInput {
   full_name: string;
   username: string;
@@ -292,6 +343,10 @@ export interface AdminApi {
   hideCohort(cohortId: string): Promise<void>;
   /** The latest audit rows with names (E01-REQ-37). */
   listAuditLog(): Promise<AuditEntry[]>;
+  /** A09: progress and status of every learner of a Lớp (E04-REQ-35). */
+  getCohortProgress(cohortId: string): Promise<CohortProgress>;
+  /** A07: lessons, completion dates, best scores and attempts per enrolled course (E04-REQ-50). */
+  getLearnerProgress(accountId: string): Promise<LearnerCourseProgress[]>;
   /** Replaces the signed-in account's password, then signs in again because the old session ends. */
   changePassword(currentPassword: string, newPassword: string): Promise<AdminAccount>;
 }
@@ -887,6 +942,18 @@ export function createSupabaseApi(
       const { data, error } = await client.rpc('get_audit_log', { p_limit: 200 });
       if (error) throw dbError(error);
       return (data ?? []) as AuditEntry[];
+    },
+
+    async getCohortProgress(cohortId) {
+      const { data, error } = await client.rpc('get_cohort_progress', { p_cohort_id: cohortId });
+      if (error) throw dbError(error);
+      return data as unknown as CohortProgress;
+    },
+
+    async getLearnerProgress(accountId) {
+      const { data, error } = await client.rpc('get_learner_progress', { p_account_id: accountId });
+      if (error) throw dbError(error);
+      return (data ?? []) as unknown as LearnerCourseProgress[];
     },
 
     async changePassword(currentPassword, newPassword) {
