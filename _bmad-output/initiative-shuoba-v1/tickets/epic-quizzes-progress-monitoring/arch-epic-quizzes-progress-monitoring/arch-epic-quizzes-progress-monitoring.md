@@ -28,7 +28,6 @@ sources:
 - [Open questions](#open-questions)
 
 ## Context and inherited spine
-<!-- open -->
 Readers: builders and coding agents who build the two stories of the [Quizzes, progress and monitoring epic](../epic-quizzes-progress-monitoring.md).
 
 **Owns:** quizzes and the rest of completion and progress (CAP-6, CAP-7), learning monitoring (CAP-8). **Driving requirements:** E04-REQ-01..E04-REQ-63 in the [epic Requirements](../epic-quizzes-progress-monitoring.md#requirements).
@@ -42,7 +41,6 @@ Readers: builders and coding agents who build the two stories of the [Quizzes, p
 From the [E02 design](../../epic-course-content/arch-epic-course-content/arch-epic-course-content.md#invariants-and-decisions): one lesson view (AD-26), the lesson content never holds a correct answer (AD-29), attempts keep their own copy (AD-30). From the [E03 design](../../epic-learning-in-the-app/arch-epic-learning-in-the-app/arch-epic-learning-in-the-app.md#invariants-and-decisions): one unlock function (AD-35), one insert path for completions (AD-36), learner features through one input (AD-40).
 
 ## Codebase grounding
-<!-- open -->
 Inspected in the repo on 2026-12-25 (`main` at PR #55).
 
 | Existing part | What E04 builds on or changes |
@@ -98,7 +96,6 @@ WHEN the `learner` input is absent, the teacher's preview stays as it is.
 **Analytics events** (story 1): `quiz_started` and `quiz_submitted`, with `account_id` and `lesson_id`; `quiz_submitted` adds `passed`. `lesson_completed` is also sent WHEN `completed_lesson` is true.
 
 ## Data schema and migrations
-<!-- open -->
 ```mermaid
 erDiagram
   accounts ||--o{ quiz_attempts : makes
@@ -113,7 +110,7 @@ erDiagram
 
 - **`items`** is the copy of the quiz as the learner saw it: texts, order, chosen answer, correct answer, explanation. `question_id` inside is plain data, not a foreign key.
 - **Access:** no app role has a direct grant on `quiz_attempts`. Learners and admins read attempts only through the functions above.
-- **No update, no delete:** an attempt never changes after the insert. An anonymized account keeps its attempts; `items` holds no personal data.
+- **No update, no delete:** an attempt never changes after the insert. A corrected answer key does not regrade earlier attempts (Thành, 2026-12-25). An anonymized account keeps its attempts; `items` holds no personal data.
 - **Size:** about 5 KB per attempt with 10 questions (estimate). 300 learners × 30 lessons × 3 attempts ≈ 135 MB, inside the 8 GB database of Supabase Pro.
 
 **Migrations** (forward-only)
@@ -150,15 +147,15 @@ sequenceDiagram
 - **Answers changed after a failed send:** the app makes a new submission id. The first send may have arrived, so both attempts can exist. The learner saw no result in between.
 - **All questions deleted meanwhile:** after the reload the lesson has no Kiểm tra step and offers "Đã học xong".
 
-**What counts as changed questions.** The server compares the question ids and all answer ids of the submission with the current ones.
+**What counts as changed questions.** The server compares the question ids and all answer ids of the submission with the current ones (Thành, 2026-12-25).
 
 | Teacher's action during a quiz | Learner's submission |
 |---|---|
 | Changes a question text, an answer or the correct answer | Refused, restart |
 | Adds or deletes a question | Refused, restart |
-| Changes only the explanation | Accepted [ASSUMPTION: option 1A] |
-| Changes only the order of the questions | Accepted [ASSUMPTION: option 1A] |
-| Opens and saves without a change | Accepted [ASSUMPTION: option 1A] |
+| Changes only the explanation | Accepted |
+| Changes only the order of the questions | Accepted |
+| Opens and saves without a change | Accepted |
 
 **Quiz screens**
 
