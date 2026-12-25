@@ -34,7 +34,7 @@ describe('Session ended by a login on another phone (E01-REQ-10, E01-REQ-11, E01
     await user.type(screen.getByLabelText('Tên đăng nhập hoặc số điện thoại'), 'lan.nguyen');
     await user.type(screen.getByLabelText('Mật khẩu'), 'Pass1234');
     await user.click(screen.getByRole('button', { name: 'Đăng nhập' }));
-    expect(await screen.findByRole('heading', { name: 'Khoá học của tôi' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Tiếng Trung nhà máy' })).toBeInTheDocument();
     expect(screen.queryByText(OTHER_PHONE)).not.toBeInTheDocument();
   });
 

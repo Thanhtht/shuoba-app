@@ -81,4 +81,33 @@ export interface MyCourseRow {
   access_end_date: string;
   is_expired: boolean;
   days_left: number;
+  /** Completed published lessons; an expired course keeps its progress (E03-REQ-05). */
+  lessons_done: number;
+  /** Published lessons only (BR-12). */
+  lessons_total: number;
+  enrolled_at: string;
+}
+
+/** Row returned by the `get_course_lessons()` SQL function: one published lesson on the learner's course path. */
+export interface CourseLessonRow {
+  lesson_id: string;
+  lesson_number: number;
+  name: string;
+  short_description: string | null;
+  state: 'done' | 'open' | 'locked';
+  /** The lesson "Học tiếp" opens; no row has it once every lesson is done. */
+  is_next: boolean;
+  /** First word of the next lesson, for the "Học tiếp" card. */
+  first_hanzi: string | null;
+}
+
+/** Row returned by the `get_review_words()` SQL function: a word of an open lesson, for the flip-card review. */
+export interface ReviewWordRow {
+  id: string;
+  hanzi: string;
+  pinyin: string;
+  meaning: string;
+  audio_status: 'pending' | 'ready' | 'failed';
+  /** Storage path in the private `lesson-audio` bucket. */
+  audio_path: string | null;
 }

@@ -27,7 +27,7 @@ describe('questions step', () => {
         getFileUrl={vi.fn()}
       />,
     );
-    expect(screen.getByRole('tab', { name: 'Câu hỏi', selected: true })).toBeInTheDocument();
+    expect(screen.getByRole('tab', { name: 'Kiểm tra', selected: true })).toBeInTheDocument();
     expect(screen.getByText('Câu 1 / 2')).toBeInTheDocument();
     expect(screen.getByRole('heading', { name: '明天幾點上班？' })).toBeInTheDocument();
     expect(screen.getAllByRole('radio')).toHaveLength(3);

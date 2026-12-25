@@ -1,8 +1,9 @@
 // All calls of the learner app to the backend. Components see only the `LearnerApi` interface,
 // so tests plug in a fake. Edge Functions go through supabase-js (`functions.invoke`); courses through the
 // `get_my_courses()` SQL function, never a direct table read (BR-06 is enforced by the database).
-import { FunctionsHttpError, type SupabaseClient } from '@supabase/supabase-js';
-import { isErrorCode, validatePhone, type MyCourseRow } from '@shuoba/shared';
+import { FunctionsHttpError, isAuthRetryableFetchError, type SupabaseClient } from '@supabase/supabase-js';
+import { isErrorCode, validatePhone, type CourseLessonRow, type MyCourseRow, type ReviewWordRow } from '@shuoba/shared';
+import type { LessonContent } from '@shuoba/lesson-view';
 import type { ApiErrorCode } from '../i18n/vi.ts';
 
 export class ApiError extends Error {
@@ -36,6 +37,19 @@ export interface LearnerApi {
   getMyCourses(): Promise<MyCourseRow[]>;
   /** Replaces the login phone number (E01-REQ-18); returns the stored number. Throws PHONE_INVALID or PHONE_TAKEN. */
   changePhone(phone: string): Promise<string>;
+  /** E03-REQ-06: the published lessons of one course with done / open / locked, through `get_course_lessons()`. */
+  getCourseLessons(courseId: string): Promise<CourseLessonRow[]>;
+  /** E03-REQ-48: all words of the open lessons of one course, through `get_review_words()`. */
+  getReviewWords(courseId: string): Promise<ReviewWordRow[]>;
+  /** E03-REQ-14: the content of an open lesson; a locked one throws LESSON_LOCKED. */
+  getLessonContent(lessonId: string): Promise<LessonContent>;
+  /** E03-REQ-19: records the completion once; returns its date. Throws LESSON_LOCKED or LESSON_HAS_QUESTIONS. */
+  markLessonDone(lessonId: string): Promise<string>;
+  /**
+   * A link to a stored file that works for 3 hours (BR-07). The link is kept in memory and reused for up to
+   * 2 h 50 min, so a repeated word plays from the phone's own cache; `fresh` always asks the server again.
+   */
+  getFileUrl(bucket: 'lesson-images' | 'lesson-videos' | 'lesson-audio', path: string, options?: { fresh?: boolean }): Promise<string>;
   /** Ends this phone's session on the server and clears it here (E01-REQ-17). */
   logout(): Promise<void>;
   /** Clears the stored session after the server ended it. Never throws. */
@@ -43,9 +57,12 @@ export interface LearnerApi {
 }
 
 /** Error codes the SQL functions raise as their message (`SESSION_ENDED`, `PHONE_INVALID`, `PHONE_TAKEN`, `FORBIDDEN`). */
-export function rpcError(error: { message?: string }): ApiError {
+export function rpcError(error: { message?: string; code?: string }): ApiError {
   const code = error.message;
-  return new ApiError(isErrorCode(code) ? code : 'INTERNAL_ERROR');
+  if (isErrorCode(code)) return new ApiError(code);
+  // A request that never reached the server (no signal) has no database error code; a server problem does.
+  if (!error.code) return new ApiError('NETWORK');
+  return new ApiError('INTERNAL_ERROR');
 }
 
 /** Turns a failed `functions.invoke` into an ApiError carrying the `{ code }` of the Edge Function. */
@@ -73,7 +90,12 @@ async function invoke<T>(client: SupabaseClient, name: string, body: Record<stri
   return data as T;
 }
 
+/** Links last 3 hours; the app reuses one for 2 h 50 min and never writes it to storage (AD-41). */
+const LINK_REUSE_MS = (2 * 60 + 50) * 60 * 1000;
+
 export function createSupabaseApi(client: SupabaseClient): LearnerApi {
+  const linkCache = new Map<string, { url: string; until: number }>();
+
   /**
    * Own account through `get_my_account()`: an ended session raises SESSION_ENDED (E01-REQ-11) instead of
    * returning nothing. Returns null for anything that is not an active learner.
@@ -116,7 +138,9 @@ export function createSupabaseApi(client: SupabaseClient): LearnerApi {
     },
 
     async restoreSession() {
-      const { data } = await client.auth.getSession();
+      const { data, error } = await client.auth.getSession();
+      // AD-41: a phone without signal must not look signed out. The stored session is kept and the caller shows "offline".
+      if (!data.session && error && isAuthRetryableFetchError(error)) throw new ApiError('NETWORK');
       if (!data.session) return null;
       try {
         const account = await loadAccount();
@@ -141,6 +165,41 @@ export function createSupabaseApi(client: SupabaseClient): LearnerApi {
       return (data ?? []) as MyCourseRow[];
     },
 
+    async getCourseLessons(courseId) {
+      const { data, error } = await client.rpc('get_course_lessons', { p_course_id: courseId });
+      if (error) throw rpcError(error);
+      return (data ?? []) as CourseLessonRow[];
+    },
+
+    async getReviewWords(courseId) {
+      const { data, error } = await client.rpc('get_review_words', { p_course_id: courseId });
+      if (error) throw rpcError(error);
+      return (data ?? []) as ReviewWordRow[];
+    },
+
+    async getLessonContent(lessonId) {
+      const { data, error } = await client.rpc('get_lesson_content', { p_lesson_id: lessonId });
+      if (error || !data) throw rpcError(error ?? {});
+      return data as LessonContent;
+    },
+
+    async markLessonDone(lessonId) {
+      const { data, error } = await client.rpc('mark_lesson_done', { p_lesson_id: lessonId });
+      if (error || typeof data !== 'string') throw rpcError(error ?? {});
+      return data;
+    },
+
+    async getFileUrl(bucket, path, options) {
+      const key = `${bucket}/${path}`;
+      const now = Date.now();
+      const kept = linkCache.get(key);
+      if (kept && !options?.fresh && now < kept.until) return kept.url;
+      const { data, error } = await client.storage.from(bucket).createSignedUrl(path, 10_800);
+      if (error || !data) throw new ApiError(error && /fetch|network/i.test(error.message) ? 'NETWORK' : 'INTERNAL_ERROR');
+      linkCache.set(key, { url: data.signedUrl, until: now + LINK_REUSE_MS });
+      return data.signedUrl;
+    },
+
     async changePhone(phone) {
       const checked = validatePhone(phone);
       if (!checked.ok) throw new ApiError(checked.code);
@@ -151,10 +210,12 @@ export function createSupabaseApi(client: SupabaseClient): LearnerApi {
 
     async logout() {
       // 'local' ends only this phone's session on the server (E01-REQ-17).
+      linkCache.clear();
       await client.auth.signOut({ scope: 'local' });
     },
 
     async forgetSession() {
+      linkCache.clear();
       try {
         await client.auth.signOut({ scope: 'local' });
       } catch {

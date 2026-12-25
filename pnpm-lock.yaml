@@ -291,6 +291,9 @@ importers:
       '@fontsource/be-vietnam-pro':
         specifier: ^5.3.1
         version: 5.3.1
+      '@shuoba/lesson-view':
+        specifier: workspace:*
+        version: link:../../packages/lesson-view
       '@shuoba/shared':
         specifier: workspace:*
         version: link:../../packages/shared

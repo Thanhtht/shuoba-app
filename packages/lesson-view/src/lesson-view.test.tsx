@@ -138,14 +138,16 @@ describe('LessonView videos', () => {
     expect(screen.getByRole('button', { name: /Phần 2/ })).toHaveAttribute('aria-current', 'true');
   });
 
-  it('BR-07: asks for a new link when the video fails, after the learner taps "Thử lại"', async () => {
-    const getFileUrl = vi.fn().mockResolvedValueOnce('https://files.example/old').mockResolvedValue('https://files.example/new');
+  it('BR-07: asks for a new link when the video fails; shows the message when that fails too, and "Thử lại" asks again', async () => {
+    const getFileUrl = vi.fn().mockResolvedValueOnce('https://files.example/old').mockResolvedValueOnce('https://files.example/old2').mockResolvedValue('https://files.example/new');
     render(<LessonView content={content({ videos: [video({})] })} getFileUrl={getFileUrl} />);
+    fireEvent.error(await screen.findByLabelText('Chào và xin phép'));
+    await waitFor(() => expect(getFileUrl).toHaveBeenCalledTimes(2));
     fireEvent.error(await screen.findByLabelText('Chào và xin phép'));
     expect(await screen.findByText('Không phát được video.')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Thử lại' }));
     expect(await screen.findByLabelText('Chào và xin phép')).toHaveAttribute('src', 'https://files.example/new');
-    expect(getFileUrl).toHaveBeenCalledTimes(2);
+    expect(getFileUrl).toHaveBeenCalledTimes(3);
   });
 
   it('keeps working when the browser reports the length and the position of the video', async () => {

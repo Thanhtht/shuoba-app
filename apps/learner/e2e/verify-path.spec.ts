@@ -82,7 +82,7 @@ test('teacher enrolls a learner who logs in, sets a password and sees the course
   const learner = await learnerContext.newPage();
   await learnerLogin(learner, phoneDigits, oneTimePassword!);
   await expect(learner.getByRole('heading', { name: 'Tạo mật khẩu của bạn' })).toBeVisible();
-  await expect(learner.getByRole('heading', { name: 'Khoá học của tôi' })).toHaveCount(0);
+  await expect(learner.getByRole('heading', { name: courseName })).toHaveCount(0);
 
   // A weak password is refused (E01-REQ-09), then a personal one is accepted.
   await learner.getByLabel('Mật khẩu mới', { exact: true }).fill('12345');
@@ -93,21 +93,22 @@ test('teacher enrolls a learner who logs in, sets a password and sees the course
   await learner.getByLabel('Nhập lại mật khẩu mới').fill(newPassword);
   await learner.getByRole('button', { name: 'Lưu mật khẩu' }).click();
 
-  // 3. S03 shows the course name, Lớp and the access end date (E01-REQ-13).
-  const card = learner.getByRole('listitem', { name: courseName });
-  await expect(card).toBeVisible();
-  await expect(card).toContainText(`Lớp ${cohortName}`);
-  await expect(card).toContainText(`Học đến ${end.shown}`);
+  // 3. S04 opens on the only course; it has no lesson yet (E03-REQ-01, E03-REQ-10). The access end date appears
+  // in the course switcher only when there are several enrollments, so `end.shown` is not checked here.
+  await expect(learner.getByRole('heading', { name: courseName })).toBeVisible();
+  await expect(learner.getByText('Khoá học này chưa có bài nào')).toBeVisible();
 
   // The session survives a reload and goes straight to the course list.
   await learner.reload();
-  await expect(learner.getByRole('listitem', { name: courseName })).toBeVisible();
+  await expect(learner.getByRole('heading', { name: courseName })).toBeVisible();
 
   // 4. Log out; the username works as login with the personal password (BR-02: any letter case).
+  await learner.getByRole('link', { name: 'Tài khoản' }).click();
   await learner.getByRole('button', { name: 'Đăng xuất' }).click();
   await expect(learner.getByRole('heading', { name: 'Đăng nhập' })).toBeVisible();
   await learnerLogin(learner, username.toUpperCase(), newPassword);
-  await expect(learner.getByRole('listitem', { name: courseName })).toBeVisible();
+  await expect(learner.getByRole('heading', { name: courseName })).toBeVisible();
+  await learner.getByRole('link', { name: 'Tài khoản' }).click();
   await learner.getByRole('button', { name: 'Đăng xuất' }).click();
 
   // 5. A wrong password and an unknown name give the same message (E01-REQ-06); the old one-time password is dead.
