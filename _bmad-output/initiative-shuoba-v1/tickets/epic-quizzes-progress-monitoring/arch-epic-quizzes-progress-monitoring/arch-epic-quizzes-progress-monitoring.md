@@ -3,7 +3,7 @@ title: "E04 Quizzes, progress and monitoring — Epic Technical Design"
 template: arch-epic
 label: "Epic Technical Design"
 version: 1.1.0
-status: draft
+status: final
 created: "2026-12-25"
 updated: "2026-12-25"
 sources:
@@ -30,7 +30,7 @@ sources:
 ## Context and inherited spine
 Readers: builders and coding agents who build the two stories of the [Quizzes, progress and monitoring epic](../epic-quizzes-progress-monitoring.md).
 
-**Owns:** quizzes and the rest of completion and progress (CAP-6, CAP-7), learning monitoring (CAP-8). **Driving requirements:** E04-REQ-01..E04-REQ-63 in the [epic Requirements](../epic-quizzes-progress-monitoring.md#requirements).
+**Owns:** quizzes and the rest of completion and progress (CAP-6, CAP-7), learning monitoring (CAP-8). **Driving requirements:** E04-REQ-01..E04-REQ-64 in the [epic Requirements](../epic-quizzes-progress-monitoring.md#requirements).
 
 **Target OKRs:** BRD acceptance (OKR-1), 3 lessons in the first month (OKR-4), funnel drop-off (OKR-5).
 
@@ -53,13 +53,13 @@ Inspected in the repo on 2026-12-25 (`main` at PR #55).
 | `QuestionsView` (`packages/lesson-view`) | Draws one question per screen for the teacher's preview. A learner sees "Phần kiểm tra sẽ có trong bản sau" |
 | `LessonPage` (`apps/learner`) | Holds the completion flow that the quiz pass repeats |
 | `CohortListPage` (`apps/admin`) | Rows do not open a Lớp yet; no A09 page exists |
+| `cohorts` | Has an end date but no start date. The A09 mockup shows "Khai giảng"; the page header shows only "Học đến" |
 | `LearnerDetailPage` (`apps/admin`) | Already edits the full name (PR #29) and refuses an empty one. `audit_accounts_update()` logs only the device limit, so a name change leaves no log row |
 | `setAccessEndDate()` and its dialog | Reused for "Gia hạn"; the audit trigger already logs it |
 
 Tests: Vitest for units and components, pgTAP in `supabase/tests/database/`, Playwright end to end.
 
 ## Story seam contracts
-<!-- open -->
 **SQL functions called by the apps**
 
 | Function | Story | Returns | Error codes |
@@ -78,9 +78,9 @@ All functions raise `SESSION_ENDED` or `ACCOUNT_LOCKED` first. `QUESTIONS_CHANGE
 
 **Attempt result:** `attempt_id`, `submitted_at`, `correct_count`, `total_count`, `score_percent`, `passed`, `completed_lesson`, `completed_course`, `best_score_percent`, `attempt_count`, `items`. Each item holds `text`, `answers`, `chosen_answer_id`, `correct_answer_id`, `explanation`.
 
-**Lớp overview:** `cohort` (name, course, dates), `lessons` (id, number, name) and `learners`. Each learner holds `account_id`, `enrollment_id`, `full_name`, `username`, `phone`, `access_end_date`, `ends_soon`, `status`, `idle_days`, `last_study_at`, `current_lesson_number`, `lessons_done`, `lessons_total`, `latest_score_percent`, `latest_passed` and `cells` (lesson id, completed, best score). `status` is `expired`, `password_not_set`, `finished`, `behind` or `studying`.
+**Lớp overview:** `cohort` (name, course name, end date), `lessons` (id, number, name) and `learners`. Each learner holds `account_id`, `enrollment_id`, `full_name`, `username`, `phone`, `access_end_date`, `ends_soon`, `status`, `idle_days`, `last_study_at`, `current_lesson_number`, `lessons_done`, `lessons_total`, `latest_score_percent`, `latest_passed` and `cells` (lesson id, completed, best score). `status` is `expired`, `locked`, `password_not_set`, `finished`, `behind` or `studying`.
 
-**Internal SQL function** (no app role may call it): `learner_lesson_progress(account_id, course_id)` returns the rows of `course_lesson_states()` with best score and number of attempts.
+**Internal SQL function** (story 1; no app role may call it; every function above that returns a best score uses it): `learner_lesson_progress(account_id, course_id)` returns the rows of `course_lesson_states()` with best score and number of attempts.
 
 **Lesson view inputs.** The existing `learner` input gets `quiz`:
 
@@ -114,13 +114,12 @@ erDiagram
 - **Size:** about 5 KB per attempt with 10 questions (estimate). 300 learners × 30 lessons × 3 attempts ≈ 135 MB, inside the 8 GB database of Supabase Pro.
 
 **Migrations** (forward-only)
-1. Story 1: `explanation`, new `save_question()`, `quiz_attempts`, `submit_quiz()`, `get_latest_quiz_attempt()`, extended `get_lesson_content()` and `get_course_lessons()`.
-2. Story 2: `learner_lesson_progress()`, `get_cohort_progress()`, `get_learner_progress()`, name change in `audit_accounts_update()` (ids only, no name in the log, AD-23).
+1. Story 1: `explanation`, new `save_question()`, `quiz_attempts`, `learner_lesson_progress()`, `submit_quiz()`, `get_latest_quiz_attempt()`, extended `get_lesson_content()` and `get_course_lessons()`.
+2. Story 2: `get_cohort_progress()`, `get_learner_progress()`, name change in `audit_accounts_update()` (ids only, no name in the log, AD-23).
 
 `save_question()` gets the new input with a default, and the old version is dropped. The old admin website therefore keeps working between the database deploy and the app deploy.
 
 ## Component and state flows
-<!-- open -->
 **Submit a quiz**
 
 ```mermaid
@@ -181,8 +180,8 @@ stateDiagram-v2
 **Progress numbers.** Days are calendar days in Vietnam time.
 - **Last study:** the latest completion or submitted quiz in any lesson of the course, hidden lessons included.
 - **Idle days:** days since the later of last study and enrollment date.
-- **Status**, first match wins: `expired`, `password_not_set`, `finished`, `behind` (idle days ≥ 7), `studying`. A course without a published lesson never gives `finished`.
-- **Order:** idle days descending; `finished` and `expired` last.
+- **Status**, first match wins: `expired`, `locked`, `password_not_set`, `finished`, `behind` (idle days ≥ 7), `studying`. A course without a published lesson never gives `finished`. A locked account is never `behind` (Thành, 2026-12-25).
+- **Order:** idle days descending; `finished`, `expired` and `locked` last.
 - **Current lesson:** the row with `is_next`. IF the learner has no completion and no attempt, THEN the website shows "Chưa bắt đầu".
 - **Excluded:** removed enrollments and anonymized accounts.
 
@@ -200,7 +199,6 @@ flowchart LR
 The browser builds the whole file in memory before the download starts. Phone numbers are text cells; scores and progress keep their number type.
 
 ## Invariants and decisions
-<!-- open -->
 Local decisions continue above the highest id in use (AD-42, E03 design).
 
 ### AD-43 — An attempt is a closed copy
@@ -242,26 +240,23 @@ Local decisions continue above the highest id in use (AD-42, E03 design).
 ### AD-50 — The browser builds the Excel file
 - **Binds:** E04
 - **Prevents:** a server function with its own copy of the numbers.
-- **Rule:** The admin website builds the file with `write-excel-file`, loaded only WHEN the teacher exports. [ASSUMPTION: replaces ExcelJS, part 3]
+- **Rule:** The admin website builds the file with `write-excel-file`, loaded only WHEN the teacher exports. It replaces ExcelJS (Thành, 2026-12-25).
 
-**Check against OKRs and invariants:** pending the last part.
+**Check against OKRs and invariants:** server grading (BR-09, BR-10) holds through AD-43, AD-44 and AD-47; course access and lesson order (BR-06, INV-4, BR-14, BR-14a) through `can_read_lesson()`, which `submit_quiz()` and `get_latest_quiz_attempt()` call first; completion and progress (BR-11, BR-12) through `record_lesson_completion()` and AD-49; learners only (INV-3) through the `FORBIDDEN` check. Completion dates and enrollment dates give the first-month count (OKR-4). The quiz events close the funnel (OKR-5). No conflict with a spine decision exists; AD-50 changes only the Stack row.
 
 ## Stack
-<!-- open -->
 | Name | Version |
 |---|---|
 | write-excel-file (replaces ExcelJS) | 4.1 |
 
-Checked on 2026-12-25 on npm. ExcelJS had its last stable release on 2023-10-19, and `npm audit` reports known problems in packages it needs. Measured compressed size: ExcelJS 271 kB, write-excel-file 21 kB. This epic adds no metered service.
+Checked on 2026-12-25 on npm. ExcelJS had its last stable release on 2023-10-19, and `npm audit` reports known problems in packages it needs. Measured compressed size: ExcelJS 271 kB, write-excel-file 21 kB. A test file with two sheets, text phone numbers and percent cells opened correctly in a second library. This epic adds no metered service.
 
 ## Spine impact and deferred
-<!-- open -->
-**Spine impact:** Stack row ExcelJS; Contract index row for `submit_quiz()`, the attempt result and the progress functions.
+**Spine impact** (applied to the arch spine together with this document): Stack row ExcelJS; Contract index row for the quiz and progress functions.
 
-**Ticket impact:** the name edit of QT-10 already exists since PR #29; story 2 adds only the log row (E04-REQ-52).
+**Ticket impact** (applied to the epic and its stories): new status "Đã khoá" (E04-REQ-64). The name edit of QT-10 already exists since PR #29; story 2 adds only the log row (E04-REQ-52).
 
 **Deferred to `bmad-build`:** exact SQL and test files; Vietnamese texts of new messages; layout inside `DESIGN.md`; column widths of the Excel file.
 
 ## Open questions
-<!-- open -->
-- **TQ-1 — Locked accounts:** the five statuses of the Lớp overview do not name a locked account. Thành decides in part 3.
+None that block a story.

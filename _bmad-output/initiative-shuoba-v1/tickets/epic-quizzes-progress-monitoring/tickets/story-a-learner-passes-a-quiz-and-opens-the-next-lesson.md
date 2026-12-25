@@ -11,6 +11,7 @@ context:
   - _bmad-output/initiative-shuoba-v1/arch-spine-shuoba-v1/arch-spine-shuoba-v1.md
   - _bmad-output/initiative-shuoba-v1/tickets/epic-course-content/arch-epic-course-content/arch-epic-course-content.md
   - _bmad-output/initiative-shuoba-v1/tickets/epic-learning-in-the-app/arch-epic-learning-in-the-app/arch-epic-learning-in-the-app.md
+  - _bmad-output/initiative-shuoba-v1/tickets/epic-quizzes-progress-monitoring/arch-epic-quizzes-progress-monitoring/arch-epic-quizzes-progress-monitoring.md
   - _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/DESIGN.md
   - _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/EXPERIENCE.md
   - _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/mockups/S1-quizq.png
@@ -111,12 +112,14 @@ Verify: On a phone, a learner fails a quiz, reads the explanations, retakes it i
 - architecture — _bmad-output/initiative-shuoba-v1/arch-spine-shuoba-v1/arch-spine-shuoba-v1.md (AD-9, AD-11, AD-12)
 - technical design — _bmad-output/initiative-shuoba-v1/tickets/epic-learning-in-the-app/arch-epic-learning-in-the-app/arch-epic-learning-in-the-app.md (AD-35, AD-36, AD-37, AD-40, AD-42)
 - technical design — _bmad-output/initiative-shuoba-v1/tickets/epic-course-content/arch-epic-course-content/arch-epic-course-content.md (AD-26, AD-29, AD-30)
+- technical design — _bmad-output/initiative-shuoba-v1/tickets/epic-quizzes-progress-monitoring/arch-epic-quizzes-progress-monitoring/arch-epic-quizzes-progress-monitoring.md (AD-43 to AD-48)
 - design — _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/EXPERIENCE.md#information-architecture, #component-patterns, #state-patterns, #interaction-rules
 - design — _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/DESIGN.md
 - design — _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/mockups/S1-quizq.png, _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/mockups/S1-quiz.png, _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/mockups/S1-pass.png, _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/mockups/Main.png
 
 ## Notes
 
-- Unknown: the technical design (`arch-epic`) of this epic is not written yet; it settles the attempt record, `submit_quiz`, shuffling and the check for changed questions. Winston, separate thread.
+- Decision: 2026-12-25 — An explanation edit or a new question order does not refuse a submission (Thành).
+- Decision: 2026-12-25 — The question editor tells the teacher not to name answer letters (A, B, C, D) in an explanation, because later attempts are shuffled.
 - Decision: 2026-12-25 — A pass on a lesson completed earlier, also by "Đã học xong", shows the result without the celebration (Thành).
 - High-risk extra check: a learner account calls the server directly for answer keys, explanations and other learners' attempts.
