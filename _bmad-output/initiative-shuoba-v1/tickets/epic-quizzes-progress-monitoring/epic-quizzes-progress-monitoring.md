@@ -11,6 +11,7 @@ sources:
 companions:
   - _bmad-output/initiative-shuoba-v1/arch-spine-shuoba-v1/arch-spine-shuoba-v1.md
   - _bmad-output/initiative-shuoba-v1/tickets/epic-learning-in-the-app/arch-epic-learning-in-the-app/arch-epic-learning-in-the-app.md
+  - _bmad-output/initiative-shuoba-v1/tickets/epic-quizzes-progress-monitoring/arch-epic-quizzes-progress-monitoring/arch-epic-quizzes-progress-monitoring.md
   - _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/DESIGN.md
   - _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/EXPERIENCE.md
 after: []
@@ -92,7 +93,7 @@ Settled with Thành section by section on 2026-12-25, from the [PRD](../../prd-s
 - **E04-REQ-37 — Learner row:** The Lớp overview shall show for each learner the current lesson, progress x/y, latest quiz score, last study date and status.
 - **E04-REQ-38 — Failed score marked:** WHILE the latest quiz score is below 80%, the Lớp overview shall add "chưa đạt" to it.
 - **E04-REQ-39 — Last study date:** The system shall take the latest lesson completion or submitted quiz in the Lớp's course as the last study date, passed or not.
-- **E04-REQ-40 — Slowest first:** The Lớp overview shall list learners without study for the longest time first, and finished or expired learners last.
+- **E04-REQ-40 — Slowest first:** The Lớp overview shall list learners without study for the longest time first, and finished, expired or locked learners last.
 - **E04-REQ-41 — Studying:** WHILE a learner studied in the last 7 days or joined the Lớp less than 7 days ago, the Lớp overview shall show "Đang học".
 - **E04-REQ-42 — Falling behind:** WHILE a learner has not studied for 7 days or more, the Lớp overview shall show "Chậm tiến độ".
 - **E04-REQ-43 — Never studied:** IF a learner has never studied in the course, THEN the system shall count the days from the enrollment date.
@@ -101,6 +102,7 @@ Settled with Thành section by section on 2026-12-25, from the [PRD](../../prd-s
 - **E04-REQ-46 — Expired:** WHILE a learner's access end date has passed, the Lớp overview shall show "Hết hạn" instead of any other status.
 - **E04-REQ-47 — Access ending soon:** WHILE a learner's access ends within 7 days, the Lớp overview shall mark the end date in that learner's row.
 - **E04-REQ-48 — Extend from the row:** WHEN a teacher confirms a new end date through "Gia hạn", the system shall change that learner's access end date in this Lớp.
+- **E04-REQ-64 — Locked account:** WHILE a learner with unexpired access has a locked account, the Lớp overview shall show "Đã khoá" and never "Chậm tiến độ".
 - **E04-REQ-49 — Empty Lớp:** WHILE a Lớp has no learner, the Lớp overview shall say so and offer "Thêm học viên vào lớp".
 
 **Learner detail**
@@ -128,7 +130,7 @@ Settled with Thành section by section on 2026-12-25, from the [PRD](../../prd-s
 | Story | Chunky Vertical Slice | Requirements Covered | Binding Invariants | OKRs Moved |
 | --- | --- | --- | --- | --- |
 | **1** | A learner passes a quiz and opens the next lesson | E04-REQ-01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34 | BR-06, INV-4, BR-09, BR-10, BR-11, BR-12, BR-14, BR-14a, INV-3 | OKR-4, OKR-5 |
-| **2** | A teacher follows a Lớp and exports its progress | E04-REQ-35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63 | BR-10, BR-11, BR-12, INV-4 | OKR-1, OKR-4 |
+| **2** | A teacher follows a Lớp and exports its progress | E04-REQ-35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 64, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63 | BR-10, BR-11, BR-12, INV-4 | OKR-1, OKR-4 |
 
 ## Done when
 
@@ -160,11 +162,15 @@ Settled with Thành section by section on 2026-12-25, from the [PRD](../../prd-s
 - Decision: 2026-12-25 — Only a lesson completion or a submitted quiz counts as study; opening a lesson, watching a video or reviewing words does not (Thành). A learner who only watches videos therefore shows as "Chậm tiến độ".
 - Decision: 2026-12-25 — 7 days without study means "Chậm tiến độ" (Thành).
 - Decision: 2026-12-25 — The Excel file has a summary sheet and a score sheet per lesson, and holds the phone number (Thành).
-- Decision: 2026-12-25 — Editing a learner's name (QT-10) is built here, because the sign-in epic left it without a screen (Thành).
+- Decision: 2026-12-25 — Editing a learner's name (QT-10) is built here, because the sign-in epic left it without a screen (Thành). Correction: the edit exists since PR #29; only the log row is missing.
 - Decision: 2026-12-25 — Two stories in one lane: story 2 shows the scores that story 1 creates, and story 1 holds the highest risk. Excel is not a separate story because it uses the same data as the overview (Thành).
 - Decision: 2026-12-25 — No epic PRD and no separate UX step: the main screens have approved mockups (S1-quiz, S1-quizq, S1-pass, Admin-cohort); the progress table of A07 uses the shared admin table (Thành).
 - Decision: 2026-12-25 — An `arch-epic` with Winston in a separate thread comes before the build (Thành).
 - Decision: 2026-12-25 — Thành reviews both stories once at the end, then one merge.
-- Decision: 2026-12-25 — The Lớp overview shows one status per learner, checked in this order: Hết hạn, Chưa đổi mật khẩu, Đã học xong, Chậm tiến độ, Đang học (Thành). A learner with a reset password shows "Chưa đổi mật khẩu" until a new one is set.
+- Decision: 2026-12-25 — The Lớp overview shows one status per learner, checked in this order: Hết hạn, Đã khoá, Chưa đổi mật khẩu, Đã học xong, Chậm tiến độ, Đang học (Thành). A learner with a reset password shows "Chưa đổi mật khẩu" until a new one is set.
 - Decision: 2026-12-25 — A learner who joined less than 7 days ago and has not studied shows "Đang học" (Thành).
 - Decision: 2026-12-25 — Removed enrollments and anonymized accounts do not appear in the Lớp overview or the Excel file (Thành).
+- Decision: 2026-12-25 — Only a change of a question text, an answer or the correct answer, or an added or deleted question, makes a learner restart the quiz. An explanation edit or a new order does not (Thành, arch-epic).
+- Decision: 2026-12-25 — A corrected answer key does not regrade earlier attempts (Thành, arch-epic).
+- Decision: 2026-12-25 — A failed result shows the correct answers and explanations, although a learner can guess once and then pass (Thành, arch-epic).
+- Decision: 2026-12-25 — A locked account shows "Đã khoá", stands last and stays in the learner count and the Excel file (Thành, arch-epic).

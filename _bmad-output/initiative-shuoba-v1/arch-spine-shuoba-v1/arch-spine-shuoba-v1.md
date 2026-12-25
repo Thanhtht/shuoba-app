@@ -2,10 +2,10 @@
 title: "ShuoBa v1 — Architecture Spine"
 template: arch-spine
 label: "Architecture Spine"
-version: 1.3.0
+version: 1.4.0
 status: final
 created: "2026-12-17"
-updated: "2026-12-24"
+updated: "2026-12-25"
 sources:
   - _bmad-output/initiative-shuoba-v1/initiative-shuoba-v1.md
   - _bmad-output/initiative-shuoba-v1/prd-shuoba-v1/prd-shuoba-v1.md
@@ -263,7 +263,7 @@ Versions checked on npm on 2026-12-17. Builders pin the latest patch of these ma
 | @supabase/supabase-js | 2.120 |
 | Supabase CLI | 3.6 |
 | posthog-js | 1.465 |
-| ExcelJS (admin export) | 4.4 |
+| write-excel-file (admin export; replaced ExcelJS on 2026-12-25, AD-50 in the [E04 design](../tickets/epic-quizzes-progress-monitoring/arch-epic-quizzes-progress-monitoring/arch-epic-quizzes-progress-monitoring.md)) | 4.1 |
 | Capacitor (later, store apps) | 9.x |
 | Google Cloud Text-to-Speech | API v1, Mandarin (Taiwan) voice |
 | Hosting | Cloudflare Pages (static sites; replaced Netlify on 2026-12-22) |
@@ -347,6 +347,7 @@ erDiagram
 | Error codes | Planned | E01 | `packages/shared/src/errors.ts` |
 | Lesson content shape (`get_lesson_content()`) and lesson view | Planned | E02; used by E03, E04 | [E02 design](../tickets/epic-course-content/arch-epic-course-content/arch-epic-course-content.md#story-seam-contracts) |
 | Lesson order, completion record (`course_lesson_states()`, `record_lesson_completion()`) and the `learner` input of the lesson view | Planned | E03; used by E04 | [E03 design](../tickets/epic-learning-in-the-app/arch-epic-learning-in-the-app/arch-epic-learning-in-the-app.md#story-seam-contracts) |
+| Quiz attempt result (`submit_quiz()`) and progress numbers (`get_cohort_progress()`, `get_learner_progress()`) | Planned | E04; used by E05 | [E04 design](../tickets/epic-quizzes-progress-monitoring/arch-epic-quizzes-progress-monitoring/arch-epic-quizzes-progress-monitoring.md#story-seam-contracts) |
 | Edge Function inputs and outputs | Planned | E01 (auth, accounts), E02 (TTS) | each epic's `arch-epic` folder |
 
 ## Capability map

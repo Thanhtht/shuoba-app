@@ -3,7 +3,7 @@ id: 2
 type: story
 title: "A teacher follows a Lớp and exports its progress"
 parent: epic-quizzes-progress-monitoring
-covers: [E04-REQ-35, E04-REQ-36, E04-REQ-37, E04-REQ-38, E04-REQ-39, E04-REQ-40, E04-REQ-41, E04-REQ-42, E04-REQ-43, E04-REQ-44, E04-REQ-45, E04-REQ-46, E04-REQ-47, E04-REQ-48, E04-REQ-49, E04-REQ-50, E04-REQ-51, E04-REQ-52, E04-REQ-53, E04-REQ-54, E04-REQ-55, E04-REQ-56, E04-REQ-57, E04-REQ-58, E04-REQ-59, E04-REQ-60, E04-REQ-61, E04-REQ-62, E04-REQ-63]
+covers: [E04-REQ-35, E04-REQ-36, E04-REQ-37, E04-REQ-38, E04-REQ-39, E04-REQ-40, E04-REQ-41, E04-REQ-42, E04-REQ-43, E04-REQ-44, E04-REQ-45, E04-REQ-46, E04-REQ-47, E04-REQ-48, E04-REQ-49, E04-REQ-64, E04-REQ-50, E04-REQ-51, E04-REQ-52, E04-REQ-53, E04-REQ-54, E04-REQ-55, E04-REQ-56, E04-REQ-57, E04-REQ-58, E04-REQ-59, E04-REQ-60, E04-REQ-61, E04-REQ-62, E04-REQ-63]
 okrs: [OKR-1, OKR-4]
 invariants: [BR-10, BR-11, BR-12, INV-4]
 context:
@@ -11,6 +11,7 @@ context:
   - _bmad-output/initiative-shuoba-v1/arch-spine-shuoba-v1/arch-spine-shuoba-v1.md
   - _bmad-output/initiative-shuoba-v1/tickets/epic-course-content/arch-epic-course-content/arch-epic-course-content.md
   - _bmad-output/initiative-shuoba-v1/tickets/epic-learning-in-the-app/arch-epic-learning-in-the-app/arch-epic-learning-in-the-app.md
+  - _bmad-output/initiative-shuoba-v1/tickets/epic-quizzes-progress-monitoring/arch-epic-quizzes-progress-monitoring/arch-epic-quizzes-progress-monitoring.md
   - _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/DESIGN.md
   - _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/EXPERIENCE.md
   - _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/mockups/Admin-cohort.png
@@ -36,7 +37,7 @@ A teacher sees who falls behind in a Lớp, opens one learner's progress, correc
 - **E04-REQ-37 — Learner row:** The Lớp overview shall show for each learner the current lesson, progress x/y, latest quiz score, last study date and status.
 - **E04-REQ-38 — Failed score marked:** WHILE the latest quiz score is below 80%, the Lớp overview shall add "chưa đạt" to it.
 - **E04-REQ-39 — Last study date:** The system shall take the latest lesson completion or submitted quiz in the Lớp's course as the last study date, passed or not.
-- **E04-REQ-40 — Slowest first:** The Lớp overview shall list learners without study for the longest time first, and finished or expired learners last.
+- **E04-REQ-40 — Slowest first:** The Lớp overview shall list learners without study for the longest time first, and finished, expired or locked learners last.
 - **E04-REQ-41 — Studying:** WHILE a learner studied in the last 7 days or joined the Lớp less than 7 days ago, the Lớp overview shall show "Đang học".
 - **E04-REQ-42 — Falling behind:** WHILE a learner has not studied for 7 days or more, the Lớp overview shall show "Chậm tiến độ".
 - **E04-REQ-43 — Never studied:** IF a learner has never studied in the course, THEN the system shall count the days from the enrollment date.
@@ -45,6 +46,7 @@ A teacher sees who falls behind in a Lớp, opens one learner's progress, correc
 - **E04-REQ-46 — Expired:** WHILE a learner's access end date has passed, the Lớp overview shall show "Hết hạn" instead of any other status.
 - **E04-REQ-47 — Access ending soon:** WHILE a learner's access ends within 7 days, the Lớp overview shall mark the end date in that learner's row.
 - **E04-REQ-48 — Extend from the row:** WHEN a teacher confirms a new end date through "Gia hạn", the system shall change that learner's access end date in this Lớp.
+- **E04-REQ-64 — Locked account:** WHILE a learner with unexpired access has a locked account, the Lớp overview shall show "Đã khoá" and never "Chậm tiến độ".
 - **E04-REQ-49 — Empty Lớp:** WHILE a Lớp has no learner, the Lớp overview shall say so and offer "Thêm học viên vào lớp".
 
 **Learner detail**
@@ -83,6 +85,7 @@ A teacher sees who falls behind in a Lớp, opens one learner's progress, correc
 | E04-REQ-42 | Last study 6 and 7 days ago (UTC+7) | "Đang học"; "Chậm tiến độ" | Database test |
 | E04-REQ-43 | Enrolled 3 and 8 days ago, password set, no study | "Đang học"; "Chậm tiến độ" | Database test |
 | E04-REQ-45 | All lessons completed 30 days ago | "Đã học xong" | Database test |
+| E04-REQ-64 | Locked learner idle for 12 days | "Đã khoá", listed last, not counted in "Chậm tiến độ" | Database test |
 | E04-REQ-48 | New end date confirmed in the row | Date changed for this Lớp only, audit log row | Automated test |
 | E04-REQ-50 | Learner with two courses, 3 attempts on lesson 2 | Both courses; lesson 2 shows best score and 3 attempts | Automated test |
 | E04-REQ-52 | Save a new name; save an empty name | Changed and logged; field error | Automated test |
@@ -101,12 +104,14 @@ Verify: After a learner passes a quiz, the teacher sees the same progress, score
 - architecture — _bmad-output/initiative-shuoba-v1/arch-spine-shuoba-v1/arch-spine-shuoba-v1.md (AD-9, AD-11, AD-12)
 - technical design — _bmad-output/initiative-shuoba-v1/tickets/epic-learning-in-the-app/arch-epic-learning-in-the-app/arch-epic-learning-in-the-app.md (AD-35, AD-36, AD-37, AD-40, AD-42)
 - technical design — _bmad-output/initiative-shuoba-v1/tickets/epic-course-content/arch-epic-course-content/arch-epic-course-content.md (AD-26, AD-29, AD-30)
+- technical design — _bmad-output/initiative-shuoba-v1/tickets/epic-quizzes-progress-monitoring/arch-epic-quizzes-progress-monitoring/arch-epic-quizzes-progress-monitoring.md (AD-43, AD-47, AD-49, AD-50)
 - design — _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/EXPERIENCE.md#information-architecture, #component-patterns, #state-patterns, #interaction-rules
 - design — _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/DESIGN.md
 - design — _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/mockups/Admin-cohort.png, _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/mockups/Admin-list.png, _bmad-output/initiative-shuoba-v1/ux-system-shuoba-v1/mockups/Admin-form.png
 
 ## Notes
 
-- Unknown: the technical design (`arch-epic`) of this epic is not written yet; it settles how the overview reads progress and how the Excel file is built. Winston, separate thread.
+- The name edit dialog exists since PR #29; this story adds the log row (E04-REQ-52).
+- A Lớp has no start date, so the page header leaves out "Khai giảng" from the mockup.
 - Decision: 2026-12-25 — No mockup exists for the progress table of A07; the builder uses the shared admin table, and Thành sees it in the epic review.
 - Decision: 2026-12-25 — Status order, new learners, and removed or anonymized learners follow the epic's Notes (Thành).
