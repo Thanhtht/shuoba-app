@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Link } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useApi } from '../auth/AuthProvider.tsx';
 import { CohortFormDialog } from '../components/CohortFormDialog.tsx';
@@ -89,7 +90,11 @@ export function CohortListPage() {
                 const { cohort, course_name, learner_count } = item;
                 return (
                 <tr key={cohort.id} className="border-t border-admin-divider">
-                  <td className="px-5 py-4 font-medium text-admin-ink">{cohort.name}</td>
+                  <td className="px-5 py-4 font-medium text-admin-ink">
+                    <Link to={`/cohorts/${cohort.id}`} className="hover:text-brand-red hover:underline">
+                      {cohort.name}
+                    </Link>
+                  </td>
                   <td className="px-5 py-4">{course_name}</td>
                   <td className="px-5 py-4">{formatDate(cohort.end_date)}</td>
                   <td className="px-5 py-4">{learner_count}</td>

@@ -6,7 +6,7 @@ import { App } from './App.tsx';
 import { AuthProvider } from './auth/AuthProvider.tsx';
 import type { CourseRow, LessonRow } from '@shuoba/shared';
 import type { LessonContent } from '@shuoba/lesson-view';
-import type { AdminAccount, AdminListItem, AdminApi, LearnerDetail, LearnerListItem, LearnerSummary } from './lib/api.ts';
+import type { AdminAccount, AdminListItem, AdminApi, CohortLearnerRow, CohortProgress, LearnerDetail, LearnerListItem, LearnerSummary } from './lib/api.ts';
 
 export const teacher: AdminAccount = {
   id: 'acc-1',
@@ -69,6 +69,47 @@ export function makeCohortItem(overrides: { id?: string; name?: string; end_date
     },
     course_name: 'Tiếng Trung nhà máy',
     learner_count: overrides.learner_count ?? 0,
+  };
+}
+
+export function makeCohortLearner(overrides: Partial<CohortLearnerRow> = {}): CohortLearnerRow {
+  return {
+    account_id: 'acc-lan',
+    enrollment_id: 'enr-lan',
+    full_name: 'Nguyễn Thị Lan',
+    username: 'lan.nguyen',
+    phone: '+84912345678',
+    access_end_date: '2027-06-30',
+    ends_soon: false,
+    status: 'studying',
+    idle_days: 0,
+    days_since_study: 0,
+    last_study_at: '2026-12-25T03:00:00Z',
+    started: true,
+    current_lesson_number: 2,
+    lessons_done: 1,
+    lessons_total: 3,
+    latest_score_percent: 90,
+    latest_passed: true,
+    cells: [
+      { lesson_id: 'l1', completed: true, best_score_percent: 90 },
+      { lesson_id: 'l2', completed: false, best_score_percent: null },
+      { lesson_id: 'l3', completed: false, best_score_percent: null },
+    ],
+    ...overrides,
+  };
+}
+
+export function makeCohortProgress(overrides: Partial<CohortProgress> = {}): CohortProgress {
+  return {
+    cohort: { id: 'cohort-1', name: 'K1', end_date: '2027-06-30', course_name: 'Tiếng Trung nhà máy' },
+    lessons: [
+      { id: 'l1', number: 1, name: 'Chào hỏi' },
+      { id: 'l2', number: 2, name: 'Giới thiệu bản thân' },
+      { id: 'l3', number: 3, name: 'An toàn lao động' },
+    ],
+    learners: [makeCohortLearner()],
+    ...overrides,
   };
 }
 
@@ -148,6 +189,8 @@ export function makeApi(overrides: Partial<AdminApi> = {}): AdminApi {
     reorderQuestions: vitest.fn().mockResolvedValue(undefined),
     listQuestionKeys: vitest.fn().mockResolvedValue({}),
     listCohorts: vitest.fn().mockResolvedValue([makeCohortItem()]),
+    getCohortProgress: vitest.fn().mockResolvedValue(makeCohortProgress()),
+    getLearnerProgress: vitest.fn().mockResolvedValue([]),
     createCohort: vitest.fn().mockResolvedValue(makeCohortItem().cohort),
     createLearner: vitest.fn().mockResolvedValue({
       account_id: 'acc-2',
