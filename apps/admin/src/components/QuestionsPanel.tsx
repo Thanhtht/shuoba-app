@@ -63,7 +63,7 @@ export function QuestionsPanel({
 
   function correctText(question: LessonQuestion): string {
     const key = keys.data?.[question.id];
-    const answer = key ? question.answers.find((a) => a.id === key) : undefined;
+    const answer = key ? question.answers.find((a) => a.id === key.correctAnswerId) : undefined;
     return answer ? answer.text : keys.isPending ? vi.common.loading : vi.questions.keyHidden;
   }
 
@@ -164,7 +164,9 @@ export function QuestionsPanel({
         <QuestionFormDialog
           lessonId={lessonId}
           question={dialog.question}
-          {...(keys.data?.[dialog.question.id] ? { correctAnswerId: keys.data[dialog.question.id] } : {})}
+          {...(keys.data?.[dialog.question.id]
+            ? { correctAnswerId: keys.data[dialog.question.id]!.correctAnswerId, explanation: keys.data[dialog.question.id]!.explanation ?? '' }
+            : {})}
           onClose={() => setDialog(null)}
           onSaved={() => {
             setDialog(null);

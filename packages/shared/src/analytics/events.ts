@@ -16,13 +16,17 @@ export interface AnalyticsEventMap {
   video_finished: { account_id: string; lesson_id: string; video_id: string };
   /** "Không phát được video." appears. */
   video_failed: { account_id: string; lesson_id: string; video_id: string };
+  /** A learner starts a quiz (E04-REQ-34). */
+  quiz_started: { account_id: string; lesson_id: string };
+  /** The server graded a submission. */
+  quiz_submitted: { account_id: string; lesson_id: string; passed: boolean };
   /** The end of a review round appears (E03-REQ-59). */
   review_round_finished: { account_id: string; course_id: string };
 }
 
 export type AnalyticsEventName = keyof AnalyticsEventMap;
 
-export const ANALYTICS_EVENT_NAMES = ['login_succeeded', 'course_opened', 'lesson_opened', 'lesson_completed', 'video_started', 'video_finished', 'video_failed', 'review_round_finished'] as const satisfies readonly AnalyticsEventName[];
+export const ANALYTICS_EVENT_NAMES = ['login_succeeded', 'course_opened', 'lesson_opened', 'lesson_completed', 'video_started', 'video_finished', 'video_failed', 'review_round_finished', 'quiz_started', 'quiz_submitted'] as const satisfies readonly AnalyticsEventName[];
 
 export type TrackSink = (name: AnalyticsEventName, properties: Record<string, unknown>) => void;
 

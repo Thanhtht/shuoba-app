@@ -34,6 +34,7 @@ export const ERROR_CODES = [
   'QUESTION_INVALID',
   'LESSON_LOCKED',
   'LESSON_HAS_QUESTIONS',
+  'QUESTIONS_CHANGED',
   'INTERNAL_ERROR',
 ] as const;
 
@@ -81,6 +82,7 @@ export const ERROR_MESSAGES_VI: Record<ErrorCode, string> = {
   QUESTION_INVALID: 'Câu hỏi chưa hợp lệ: cần có nội dung câu hỏi, 2 đến 4 đáp án khác nhau (không để trống) và một đáp án đúng.',
   LESSON_LOCKED: 'Bài này chưa mở. Hãy học xong bài trước.',
   LESSON_HAS_QUESTIONS: 'Bài này có phần kiểm tra nên chưa đánh dấu học xong được.',
+  QUESTIONS_CHANGED: 'Câu hỏi vừa được cập nhật',
   INTERNAL_ERROR: 'Đã có lỗi xảy ra. Hãy thử lại sau.',
 };
 

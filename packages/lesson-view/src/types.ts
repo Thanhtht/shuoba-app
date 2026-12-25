@@ -45,6 +45,47 @@ export interface LessonQuestion {
   answers: LessonAnswer[];
 }
 
+/** What the learner sees of a quiz before submitting (E04-REQ-30): never a correct answer. */
+export interface LessonQuizStatus {
+  attempt_count: number;
+  best_score_percent: number | null;
+}
+
+/** One question of a stored attempt, as the learner saw it, with the answer key (shown only after submission, BR-09). */
+export interface QuizAttemptItem {
+  question_id: string;
+  text: string;
+  /** The answers in the order shown. */
+  answers: LessonAnswer[];
+  chosen_answer_id: string;
+  correct_answer_id: string;
+  explanation: string | null;
+}
+
+/** The graded attempt that `submit_quiz()` and `get_latest_quiz_attempt()` return (arch-epic E04, "Attempt result"). */
+export interface QuizResult {
+  attempt_id: string;
+  submitted_at: string;
+  correct_count: number;
+  total_count: number;
+  /** Whole percent, rounded down by the database (AD-47). */
+  score_percent: number;
+  passed: boolean;
+  /** This attempt completed the lesson for the first time. */
+  completed_lesson: boolean;
+  completed_course: boolean;
+  best_score_percent: number;
+  attempt_count: number;
+  items: QuizAttemptItem[];
+}
+
+/** One question of a submission, in the order shown. */
+export interface QuizSubmitItem {
+  question_id: string;
+  answer_ids: string[];
+  chosen_answer_id: string;
+}
+
 export interface LessonContent {
   lesson: {
     id: string;
@@ -58,4 +99,6 @@ export interface LessonContent {
   videos: LessonVideo[];
   vocabulary: LessonWord[];
   questions: LessonQuestion[];
+  /** Only for learners; null for a teacher. */
+  quiz?: LessonQuizStatus | null;
 }

@@ -130,6 +130,7 @@ export const vi = {
     noLessons: 'Khoá học này chưa có bài nào. Hãy quay lại sau nhé.',
     lessonNumber: 'Bài {n}',
     stateDone: 'Đã học',
+    bestScore: 'Cao nhất {n}%',
     stateCurrent: 'Đang học',
     stateOpen: 'Chưa học',
     stateLocked: 'Chưa mở',

@@ -148,6 +148,14 @@ export interface QuestionInput {
   text: string;
   answers: string[];
   correctIndex: number;
+  /** E04-REQ-01: shown to the learner after submission. Empty removes it; left out keeps the stored text. */
+  explanation?: string;
+}
+
+/** What only a teacher may read about a question: the correct answer and the explanation (AD-44). */
+export interface QuestionKey {
+  correctAnswerId: string;
+  explanation: string | null;
 }
 
 export interface VoiceOption {
@@ -252,7 +260,7 @@ export interface AdminApi {
   /** E02-REQ-55: saves the whole order of the lesson's questions. */
   reorderQuestions(lessonId: string, questionIds: string[]): Promise<void>;
   /** E02-REQ-56: the correct answer id of each question, keyed by question id. Teachers only; learners get nothing (BR-09). */
-  listQuestionKeys(questionIds: string[]): Promise<Record<string, string>>;
+  listQuestionKeys(questionIds: string[]): Promise<Record<string, QuestionKey>>;
   listCohorts(): Promise<CohortListItem[]>;
   createCohort(input: { name: string; course_id: string; end_date: string }): Promise<CohortRow>;
   createLearner(input: NewLearnerInput): Promise<CreatedAccount>;
@@ -665,6 +673,7 @@ export function createSupabaseApi(
         p_text: input.text,
         p_answers: input.answers,
         p_correct_index: input.correctIndex,
+        p_explanation: input.explanation ?? null,
       });
       if (error || typeof data !== 'string') throw dbError(error ?? {});
       return data;
@@ -682,9 +691,14 @@ export function createSupabaseApi(
 
     async listQuestionKeys(questionIds) {
       if (questionIds.length === 0) return {};
-      const { data, error } = await client.from('question_answer_keys').select('question_id, correct_answer_id').in('question_id', questionIds);
+      const { data, error } = await client.from('question_answer_keys').select('question_id, correct_answer_id, explanation').in('question_id', questionIds);
       if (error) throw dbError(error);
-      return Object.fromEntries(((data ?? []) as { question_id: string; correct_answer_id: string }[]).map((row) => [row.question_id, row.correct_answer_id]));
+      return Object.fromEntries(
+        ((data ?? []) as { question_id: string; correct_answer_id: string; explanation: string | null }[]).map((row) => [
+          row.question_id,
+          { correctAnswerId: row.correct_answer_id, explanation: row.explanation },
+        ]),
+      );
     },
 
     async generateWordAudio(wordIds) {

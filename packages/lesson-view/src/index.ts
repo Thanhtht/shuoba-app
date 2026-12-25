@@ -4,6 +4,8 @@ export { formatDuration, VideoPlayer, type PlayerLearner, type VideoEventType } 
 export { VideoView } from './VideoView.tsx';
 export { browserFullscreen, type PlayerFullscreen } from './fullscreen.ts';
 export { QuestionsView } from './QuestionsView.tsx';
+export { QuizView, type LessonQuizLearner, type QuizSubmitOutcome } from './QuizView.tsx';
+export { newSubmissionId, shuffled } from './shuffle.ts';
 export { VocabularyView } from './VocabularyView.tsx';
 export {
   EMPTY_NOTES,
@@ -15,4 +17,17 @@ export {
   type NotesMark,
   type NotesNode,
 } from './notes.ts';
-export type { LessonAnswer, LessonContent, LessonQuestion, LessonStatus, LessonVideo, LessonWord, VideoKind, WordAudioStatus } from './types.ts';
+export type {
+  LessonAnswer,
+  LessonContent,
+  LessonQuestion,
+  LessonQuizStatus,
+  LessonStatus,
+  LessonVideo,
+  LessonWord,
+  QuizAttemptItem,
+  QuizResult,
+  QuizSubmitItem,
+  VideoKind,
+  WordAudioStatus,
+} from './types.ts';
