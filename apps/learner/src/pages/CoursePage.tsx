@@ -268,6 +268,11 @@ export function CoursePage() {
                       </span>
                       <span className={`block text-[17px] font-bold leading-6 ${row.state === 'locked' ? 'text-ink-disabled' : ''}`}>{row.name}</span>
                     </span>
+                    {row.best_score_percent !== null && (
+                      <span className="ml-auto shrink-0 rounded-full bg-surface-muted px-3 py-1 text-sm font-semibold">
+                        {fill(vi.courses.bestScore, { n: String(row.best_score_percent) })}
+                      </span>
+                    )}
                   </button>
                   {hintFor === row.lesson_id && (
                     <p

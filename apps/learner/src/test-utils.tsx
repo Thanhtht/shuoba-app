@@ -43,6 +43,7 @@ export function makeLesson(number: number, overrides: Partial<CourseLessonRow> =
     state: 'locked',
     is_next: false,
     first_hanzi: null,
+    best_score_percent: null,
     ...overrides,
   };
 }
@@ -80,6 +81,8 @@ export function makeApi(overrides: Partial<LearnerApi> = {}): LearnerApi {
     getReviewWords: vitest.fn().mockResolvedValue([]),
     getLessonContent: vitest.fn().mockImplementation(async (id: string) => makeContent(id)),
     markLessonDone: vitest.fn().mockResolvedValue('2026-12-24T00:00:00Z'),
+    submitQuiz: vitest.fn().mockRejectedValue(new Error('submitQuiz is not set up in this test')),
+    getLatestQuizAttempt: vitest.fn().mockResolvedValue(null),
     getFileUrl: vitest.fn().mockResolvedValue('https://files.test/x'),
     changePhone: vitest.fn().mockImplementation(async (phone: string) => phone),
     logout: vitest.fn().mockResolvedValue(undefined),

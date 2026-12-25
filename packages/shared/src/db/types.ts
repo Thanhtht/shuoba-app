@@ -99,6 +99,8 @@ export interface CourseLessonRow {
   is_next: boolean;
   /** First word of the next lesson, for the "Học tiếp" card. */
   first_hanzi: string | null;
+  /** Best quiz score in whole percent (rounded down); null when the learner has no attempt (E04-REQ-31). */
+  best_score_percent: number | null;
 }
 
 /** Row returned by the `get_review_words()` SQL function: a word of an open lesson, for the flip-card review. */

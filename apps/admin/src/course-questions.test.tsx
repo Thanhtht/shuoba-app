@@ -17,7 +17,7 @@ const q2 = question('q2', 2, 'Câu hai?', ['Đúng', 'Sai']);
 function pageApi(overrides: Parameters<typeof makeApi>[0] = {}, questions: LessonQuestion[] = [q1, q2], status: 'draft' | 'published' = 'draft') {
   return makeApi({
     getLessonContent: vitest.fn().mockResolvedValue(makeLessonContent({ lesson: { ...info, status }, questions })),
-    listQuestionKeys: vitest.fn().mockResolvedValue(Object.fromEntries(questions.map((q) => [q.id, q.answers[1]!.id]))),
+    listQuestionKeys: vitest.fn().mockResolvedValue(Object.fromEntries(questions.map((q) => [q.id, { correctAnswerId: q.answers[1]!.id, explanation: null }]))),
     ...overrides,
   });
 }
@@ -52,8 +52,36 @@ describe('A03 lesson detail: Câu hỏi tab (E02-REQ-53..59)', () => {
       await user.type(screen.getByLabelText('Đáp án 3'), 'Ba');
       await user.click(screen.getByRole('radio', { name: 'Chọn đáp án 3 là đáp án đúng' }));
       await user.click(screen.getByRole('button', { name: 'Lưu câu hỏi' }));
-      await waitFor(() => expect(api.saveQuestion).toHaveBeenCalledWith('l1', null, { text: 'Câu mới?', answers: ['Một', 'Hai', 'Ba'], correctIndex: 2 }));
+      await waitFor(() => expect(api.saveQuestion).toHaveBeenCalledWith('l1', null, { text: 'Câu mới?', answers: ['Một', 'Hai', 'Ba'], correctIndex: 2, explanation: '' }));
       expect(await screen.findByText('Đã lưu câu hỏi.')).toBeInTheDocument();
+    });
+
+    it('E04-REQ-01: an optional explanation is sent with the question and a hint warns about letters', async () => {
+      const api = pageApi({}, []);
+      const user = userEvent.setup();
+      renderApp(api, PAGE);
+      await openTab(user);
+      await user.click((await screen.findAllByRole('button', { name: /Thêm câu hỏi|Thêm câu đầu tiên/ }))[0]!);
+      await user.type(screen.getByLabelText('Nội dung câu hỏi'), 'Câu?');
+      await user.type(screen.getByLabelText('Đáp án 1'), 'Một');
+      await user.type(screen.getByLabelText('Đáp án 2'), 'Hai');
+      await user.type(screen.getByLabelText('Đáp án 3'), 'Ba');
+      await user.type(screen.getByLabelText('Đáp án 4'), 'Bốn');
+      await user.click(screen.getByRole('radio', { name: 'Chọn đáp án 1 là đáp án đúng' }));
+      expect(screen.getByText(/Đừng ghi "đáp án A, B, C, D"/)).toBeInTheDocument();
+      await user.type(screen.getByLabelText('Giải thích (không bắt buộc)'), ' Vì Một là đúng ');
+      await user.click(screen.getByRole('button', { name: 'Lưu câu hỏi' }));
+      await waitFor(() => expect(api.saveQuestion).toHaveBeenCalledWith('l1', null, { text: 'Câu?', answers: ['Một', 'Hai', 'Ba', 'Bốn'], correctIndex: 0, explanation: 'Vì Một là đúng' }));
+    });
+
+    it('E04-REQ-01: the editor shows the saved explanation of a question', async () => {
+      const api = pageApi({ listQuestionKeys: vitest.fn().mockResolvedValue({ q1: { correctAnswerId: q1.answers[0]!.id, explanation: 'Giải thích cũ' } }) }, [q1]);
+      const user = userEvent.setup();
+      renderApp(api, PAGE);
+      await openTab(user);
+      await waitFor(() => expect(api.listQuestionKeys).toHaveBeenCalled());
+      await user.click(await screen.findByRole('button', { name: /Sửa/ }));
+      expect(await screen.findByLabelText('Giải thích (không bắt buộc)')).toHaveValue('Giải thích cũ');
     });
 
     it('E02-REQ-54: equal answers are refused with a field error and nothing is sent', async () => {
@@ -134,7 +162,7 @@ describe('A03 lesson detail: Câu hỏi tab (E02-REQ-53..59)', () => {
       await user.clear(screen.getByLabelText('Đáp án 1'));
       await user.type(screen.getByLabelText('Đáp án 1'), 'Chính xác');
       await user.click(screen.getByRole('button', { name: 'Lưu câu hỏi' }));
-      await waitFor(() => expect(api.saveQuestion).toHaveBeenCalledWith('l1', 'q2', { text: 'Câu hai?', answers: ['Chính xác', 'Sai'], correctIndex: 1 }));
+      await waitFor(() => expect(api.saveQuestion).toHaveBeenCalledWith('l1', 'q2', { text: 'Câu hai?', answers: ['Chính xác', 'Sai'], correctIndex: 1, explanation: '' }));
     });
 
     it('moves a question down and saves the whole order', async () => {

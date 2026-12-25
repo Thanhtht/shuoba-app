@@ -266,6 +266,8 @@ export const vi = {
       editTitle: 'Sửa câu hỏi',
       text: 'Nội dung câu hỏi',
       textHint: 'Chỉ có chữ, chưa có ảnh hay âm thanh.',
+      explanation: 'Giải thích (không bắt buộc)',
+      explanationHint: 'Học viên chỉ thấy sau khi nộp bài. Đừng ghi "đáp án A, B, C, D", vì từ lần làm thứ hai các đáp án được xáo trộn.',
       answers: 'Các đáp án',
       answer: 'Đáp án {n}',
       correct: 'Đúng',

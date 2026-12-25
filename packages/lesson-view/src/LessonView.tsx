@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { NotesView, type GetFileUrl } from './NotesView.tsx';
 import { QuestionsView } from './QuestionsView.tsx';
+import { QuizView, type LessonQuizLearner } from './QuizView.tsx';
 import { VideoView } from './VideoView.tsx';
 import type { PlayerFullscreen } from './fullscreen.ts';
 import type { VideoEventType } from './VideoPlayer.tsx';
@@ -34,6 +35,10 @@ export interface LessonLearner {
   fullscreen: PlayerFullscreen;
   /** One analytics event per start, end and failure of a video (E03-REQ-47). */
   onVideoEvent(type: VideoEventType, videoId: string): void;
+  /** The quiz of the lesson: taking it, grading and the result (epic 4). Without it the Kiểm tra step stays empty. */
+  quiz?: LessonQuizLearner;
+  /** The lesson that a pass opens, for the celebration card. */
+  nextLesson?: { number: number; name: string };
 }
 
 export interface LessonViewProps {
@@ -109,6 +114,7 @@ export function LessonView({ content, getFileUrl, lessonNumber, learner }: Lesso
   let action: 'continue' | 'done' | 'next' | undefined;
   if (learner) {
     if (!isLast) action = 'continue';
+    else if (current?.id === 'questions') action = undefined; // the quiz has its own buttons
     else if (learner.completed) action = learner.hasNextLesson ? 'next' : undefined;
     else if (!hasQuiz) action = 'done';
   }
@@ -165,8 +171,28 @@ export function LessonView({ content, getFileUrl, lessonNumber, learner }: Lesso
         {current?.id === 'video' && <VideoView key="video" videos={videos} getFileUrl={getFileUrl} learner={learner} />}
         {current?.id === 'vocabulary' && <VocabularyView key="vocabulary" words={content.vocabulary} getFileUrl={getFileUrl} />}
         {current?.id === 'notes' && content.notes && <NotesView doc={content.notes.content} getFileUrl={getFileUrl} />}
-        {current?.id === 'questions' &&
-          (learner ? <p className="lv-quiz-soon">{lessonViewText.quizSoon}</p> : <QuestionsView key="questions" questions={content.questions} />)}
+        {!learner && current?.id === 'questions' && <QuestionsView key="questions" questions={content.questions} />}
+        {learner?.quiz && hasQuiz && (
+          // Kept mounted while the learner looks at another step, so chosen answers stay until the lesson is left (E04-REQ-11).
+          <div hidden={current?.id !== 'questions'}>
+            <QuizView
+              questions={content.questions}
+              quiz={learner.quiz}
+              completed={learner.completed}
+              hasNextLesson={learner.hasNextLesson}
+              nextLesson={learner.nextLesson}
+              lessonNumber={lessonNumber}
+              lessonName={content.lesson.name}
+              onStepFinished={() => learner.onStepFinished('questions')}
+              onNextLesson={learner.onNextLesson}
+              onReviewLesson={() => {
+                const first = steps[0];
+                if (first) setActive(first.id);
+              }}
+              onClose={learner.onClose}
+            />
+          </div>
+        )}
       </div>
       {learner && (action || !current) && (
         <div className="lv-action">

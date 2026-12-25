@@ -3,7 +3,7 @@
 // `get_my_courses()` SQL function, never a direct table read (BR-06 is enforced by the database).
 import { FunctionsHttpError, isAuthRetryableFetchError, type SupabaseClient } from '@supabase/supabase-js';
 import { isErrorCode, validatePhone, type CourseLessonRow, type MyCourseRow, type ReviewWordRow } from '@shuoba/shared';
-import type { LessonContent } from '@shuoba/lesson-view';
+import type { LessonContent, QuizResult, QuizSubmitItem } from '@shuoba/lesson-view';
 import type { ApiErrorCode } from '../i18n/vi.ts';
 
 export class ApiError extends Error {
@@ -45,6 +45,10 @@ export interface LearnerApi {
   getLessonContent(lessonId: string): Promise<LessonContent>;
   /** E03-REQ-19: records the completion once; returns its date. Throws LESSON_LOCKED or LESSON_HAS_QUESTIONS. */
   markLessonDone(lessonId: string): Promise<string>;
+  /** E04-REQ-12: sends the answers of one quiz; the server grades and stores the attempt (one per submission id). */
+  submitQuiz(lessonId: string, submissionId: string, items: QuizSubmitItem[]): Promise<QuizResult>;
+  /** E04-REQ-27, 30: the learner's latest attempt of a lesson, or null. */
+  getLatestQuizAttempt(lessonId: string): Promise<QuizResult | null>;
   /**
    * A link to a stored file that works for 3 hours (BR-07). The link is kept in memory and reused for up to
    * 2 h 50 min, so a repeated word plays from the phone's own cache; `fresh` always asks the server again.
@@ -187,6 +191,18 @@ export function createSupabaseApi(client: SupabaseClient): LearnerApi {
       const { data, error } = await client.rpc('mark_lesson_done', { p_lesson_id: lessonId });
       if (error || typeof data !== 'string') throw rpcError(error ?? {});
       return data;
+    },
+
+    async submitQuiz(lessonId, submissionId, items) {
+      const { data, error } = await client.rpc('submit_quiz', { p_lesson_id: lessonId, p_submission_id: submissionId, p_items: items });
+      if (error || !data) throw rpcError(error ?? {});
+      return data as QuizResult;
+    },
+
+    async getLatestQuizAttempt(lessonId) {
+      const { data, error } = await client.rpc('get_latest_quiz_attempt', { p_lesson_id: lessonId });
+      if (error) throw rpcError(error);
+      return (data ?? null) as QuizResult | null;
     },
 
     async getFileUrl(bucket, path, options) {

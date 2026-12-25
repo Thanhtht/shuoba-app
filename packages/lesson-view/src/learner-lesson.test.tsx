@@ -112,10 +112,12 @@ describe('LessonView as the learner sees it', () => {
     expect(l.onNextLesson).toHaveBeenCalled();
   });
 
-  it('E03-REQ-27: the Kiểm tra step says the quiz comes later, and the lesson has no done button', () => {
+  it('E04: the Kiểm tra step starts the quiz and the lesson has no done button (replaces E03-REQ-27)', () => {
     const questions = [{ id: 'q1', position: 1, text: 'Câu?', answers: [{ id: 'a', text: 'A' }, { id: 'b', text: 'B' }] }];
-    render(<LessonView content={content({ videos: [], vocabulary: [], notes: null, questions })} getFileUrl={getFileUrl} learner={learner()} />);
-    expect(screen.getByText('Phần kiểm tra sẽ có trong bản sau')).toBeInTheDocument();
+    const quiz = { attemptCount: 0, bestScorePercent: null, onStart: vi.fn(), onSubmit: vi.fn(), onLoadLatest: vi.fn() };
+    render(<LessonView content={content({ videos: [], vocabulary: [], notes: null, questions })} getFileUrl={getFileUrl} learner={learner({ quiz })} />);
+    expect(screen.getByRole('button', { name: 'Bắt đầu' })).toBeInTheDocument();
+    expect(screen.queryByText('Phần kiểm tra sẽ có trong bản sau')).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'Đã học xong' })).not.toBeInTheDocument();
   });
 

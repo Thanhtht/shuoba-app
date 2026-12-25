@@ -17,12 +17,15 @@ export function QuestionFormDialog({
   lessonId,
   question,
   correctAnswerId,
+  explanation: savedExplanation,
   onClose,
   onSaved,
 }: {
   lessonId: string;
   question?: LessonQuestion;
   correctAnswerId?: string;
+  /** The saved explanation; absent when the key could not be read, so saving then keeps the stored text. */
+  explanation?: string;
   onClose: () => void;
   onSaved: () => void;
 }) {
@@ -34,11 +37,12 @@ export function QuestionFormDialog({
     const index = question.answers.findIndex((a) => a.id === correctAnswerId);
     return index >= 0 ? index : null;
   });
+  const [explanation, setExplanation] = useState(savedExplanation ?? '');
   const [errors, setErrors] = useState<QuestionErrors | null>(null);
   const [formError, setFormError] = useState<string>();
 
   const save = useMutation({
-    mutationFn: () => api.saveQuestion(lessonId, question?.id ?? null, { text: text.trim(), answers: answers.map((a) => a.trim()), correctIndex: correctIndex ?? 0 }),
+    mutationFn: () => api.saveQuestion(lessonId, question?.id ?? null, { text: text.trim(), answers: answers.map((a) => a.trim()), correctIndex: correctIndex ?? 0, ...(question && savedExplanation === undefined ? {} : { explanation: explanation.trim() }) }),
     onSuccess: onSaved,
     onError: (error) => setFormError(errorText(error)),
   });
@@ -61,7 +65,7 @@ export function QuestionFormDialog({
     setCorrectIndex((current) => (current === null ? null : current === index ? null : current > index ? current - 1 : current));
   }
 
-  const dirty = text !== (question?.text ?? '') || answers.join('\u0000') !== (question ? question.answers.map((a) => a.text).join('\u0000') : ['', '', '', ''].join('\u0000'));
+  const dirty = explanation !== (savedExplanation ?? '') || text !== (question?.text ?? '') || answers.join('\u0000') !== (question ? question.answers.map((a) => a.text).join('\u0000') : ['', '', '', ''].join('\u0000'));
 
   return (
     <Modal title={question ? f.editTitle : f.addTitle} onClose={onClose} dirty={dirty && !save.isPending}>
@@ -74,6 +78,16 @@ export function QuestionFormDialog({
             value={text}
             onChange={(e) => setText(e.target.value)}
             aria-invalid={errors?.text ? true : undefined}
+          />
+        </Field>
+
+        <Field id="question-explanation" label={f.explanation} hint={f.explanationHint}>
+          <textarea
+            id="question-explanation"
+            rows={3}
+            className={`${inputClass} h-auto py-2`}
+            value={explanation}
+            onChange={(e) => setExplanation(e.target.value)}
           />
         </Field>
 
