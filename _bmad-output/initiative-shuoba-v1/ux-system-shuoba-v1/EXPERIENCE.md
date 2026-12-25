@@ -2,7 +2,7 @@
 name: ShuoBa
 description: Shared behavior contract for the ShuoBa learner app and admin website: navigation, component behavior, states, interaction, voice and key flows.
 status: final
-updated: "2026-12-24"
+updated: "2026-12-25"
 ---
 
 # ShuoBa — Experience
@@ -59,6 +59,9 @@ Behavior of shared components. Visual specs are in [DESIGN.md#components](DESIGN
 - **Flip card (S12):** the front shows only the Chinese characters; a tap shows pinyin, meaning and the audio button, with the buttons "Đã nhớ" and "Chưa nhớ". Words marked "Chưa nhớ" come back at the end of the round. A round has up to 20 words and ends with "Ôn lượt nữa". Nothing is stored (Thành, 2026-12-24). No mockup exists; use the word card look.
 - **Answer option:** one choice per question; after submission each chosen or correct option shows ✓ Đúng or ✗ Sai with color (BR-09: correct answers appear only after submission).
 - **Pass celebration (S09):** WHEN a quiz score reaches 80% or more, the app shows a full-screen celebration with the text **"Chúc mừng bạn đã vượt qua bài kiểm tra! Bài học tiếp theo đã sẵn sàng"** (Thành's wording, 2026-12-18), the score, a short confetti animation of about 1.5 seconds in brand red and yellow, **no sound**, and the buttons "Học bài tiếp theo" (primary) and "Xem lại bài làm". WHILE the phone's reduce-motion setting is on, the app shows the screen without the animation.
+- **Celebration variants (S09):** WHEN the pass finishes the course, the text is "Chúc mừng bạn đã hoàn thành khoá học!" and "Học bài tiếp theo" is hidden. WHEN the lesson was already completed, a pass shows the result without the celebration (Thành, 2026-12-25).
+- **Kiểm tra step after an attempt:** shows the best score, "Xem lại bài làm gần nhất" and "Làm lại" (Thành, 2026-12-25).
+- **Learner status in a Lớp (A09):** Đang học (studied in the last 7 days), Chậm tiến độ (7 days or more without study), Chưa đổi mật khẩu, Đã học xong, Hết hạn. Study means a completed lesson or a submitted quiz (Thành, 2026-12-25).
 - **Admin table:** rows open the detail page; the edit icon opens the edit modal; filters sit top right as quiet text links ("Lớp: Tất cả").
 - **Admin modal:** title, close button, sections with headings, two-column boxed fields, buttons bottom right (secondary "Huỷ", primary action). Pressing Escape or "Huỷ" with unsaved changes asks for confirmation.
 - **Confirmation dialog:** small modal with a plain question, the consequence in one sentence, "Huỷ" and a red action button named by its verb ("Ẩn khoá học", "Cấp lại mật khẩu").
@@ -84,9 +87,9 @@ Behavior of shared components. Visual specs are in [DESIGN.md#components](DESIGN
 
 - **Taps, not gestures:** every action has a visible button. Swipes (closing a sheet, scrolling chips) are shortcuts only, never the only way.
 - **No autoplay sound:** audio plays only when the learner taps; videos start only on tap.
-- **Resume:** the app reopens on the last course; videos resume from the last position; an unfinished quiz keeps its chosen answers while the learner stays in the lesson.
+- **Resume:** the app reopens on the last course; videos resume from the last position; an unfinished quiz keeps its chosen answers while the learner stays in the lesson and starts again after leaving it.
 - **Quiz, one question per screen** (Thành, 2026-12-18): the header shows "Câu {n}/{total}". Each screen has the answer options, a primary "Câu tiếp theo" button (active after choosing) and a secondary **"Trả lời sau"** button that skips to the next question. After the last question the app returns to the first unanswered one. WHEN every question has an answer, the app shows a review list of all questions with the chosen answers; the learner can tap a question to change it, then taps **"Nộp bài"**. The learner cannot submit while any question is unanswered (HV-09).
-- **After submission:** the result shows the score, then each question with ✓ Đúng or ✗ Sai and the correct answer. A score of 80% or more shows the pass celebration first; a lower score shows "Bạn đạt {score}%. Cần 80% để qua bài. Xem lại video và từ vựng rồi làm lại nhé." with "Làm lại" and "Xem lại bài học". Retakes are unlimited.
+- **After submission:** the result shows the score, then each question with ✓ Đúng or ✗ Sai, the correct answer and the teacher's explanation when one exists (Thành, 2026-12-25). Percentages are rounded down. A score of 80% or more shows the pass celebration first; a lower score shows "Bạn đạt {score}%. Cần 80% để qua bài. Xem lại video và từ vựng rồi làm lại nhé." with "Làm lại" and "Xem lại bài học". Retakes are unlimited; from the second attempt on, questions and answers are shuffled (Thành, 2026-12-25).
 - **Touch targets:** at least 44 × 44 px in the learner app (BRD); primary buttons 52 px high.
 - **Destructive or lasting admin actions** (hide, close, reset password, change access date, change device limit) always ask for confirmation (BR-13).
 - **Admin forms** validate when a field loses focus and again on save; the first invalid field gets focus.

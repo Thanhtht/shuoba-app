@@ -2,10 +2,10 @@
 title: "ShuoBa v1 — Initiative PRD"
 template: prd
 label: "Initiative PRD"
-version: 1.7.0
+version: 1.8.0
 status: final
 created: "2026-12-16"
-updated: "2026-12-24"
+updated: "2026-12-25"
 sources:
   - docs/client-input/shuoba-brd-v1.md
   - docs/client-input/shuoba-brd-v1-process-flow.png
@@ -115,6 +115,7 @@ Judge of the release: the client, Dũng Khuất Tuấn, accepts or rejects it. U
 | Courses have no time limit (BR-06) | Access ends on an end date per enrollment, default = cohort end, admin can extend | No manual follow-up for admins; supports extensions and later paid plans |
 | Deleting a course deletes its data (BR-13) | Hide or close; no hard delete once learning records exist | A shared course holds every cohort's history |
 | Inserting a lesson locks later lessons (BR-14) | Locks only when the inserted lesson is the learner's next lesson | Learners keep access to lessons they finished |
+| Quiz shows right and wrong answers (HV-09) | Plus an optional explanation per question; retakes shuffle questions and answers | Learners understand the answer instead of remembering its position (Thành, 2026-12-25) |
 | — | Progress export to Excel; vocabulary review cards; lesson notes tab | Thành's additions |
 | Progress per learner (QT-09) | Plus an overview of all learners with last study date, and product analytics | The center must see who falls behind; the client cares most about the funnel |
 
@@ -150,7 +151,7 @@ Every epic inherits these rules. The server enforces each rule, so a modified ap
 | **Lesson** | Ordered unit inside a course | Draft → Published ↔ Hidden (2026-12-22) | Backend database |
 | **Video** | Lecture or situation video of a lesson | Uploading → Ready | Private file storage |
 | **Vocabulary item** | Simplified character, pinyin, Vietnamese meaning, pronunciation audio file | Audio pending → Ready | Database + file storage |
-| **Question** | 2–4 answers, one correct (stored apart) | — | Backend database |
+| **Question** | 2–4 answers, one correct (stored apart), optional explanation | — | Backend database |
 | **Cohort** | Learners who enrolled in the same intake for one course; has an end date | Open → Ended | Backend database |
 | **Enrollment** | One learner in one cohort; gives access to the cohort's course until its access end date. A learner can hold several enrollments at once, in different courses | Active → Expired / Removed | Backend database |
 | **Quiz attempt** | One submission: correct count, total, time | — | Backend database |
