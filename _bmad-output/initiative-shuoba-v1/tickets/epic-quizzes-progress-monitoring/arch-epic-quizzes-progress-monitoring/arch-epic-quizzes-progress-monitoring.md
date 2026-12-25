@@ -176,6 +176,8 @@ stateDiagram-v2
 
 **Shuffling.** The app shuffles questions and answers WHEN `attempt_count` is above 0. Letters A to D follow the shown order, so an explanation must not name a letter. The question editor shows this hint under the explanation field.
 
+**Answers after a failed attempt.** A failed result also shows the correct answers and explanations. A learner can guess once, read the answers and pass the next attempt. Thành accepts this (2026-12-25); teachers see the number of attempts per lesson.
+
 **Progress numbers.** Days are calendar days in Vietnam time.
 - **Last study:** the latest completion or submitted quiz in any lesson of the course, hidden lessons included.
 - **Idle days:** days since the later of last study and enrollment date.
