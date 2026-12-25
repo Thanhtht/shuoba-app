@@ -118,5 +118,5 @@ Verify: On a phone, a learner fails a quiz, reads the explanations, retakes it i
 ## Notes
 
 - Unknown: the technical design (`arch-epic`) of this epic is not written yet; it settles the attempt record, `submit_quiz`, shuffling and the check for changed questions. Winston, separate thread.
-- Assumption: a pass on a lesson completed earlier by "Đã học xong" shows the result without the celebration.
+- Decision: 2026-12-25 — A pass on a lesson completed earlier, also by "Đã học xong", shows the result without the celebration (Thành).
 - High-risk extra check: a learner account calls the server directly for answer keys, explanations and other learners' attempts.

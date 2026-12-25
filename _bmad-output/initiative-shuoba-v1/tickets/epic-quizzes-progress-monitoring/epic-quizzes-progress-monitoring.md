@@ -165,5 +165,6 @@ Settled with Thành section by section on 2026-12-25, from the [PRD](../../prd-s
 - Decision: 2026-12-25 — No epic PRD and no separate UX step: the main screens have approved mockups (S1-quiz, S1-quizq, S1-pass, Admin-cohort); the progress table of A07 uses the shared admin table (Thành).
 - Decision: 2026-12-25 — An `arch-epic` with Winston in a separate thread comes before the build (Thành).
 - Decision: 2026-12-25 — Thành reviews both stories once at the end, then one merge.
-- Assumption: The Lớp overview shows one status per learner, checked in this order: Hết hạn, Chưa đổi mật khẩu, Đã học xong, Chậm tiến độ, Đang học.
-- Assumption: Removed enrollments and anonymized accounts do not appear in the Lớp overview or the Excel file.
+- Decision: 2026-12-25 — The Lớp overview shows one status per learner, checked in this order: Hết hạn, Chưa đổi mật khẩu, Đã học xong, Chậm tiến độ, Đang học (Thành). A learner with a reset password shows "Chưa đổi mật khẩu" until a new one is set.
+- Decision: 2026-12-25 — A learner who joined less than 7 days ago and has not studied shows "Đang học" (Thành).
+- Decision: 2026-12-25 — Removed enrollments and anonymized accounts do not appear in the Lớp overview or the Excel file (Thành).

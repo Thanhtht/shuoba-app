@@ -109,4 +109,4 @@ Verify: After a learner passes a quiz, the teacher sees the same progress, score
 
 - Unknown: the technical design (`arch-epic`) of this epic is not written yet; it settles how the overview reads progress and how the Excel file is built. Winston, separate thread.
 - Decision: 2026-12-25 — No mockup exists for the progress table of A07; the builder uses the shared admin table, and Thành sees it in the epic review.
-- Assumption: status order and the treatment of removed or anonymized learners follow the epic's Notes.
+- Decision: 2026-12-25 — Status order, new learners, and removed or anonymized learners follow the epic's Notes (Thành).
