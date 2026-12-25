@@ -1,7 +1,12 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { LessonView, type LessonLearner } from './LessonView.tsx';
+import type { PlayerFullscreen } from './fullscreen.ts';
 import type { LessonContent } from './types.ts';
+
+export function fakeFullscreen(overrides: Partial<PlayerFullscreen> = {}): PlayerFullscreen {
+  return { canElementFullscreen: () => true, enter: vi.fn().mockResolvedValue(undefined), exit: vi.fn().mockResolvedValue(undefined), isActive: () => false, onChange: () => () => undefined, ...overrides };
+}
 
 const notes = { type: 'doc' as const, content: [{ type: 'paragraph', content: [{ type: 'text', text: 'Ghi chú của bài' }] }] };
 
@@ -25,6 +30,11 @@ function learner(overrides: Partial<LessonLearner> = {}): LessonLearner {
     onMarkDone: vi.fn().mockResolvedValue({ ok: true }),
     onNextLesson: vi.fn(),
     onClose: vi.fn(),
+    username: 'an.nguyen',
+    getPosition: vi.fn().mockReturnValue(0),
+    savePosition: vi.fn(),
+    fullscreen: fakeFullscreen(),
+    onVideoEvent: vi.fn(),
     ...overrides,
   };
 }

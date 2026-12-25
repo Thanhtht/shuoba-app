@@ -6,7 +6,8 @@ import { track } from '@shuoba/shared';
 import { useApi, useAuth } from '../auth/AuthProvider.tsx';
 import { ApiError } from '../lib/api.ts';
 import { errorMessages, vi } from '../i18n/vi.ts';
-import { getFinishedSteps, setFinishedSteps } from '../platform/storage.ts';
+import { playerFullscreen } from '../platform/fullscreen.ts';
+import { getFinishedSteps, getVideoPosition, setFinishedSteps, setVideoPosition } from '../platform/storage.ts';
 
 /** The lesson screen of a learner (S05–S09 merged): the shared lesson view plus completion (E03-REQ-18..28). */
 export function LessonPage() {
@@ -81,8 +82,16 @@ export function LessonPage() {
       onClose() {
         void navigate('/');
       },
+      username: account?.username ?? '',
+      getPosition: (videoId: string) => getVideoPosition(accountId, videoId),
+      savePosition: (videoId: string, seconds: number) => setVideoPosition(accountId, videoId, seconds),
+      fullscreen: playerFullscreen,
+      // E03-REQ-47: the account id is the only data about the person.
+      onVideoEvent(type, videoId) {
+        track(`video_${type}`, { account_id: accountId, lesson_id: lessonId, video_id: videoId });
+      },
     };
-  }, [content.isSuccess, row, following, finished, accountId, lessonId, courseId, api, queryClient, navigate, reportSessionEnded]);
+  }, [content.isSuccess, row, following, finished, account?.username, accountId, lessonId, courseId, api, queryClient, navigate, reportSessionEnded]);
 
   if (content.isPending || (content.isSuccess && lessons.isPending)) {
     return (

@@ -54,3 +54,24 @@ export function setFinishedSteps(accountId: string, lessonId: string, steps: rea
     // Not remembered; the ticks are only a convenience.
   }
 }
+
+/** E03-REQ-38: where the learner stopped in a video, in seconds. It stays on this phone only (Thành, 2026-12-24). */
+export function getVideoPosition(accountId: string, videoId: string): number {
+  try {
+    const value = Number(safeStorage()?.getItem(studyKey(accountId, `video.${videoId}`)));
+    return Number.isFinite(value) && value > 0 ? value : 0;
+  } catch {
+    return 0;
+  }
+}
+
+/** 0 clears the saved position. */
+export function setVideoPosition(accountId: string, videoId: string, seconds: number): void {
+  try {
+    const key = studyKey(accountId, `video.${videoId}`);
+    if (seconds > 0) safeStorage()?.setItem(key, String(Math.floor(seconds)));
+    else safeStorage()?.removeItem(key);
+  } catch {
+    // Not remembered; the video starts from the beginning next time.
+  }
+}

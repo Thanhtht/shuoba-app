@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { NotesView, type GetFileUrl } from './NotesView.tsx';
 import { QuestionsView } from './QuestionsView.tsx';
 import { VideoView } from './VideoView.tsx';
+import type { PlayerFullscreen } from './fullscreen.ts';
+import type { VideoEventType } from './VideoPlayer.tsx';
 import { VocabularyView } from './VocabularyView.tsx';
 import { notesHaveContent } from './notes.ts';
 import type { LessonContent } from './types.ts';
@@ -22,6 +24,16 @@ export interface LessonLearner {
   onMarkDone(): Promise<{ ok: true } | { ok: false; message: string }>;
   onNextLesson(): void;
   onClose(): void;
+  /** The learner's username: shown over every video, fixed and moving (E03-REQ-39, 40). */
+  username: string;
+  /** Where the learner stopped in a video on this phone; 0 when nothing is saved (E03-REQ-38). */
+  getPosition(videoId: string): number;
+  /** Saves the position on this phone; 0 clears it. */
+  savePosition(videoId: string, seconds: number): void;
+  /** Full screen of the device, so the player container (not the phone's video player) goes full screen (AD-39). */
+  fullscreen: PlayerFullscreen;
+  /** One analytics event per start, end and failure of a video (E03-REQ-47). */
+  onVideoEvent(type: VideoEventType, videoId: string): void;
 }
 
 export interface LessonViewProps {
@@ -150,7 +162,7 @@ export function LessonView({ content, getFileUrl, lessonNumber, learner }: Lesso
       </header>
       <div className="lv-body">
         {!current && <p className="lv-empty">{lessonViewText.empty}</p>}
-        {current?.id === 'video' && <VideoView key="video" videos={videos} getFileUrl={getFileUrl} />}
+        {current?.id === 'video' && <VideoView key="video" videos={videos} getFileUrl={getFileUrl} learner={learner} />}
         {current?.id === 'vocabulary' && <VocabularyView key="vocabulary" words={content.vocabulary} getFileUrl={getFileUrl} />}
         {current?.id === 'notes' && content.notes && <NotesView doc={content.notes.content} getFileUrl={getFileUrl} />}
         {current?.id === 'questions' &&

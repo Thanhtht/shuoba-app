@@ -223,8 +223,15 @@ export function CoursePage() {
               </button>
             </section>
           ) : (
-            <section className="mt-5 rounded-lg bg-tint-yellow p-4">
+            // E03-REQ-58: the whole card opens the word review; the button inside is the keyboard target.
+            <section className="mt-5 cursor-pointer rounded-lg bg-tint-yellow p-4" onClick={() => void navigate('/review')}>
               <p className="text-lg font-bold leading-6">{fill(vi.courses.allDone, { n: String(rows.length) })}</p>
+              <button
+                type="button"
+                className="mt-3 inline-flex h-[52px] w-full items-center justify-center rounded-md bg-brand-red px-5 text-[17px] font-bold text-white"
+              >
+                {vi.courses.reviewWords}
+              </button>
             </section>
           )}
           <div className="mb-2 mt-6 flex items-baseline justify-between">
